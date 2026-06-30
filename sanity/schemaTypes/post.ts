@@ -1,0 +1,105 @@
+import { defineField, defineType } from 'sanity'
+
+// Unified "Writing" feed. Covers: native long-form blog posts written directly in Sanity,
+// AND short cross-posted LinkedIn content (manual paste, since LinkedIn has no usable public API/RSS).
+// Medium posts are NOT stored here — they're live-fetched via RSS at request/build time in code.
+export default defineType({
+  name: 'post',
+  title: 'Post',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Title',
+      type: 'string',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'Slug',
+      type: 'slug',
+      options: { source: 'title', maxLength: 96 },
+      description: 'Only required for native long-form posts that get their own page.',
+    }),
+    defineField({
+      name: 'source',
+      title: 'Source',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Native (written here)', value: 'native' },
+          { title: 'Cross-posted from LinkedIn', value: 'linkedin' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'native',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'excerpt',
+      title: 'Excerpt / Preview Text',
+      type: 'text',
+      rows: 3,
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'body',
+      title: 'Body',
+      type: 'array',
+      of: [{ type: 'block' }, { type: 'image', options: { hotspot: true } }],
+      description: 'Full content for native posts. For LinkedIn cross-posts, paste the text here too.',
+    }),
+    defineField({
+      name: 'coverImage',
+      title: 'Cover Image',
+      type: 'image',
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: 'externalUrl',
+      title: 'External URL',
+      type: 'url',
+      description: 'Link to the original LinkedIn post (required if source = LinkedIn).',
+    }),
+    defineField({
+      name: 'tags',
+      title: 'Tags',
+      type: 'array',
+      of: [{ type: 'string' }],
+      options: { layout: 'tags' },
+    }),
+    defineField({
+      name: 'publishedAt',
+      title: 'Published At',
+      type: 'datetime',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'isFeatured',
+      title: 'Featured',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'isVisible',
+      title: 'Visible on Site',
+      type: 'boolean',
+      initialValue: true,
+    }),
+    defineField({
+      name: 'seo',
+      title: 'SEO Override',
+      type: 'seoMeta',
+    }),
+  ],
+  orderings: [
+    {
+      title: 'Published Date, New First',
+      name: 'publishedAtDesc',
+      by: [{ field: 'publishedAt', direction: 'desc' }],
+    },
+  ],
+  preview: {
+    select: { title: 'title', subtitle: 'source', media: 'coverImage' },
+  },
+})
