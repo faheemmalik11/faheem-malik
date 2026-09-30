@@ -40,33 +40,20 @@ export default defineType({
       description: 'Drag to reorder. Additional screenshots/visuals for the case study.',
     }),
     defineField({
-      name: 'demoVideo',
-      title: 'Demo Video',
-      type: 'reference',
-      to: [{ type: 'demoVideo' }],
+      name: 'video',
+      title: 'Video',
+      type: 'videoMedia',
     }),
 
-    // ── Case study structure: problem → approach → outcome ──
+    // Story structure is per-project, not a fixed template. Sections carry their own
+    // headings so a project can tell whatever story it actually has.
     defineField({
-      name: 'problem',
-      title: 'The Problem',
+      name: 'storySections',
+      title: 'Story',
       type: 'array',
-      of: [{ type: 'block' }],
-      description: 'What was the client/user need or pain point?',
-    }),
-    defineField({
-      name: 'approach',
-      title: 'The Approach',
-      type: 'array',
-      of: [{ type: 'block' }],
-      description: 'How did you solve it — architecture, decisions, trade-offs.',
-    }),
-    defineField({
-      name: 'outcome',
-      title: 'The Outcome',
-      type: 'array',
-      of: [{ type: 'block' }],
-      description: 'Results, metrics, client impact.',
+      of: [{ type: 'storySection' }],
+      description:
+        'Tell this project’s story in as many sections as it needs. Headings are yours to choose — projects do not have to share a structure.',
     }),
 
     defineField({
@@ -124,8 +111,8 @@ export default defineType({
       name: 'order',
       title: 'Display Order',
       type: 'number',
-      description: 'Lower numbers appear first. Used for manual ordering across the projects list.',
-      validation: (Rule) => Rule.required().integer(),
+      description: 'Optional. Lower numbers appear first when set.',
+      validation: (Rule) => Rule.integer(),
     }),
     defineField({
       name: 'isVisible',

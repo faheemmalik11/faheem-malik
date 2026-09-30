@@ -35,12 +35,6 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: 'rating',
-      title: 'Rating (1–5)',
-      type: 'number',
-      validation: (Rule) => Rule.min(1).max(5).integer(),
-    }),
-    defineField({
       name: 'relatedProject',
       title: 'Related Project',
       type: 'reference',
@@ -64,7 +58,7 @@ export default defineType({
       name: 'order',
       title: 'Display Order',
       type: 'number',
-      validation: (Rule) => Rule.required().integer(),
+      validation: (Rule) => Rule.integer(),
     }),
     defineField({
       name: 'isVisible',
