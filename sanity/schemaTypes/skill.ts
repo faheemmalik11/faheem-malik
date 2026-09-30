@@ -30,31 +30,10 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: 'icon',
-      title: 'Icon',
-      type: 'image',
-      description: 'Optional small logo/icon (SVG or PNG).',
-    }),
-    defineField({
-      name: 'proficiency',
-      title: 'Proficiency',
-      type: 'string',
-      options: {
-        list: [
-          { title: 'Beginner', value: 'beginner' },
-          { title: 'Intermediate', value: 'intermediate' },
-          { title: 'Advanced', value: 'advanced' },
-          { title: 'Expert', value: 'expert' },
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'advanced',
-    }),
-    defineField({
       name: 'order',
       title: 'Display Order',
       type: 'number',
-      validation: (Rule) => Rule.required().integer(),
+      validation: (Rule) => Rule.integer(),
     }),
     defineField({
       name: 'isVisible',
@@ -71,6 +50,6 @@ export default defineType({
     },
   ],
   preview: {
-    select: { title: 'name', subtitle: 'category', media: 'icon' },
+    select: { title: 'name', subtitle: 'category' },
   },
 })

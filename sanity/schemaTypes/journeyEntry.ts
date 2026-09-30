@@ -1,8 +1,11 @@
 import { defineField, defineType } from 'sanity'
 
+// One chronological entry in the person's journey: a role, a degree, a certification,
+// a milestone. Structured facts only — the narrative lives in siteSettings, so the
+// About page is a story with a timeline rather than a résumé.
 export default defineType({
-  name: 'qualification',
-  title: 'Qualification',
+  name: 'journeyEntry',
+  title: 'Journey Entry',
   type: 'document',
   fields: [
     defineField({
@@ -11,12 +14,13 @@ export default defineType({
       type: 'string',
       options: {
         list: [
+          { title: 'Experience / Role', value: 'experience' },
           { title: 'Education', value: 'education' },
           { title: 'Certification', value: 'certification' },
           { title: 'Course', value: 'course' },
           { title: 'Award', value: 'award' },
+          { title: 'Milestone', value: 'milestone' },
         ],
-        layout: 'radio',
       },
       validation: (Rule) => Rule.required(),
     }),
@@ -28,7 +32,7 @@ export default defineType({
     }),
     defineField({
       name: 'institution',
-      title: 'Institution / Issuer',
+      title: 'Organization / Institution / Issuer',
       type: 'string',
     }),
     defineField({
@@ -67,7 +71,7 @@ export default defineType({
       name: 'order',
       title: 'Display Order',
       type: 'number',
-      validation: (Rule) => Rule.required().integer(),
+      validation: (Rule) => Rule.integer(),
     }),
     defineField({
       name: 'isVisible',

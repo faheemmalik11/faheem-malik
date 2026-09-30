@@ -1,22 +1,12 @@
 import { defineField, defineType } from 'sanity'
 
+// Supporting video media for the content that owns it. Replaces the former standalone
+// `demoVideo` document type — video is project/content media, not its own destination.
 export default defineType({
-  name: 'demoVideo',
-  title: 'Demo Video',
-  type: 'document',
+  name: 'videoMedia',
+  title: 'Video',
+  type: 'object',
   fields: [
-    defineField({
-      name: 'title',
-      title: 'Title',
-      type: 'string',
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: 'description',
-      title: 'Description',
-      type: 'text',
-      rows: 2,
-    }),
     defineField({
       name: 'videoType',
       title: 'Video Type',
@@ -52,32 +42,13 @@ export default defineType({
       options: { hotspot: true },
     }),
     defineField({
-      name: 'relatedProject',
-      title: 'Related Project',
-      type: 'reference',
-      to: [{ type: 'project' }],
+      name: 'caption',
+      title: 'Caption',
+      type: 'string',
     }),
-    defineField({
-      name: 'order',
-      title: 'Display Order',
-      type: 'number',
-      validation: (Rule) => Rule.required().integer(),
-    }),
-    defineField({
-      name: 'isVisible',
-      title: 'Visible on Site',
-      type: 'boolean',
-      initialValue: true,
-    }),
-  ],
-  orderings: [
-    {
-      title: 'Display Order',
-      name: 'orderAsc',
-      by: [{ field: 'order', direction: 'asc' }],
-    },
   ],
   preview: {
-    select: { title: 'title', media: 'thumbnail' },
+    select: { title: 'caption', media: 'thumbnail' },
+    prepare: ({ title, media }) => ({ title: title || 'Video', media }),
   },
 })

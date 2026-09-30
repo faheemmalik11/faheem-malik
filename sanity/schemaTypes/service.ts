@@ -39,16 +39,10 @@ export default defineType({
       rows: 3,
     }),
     defineField({
-      name: 'price',
-      title: 'Price',
-      type: 'string',
-      description: 'Flexible text, e.g. "$50/hr", "From $500", "Contact for quote".',
-    }),
-    defineField({
       name: 'order',
       title: 'Display Order',
       type: 'number',
-      validation: (Rule) => Rule.required().integer(),
+      validation: (Rule) => Rule.integer(),
     }),
     defineField({
       name: 'isVisible',

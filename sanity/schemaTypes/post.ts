@@ -59,7 +59,15 @@ export default defineType({
       name: 'externalUrl',
       title: 'External URL',
       type: 'url',
-      description: 'Link to the original LinkedIn post (required if source = LinkedIn).',
+      description: 'Link to the original post. Required for any non-native source.',
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const source = (context.parent as { source?: string } | undefined)?.source
+          if (source && source !== 'native' && !value) {
+            return 'External URL is required when the source is not native.'
+          }
+          return true
+        }),
     }),
     defineField({
       name: 'tags',

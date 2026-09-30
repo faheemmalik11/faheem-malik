@@ -6,10 +6,11 @@ import post from './post'
 import testimonial from './testimonial'
 import skill from './skill'
 import service from './service'
-import qualification from './qualification'
-import demoVideo from './demoVideo'
+import journeyEntry from './journeyEntry'
 import contactSubmission from './contactSubmission'
 import seoMeta from './objects/seoMeta'
+import storySection from './objects/storySection'
+import videoMedia from './objects/videoMedia'
 
 export const schemaTypes = [
   // Singletons
@@ -21,10 +22,11 @@ export const schemaTypes = [
   testimonial,
   skill,
   service,
-  qualification,
-  demoVideo,
+  journeyEntry,
   contactSubmission,
 
   // Reusable objects
   seoMeta,
+  storySection,
+  videoMedia,
 ]
