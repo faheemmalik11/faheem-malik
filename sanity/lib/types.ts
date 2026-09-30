@@ -1,0 +1,162 @@
+import type { PortableTextBlock } from 'next-sanity'
+
+import type { SanityImageSource } from './image'
+
+// Application-facing shapes for the query projections in `queries.ts`. Hand-written
+// on purpose: Sanity's typegen needs a schema extract that requires dataset
+// credentials this repository does not carry yet, and it would generate far more
+// than the site consumes.
+//
+// Every optional field below is optional in the schema too — keep these aligned with
+// the projections rather than with the raw documents.
+
+export type SanityImage = SanityImageSource
+
+/** An image in `personalMedia`, which carries an author-supplied caption. */
+export type CaptionedImage = SanityImage & {
+  caption?: string
+}
+
+export type SeoMeta = {
+  metaTitle?: string
+  metaDescription?: string
+  ogImage?: SanityImage
+  noIndex?: boolean
+}
+
+export type SocialLink = {
+  platform: string
+  label?: string
+  url: string
+}
+
+export type SiteSettings = {
+  name: string
+  tagline: string
+  heroStatement?: string
+  bio?: PortableTextBlock[]
+  avatar?: SanityImage
+  availability?: 'open' | 'freelance' | 'booked' | 'selective'
+  location?: string
+  email?: string
+  phone?: string
+  calLink?: string
+  resumeUrl?: string
+  interests?: string[]
+  currentFocus?: string
+  personalMedia?: CaptionedImage[]
+  socialLinks?: SocialLink[]
+  mediumUsername?: string
+  seo?: SeoMeta
+}
+
+export type ProjectCard = {
+  _id: string
+  title: string
+  slug: string
+  tagline?: string
+  coverImage: SanityImage
+  techStack?: string[]
+  isFeatured?: boolean
+  isClientWork?: boolean
+  completedAt?: string
+}
+
+/** One section of a project story. Headings are author-chosen free text. */
+export type StorySection = {
+  heading: string
+  body: PortableTextBlock[]
+}
+
+export type VideoMedia = {
+  videoType: 'file' | 'embed'
+  videoFile?: { asset?: { _ref: string } }
+  embedUrl?: string
+  thumbnail?: SanityImage
+  caption?: string
+}
+
+/** A quote shown in context, e.g. inside the project it refers to. */
+export type ProjectTestimonial = {
+  _id: string
+  authorName: string
+  authorTitle?: string
+  company?: string
+  authorAvatar?: SanityImage
+  content: string
+  sourcePlatform?: string
+}
+
+export type Project = ProjectCard & {
+  role?: string
+  tags?: string[]
+  liveUrl?: string
+  repoUrl?: string
+  gallery?: SanityImage[]
+  video?: VideoMedia
+  storySections?: StorySection[]
+  testimonials?: ProjectTestimonial[]
+  seo?: SeoMeta
+}
+
+export type PostSource = 'native' | 'linkedin'
+
+export type PostCard = {
+  _id: string
+  title: string
+  slug?: string
+  source: PostSource
+  excerpt: string
+  coverImage?: SanityImage
+  externalUrl?: string
+  tags?: string[]
+  publishedAt: string
+  isFeatured?: boolean
+}
+
+export type Post = PostCard & {
+  body?: PortableTextBlock[]
+  seo?: SeoMeta
+}
+
+export type JourneyEntryType =
+  | 'experience'
+  | 'education'
+  | 'certification'
+  | 'course'
+  | 'award'
+  | 'milestone'
+
+export type JourneyEntry = {
+  _id: string
+  type: JourneyEntryType
+  title: string
+  institution?: string
+  location?: string
+  startDate?: string
+  endDate?: string
+  isCurrent?: boolean
+  description?: string
+  credentialUrl?: string
+}
+
+export type Skill = {
+  _id: string
+  name: string
+  category: string
+}
+
+export type Testimonial = ProjectTestimonial & {
+  relatedProject?: {
+    title: string
+    slug?: string
+  }
+}
+
+export type Service = {
+  _id: string
+  title: string
+  category?: string
+  icon?: SanityImage
+  description?: string
+}
