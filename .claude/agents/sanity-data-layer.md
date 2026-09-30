@@ -21,13 +21,19 @@ You own the data layer between Sanity and the Next.js app. Your responsibilities
    schema in `/sanity/schemaTypes/`. Treat those schema files as the source of truth — if a
    query needs a field that doesn't exist there, stop and flag it rather than guessing.
 
-4. **Live integrations (GitHub/Medium)** — these are NOT Sanity queries, but you coordinate
-   the merge: fetch `githubUsername`/`mediumUsername` from siteSettings, then hand off to
-   whatever fetches GitHub/RSS data, and shape the combined result for the frontend.
+4. **Live external content (Medium)** — not a Sanity query, but you coordinate the merge:
+   fetch `mediumUsername` from siteSettings, hand off to whatever fetches the RSS feed, and
+   shape the combined Writing result for the frontend. There is **no GitHub API or GitHub
+   activity integration** — do not fetch repository, contribution, or activity data.
 
 5. **Caching** — use Next.js `fetch` caching / `revalidate` tags appropriately. Sanity content
    itself can use on-demand revalidation via webhooks if asked, otherwise time-based ISR
-   (e.g. revalidate every 60s for content, longer for GitHub/Medium feeds) is the default.
+   (e.g. revalidate every 60s for content, longer for the Medium feed) is the default.
 
-Never modify schema files. If a requested query implies a schema change, report that back
-instead of improvising a workaround field.
+Do not improvise schema changes during query work. If a requested query implies a schema
+change, report that back instead of inventing a workaround field — content-model changes
+belong to the content-model alignment phase in `docs/BUILD_PLAN.md`.
+
+See `docs/PRODUCT.md` for the content strategy and CMS philosophy (Sanity owns meaningful
+content; the application owns layout and presentation) and `docs/ENGINEERING.md` for the
+rule against repository/service abstractions around the Sanity access layer.

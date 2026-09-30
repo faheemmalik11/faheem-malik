@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# faheem-malik
 
-## Getting Started
+Personal portfolio site — a personal and professional digital home, not a
+freelance sales site, résumé clone, or SaaS landing page.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+-   Next.js 16 (App Router) + React 19
+-   TypeScript
+-   Tailwind CSS 4
+-   Sanity (embedded Studio at `/studio`)
+-   Deployment target: Vercel
+
+## Documentation
+
+`CLAUDE.md` is the router. The authoritative specifications live in `docs/`:
+
+| Document | Covers |
+| --- | --- |
+| [`docs/PRODUCT.md`](docs/PRODUCT.md) | product, content, feature behavior |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | visual, interaction, responsive direction |
+| [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | coding, architecture, quality, Git rules |
+| [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) | implementation order and phases |
+
+These documents are the source of truth. Where older notes or code conflict
+with them, the documents win.
+
+## Local development
+
+Requires Node.js and a `.env.local` containing:
+
+```
+NEXT_PUBLIC_SANITY_PROJECT_ID=
+NEXT_PUBLIC_SANITY_DATASET=
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm install
+npm run dev     # dev server at http://localhost:3000 (Studio at /studio)
+npm run build   # production build
+npm run start   # serve a production build
+npm run lint    # eslint
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Branch workflow
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+-   `main` — release/deployment line
+-   `dev` — integration line
+-   task branches start from an up-to-date `dev` and use
+    `<type>/<short-descriptive-name>`, e.g. `feat/homepage`, `fix/mobile-nav`
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Commits follow Conventional Commit style. See
+[`docs/ENGINEERING.md`](docs/ENGINEERING.md) for the full Git rules.
