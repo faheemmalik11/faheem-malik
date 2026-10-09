@@ -34,11 +34,11 @@
      near-constant so body text never becomes uncomfortable on a large screen. */
   /* Hero tier. Tighter leading and tracking than `display` because at this size
      default spacing reads as slack rather than confident. */
-  --text-hero: clamp(2.875rem, 8.5vw, 6.25rem);
-  --text-hero--line-height: 0.95;
-  --text-hero--letter-spacing: -0.04em;
+  --text-hero: clamp(2.75rem, 7.5vw, 6.5rem);
+  --text-hero--line-height: 0.96;
+  --text-hero--letter-spacing: -0.035em;
 
-  --text-display: clamp(2.5rem, 5.5vw, 4rem);
+  --text-display: clamp(2rem, 5.5vw, 4rem);
   --text-display--line-height: 1.02;
   --text-display--letter-spacing: -0.03em;
 
@@ -63,9 +63,9 @@
   --text-small: 0.9375rem;
   --text-small--line-height: 1.6;
 
-  --text-label: 0.75rem;
-  --text-label--line-height: 1.2;
-  --text-label--letter-spacing: 0.08em;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.07em;
 
   /* Content widths. `reading` is a measure for long-form text; `wide` is for visual
      moments that should break out of the reading column. Named `reading` rather than
@@ -104,28 +104,48 @@
   }
 }
 
-body {
-  background-color: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-/* Headings inherit weight from the element so pages choose scale explicitly via the
-   type tokens, keeping visual hierarchy independent of document structure. */
-h1,
-h2,
-h3,
-h4 {
-  font-weight: 500;
-  text-wrap: balance;
-}
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+    text-wrap: balance;
+  }
 
-p {
-  text-wrap: pretty;
+  /* Intrinsic heading sizes. Pages still choose scale with a type utility — these are
+     the floor, so a heading is never rendered at body size. */
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+  }
+
+  h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
 }
 
 /* One visible, consistent keyboard focus treatment across the whole site. */
@@ -157,10 +177,10 @@ p {
  */
 @utility meta {
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.6;
   font-variant-numeric: tabular-nums;
-  color: var(--color-ink-subtle);
+  color: var(--color-ink-muted);
 }
 
 /* Metadata and eyebrow labels. */
@@ -170,7 +190,7 @@ p {
   line-height: var(--text-label--line-height);
   letter-spacing: var(--text-label--letter-spacing);
   text-transform: uppercase;
-  color: var(--color-ink-subtle);
+  color: var(--color-ink-muted);
 }
 
 /*

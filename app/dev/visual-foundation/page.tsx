@@ -51,60 +51,65 @@ export default function VisualDirectionStudy() {
       <main>
         {/*
           1. IDENTITY
-          Display type holds columns 1–7. The portrait sits in 9–12 and is pulled up so
-          it breaks the top alignment, and the rail beneath it carries the facts. Column
-          8 stays empty as the breathing gap the composition is built around.
+          The statement holds columns 1–8 and the portrait follows immediately at 9–12,
+          so the two read as one composition instead of sitting at opposite edges. The
+          asymmetry now comes from the 8/4 split and from the portrait dropping below
+          the statement's first line, not from empty columns in between.
         */}
         <Section spacing="spacious" as="header">
           <Container width="wide">
-            <div className="grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
-              <div className="col-span-4 lg:col-span-7">
+            <div className="grid grid-cols-4 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-x-8">
+              <div className="col-span-4 lg:col-span-8">
                 <p className="label">{devSiteSettings.tagline}</p>
-                <h1 className="mt-5 max-w-[22ch] text-hero font-medium text-ink lg:mt-7">
+                {/* Measure tuned in `ch` so the statement breaks into three confident
+                    lines on desktop and stays unclipped at narrow widths. */}
+                <h1 className="mt-6 max-w-[15ch] text-hero font-medium text-ink lg:mt-8">
                   I build the unglamorous parts of software.
                 </h1>
-                <p className="mt-7 max-w-reading text-lead text-ink-muted lg:mt-9">
+                <p className="mt-8 max-w-reading text-lead text-ink-muted lg:mt-10">
                   Queues, migrations, the job that runs at 3am — and I like it when they
                   stop being interesting.
                 </p>
+
+                {/*
+                  Interests as a quiet mono row along the foot of the statement:
+                  personal character without a decorative widget.
+                */}
+                <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 lg:mt-14">
+                  {devSiteSettings.interests?.map((interest) => (
+                    <li key={interest} className="meta">
+                      {interest}
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              {/* Portrait: a tall narrow crop, offset upward on desktop. */}
-              <div className="col-span-4 lg:col-span-3 lg:col-start-10 lg:-mt-6">
+              {/* Portrait sits adjacent to the statement and drops to meet its body copy. */}
+              <div className="col-span-4 lg:col-span-4 lg:col-start-9 lg:mt-14">
                 <MediaFrame ratio="portrait">
                   <DevMediaPlaceholder label="Portrait" note="3:4" />
                 </MediaFrame>
 
-                {/* Margin rail: hairline on desktop, plain stacked rows on mobile. */}
-                <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 lg:mt-7 lg:block lg:rule-v lg:pl-5">
-                  <div className="lg:mb-4">
+                {/*
+                  Margin rail. Hairline and single column on desktop; on mobile it stays
+                  one column too, because readable rows matter more than fitting
+                  metadata into narrow halves.
+                */}
+                <dl className="mt-7 space-y-5 lg:rule-v lg:pl-6">
+                  <div>
                     <dt className="label">Based in</dt>
-                    <dd className="meta mt-1 text-ink">{devSiteSettings.location}</dd>
+                    <dd className="meta mt-1.5 text-ink">{devSiteSettings.location}</dd>
                   </div>
-                  <div className="lg:mb-4">
+                  <div>
                     <dt className="label">Available</dt>
-                    <dd className="meta mt-1 text-ink">Select projects</dd>
+                    <dd className="meta mt-1.5 text-ink">Select projects</dd>
                   </div>
-                  <div className="col-span-2">
+                  <div>
                     <dt className="label">Currently</dt>
-                    <dd className="meta mt-1 max-w-[34ch] text-ink-muted">
-                      {devSiteSettings.currentFocus}
-                    </dd>
+                    <dd className="meta mt-1.5 max-w-[38ch]">{devSiteSettings.currentFocus}</dd>
                   </div>
                 </dl>
               </div>
-
-              {/*
-                Interests as a quiet mono row along the foot of the hero: personal
-                character without a decorative widget.
-              */}
-              <ul className="col-span-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 lg:col-span-7 lg:mt-4">
-                {devSiteSettings.interests?.map((interest) => (
-                  <li key={interest} className="meta">
-                    {interest}
-                  </li>
-                ))}
-              </ul>
             </div>
           </Container>
         </Section>
@@ -140,26 +145,24 @@ export default function VisualDirectionStudy() {
             <Container width="wide" className="mt-8 lg:mt-10">
               <div className="grid grid-cols-4 gap-x-6 gap-y-8 lg:grid-cols-12 lg:gap-x-8">
                 {/* Rail: the catalogue entry's technical facts. */}
-                <dl className="col-span-4 grid grid-cols-2 gap-x-6 gap-y-5 lg:col-span-3 lg:block">
-                  <div className="lg:mb-5">
+                <dl className="col-span-4 space-y-5 lg:col-span-3">
+                  <div>
                     <dt className="label">Year</dt>
-                    <dd className="meta mt-1 text-ink">
+                    <dd className="meta mt-1.5 text-ink">
                       {new Date(project.completedAt ?? '').getFullYear()}
                     </dd>
                   </div>
-                  <div className="lg:mb-5">
+                  <div>
                     <dt className="label">Engagement</dt>
-                    <dd className="meta mt-1 text-ink">Client</dd>
+                    <dd className="meta mt-1.5 text-ink">Client</dd>
                   </div>
-                  <div className="col-span-2 lg:mb-5">
+                  <div>
                     <dt className="label">Role</dt>
-                    <dd className="meta mt-1 max-w-[30ch] text-ink-muted">{project.role}</dd>
+                    <dd className="meta mt-1.5 max-w-[32ch]">{project.role}</dd>
                   </div>
-                  <div className="col-span-2">
+                  <div>
                     <dt className="label">Built with</dt>
-                    <dd className="meta mt-1 text-ink-muted">
-                      {project.techStack?.join(' · ')}
-                    </dd>
+                    <dd className="meta mt-1.5">{project.techStack?.join(' · ')}</dd>
                   </div>
                 </dl>
 
