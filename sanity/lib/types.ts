@@ -99,7 +99,7 @@ export type Project = ProjectCard & {
   seo?: SeoMeta
 }
 
-export type PostSource = 'native' | 'linkedin'
+export type PostSource = 'native' | 'linkedin' | 'medium'
 
 export type PostCard = {
   _id: string

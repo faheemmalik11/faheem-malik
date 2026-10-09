@@ -35,7 +35,7 @@ scope and `docs/ENGINEERING.md` for external-service rules.
 ## Writing feed
 The Writing experience combines native and external writing while preserving the original
 source, organized around content rather than platform tabs:
-1. Sanity `post` documents (source: native or linkedin)
+1. Sanity `post` documents (source: native, linkedin or medium)
 2. Live Medium RSS items
 
 Normalize each into a common shape — `{ title, excerpt, url, publishedAt, source }` — so the

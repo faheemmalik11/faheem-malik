@@ -1,5 +1,5 @@
 import { getSiteSettings, getWriting } from '@/sanity/lib/content'
-import type { PostCard, SanityImage } from '@/sanity/lib/types'
+import type { PostCard, PostSource, SanityImage } from '@/sanity/lib/types'
 
 import { fetchMediumItems, type MediumItem } from './medium'
 
@@ -12,8 +12,12 @@ import { fetchMediumItems, type MediumItem } from './medium'
 
 const DEFAULT_FEATURED_WRITING = 3
 
-/** `linkedin` items are entered by hand in Sanity; there is no LinkedIn integration. */
-export type WritingSource = 'native' | 'linkedin' | 'medium'
+/**
+ * Provenance of a feed item, mirroring the Sanity `post.source` values so the two
+ * cannot drift apart. External items are either recorded by hand (LinkedIn, Medium)
+ * or read from Medium's public RSS; there is no LinkedIn integration.
+ */
+export type WritingSource = PostSource
 
 export type WritingImage =
   | { kind: 'sanity'; image: SanityImage }

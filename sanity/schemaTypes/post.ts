@@ -1,8 +1,11 @@
 import { defineField, defineType } from 'sanity'
 
-// Unified "Writing" feed. Covers: native long-form blog posts written directly in Sanity,
-// AND short cross-posted LinkedIn content (manual paste, since LinkedIn has no usable public API/RSS).
-// Medium posts are NOT stored here — they're live-fetched via RSS at request/build time in code.
+// Writing stored in Sanity. Covers native long-form posts written here, plus writing
+// first published elsewhere (LinkedIn, Medium) and recorded by hand with a link back to
+// the original — neither has a usable write API, so both are manual.
+//
+// Medium is additionally read live via RSS (see lib/medium.ts). A hand-recorded entry
+// takes precedence over the feed copy of the same article.
 export default defineType({
   name: 'post',
   title: 'Post',
@@ -29,6 +32,7 @@ export default defineType({
         list: [
           { title: 'Native (written here)', value: 'native' },
           { title: 'Cross-posted from LinkedIn', value: 'linkedin' },
+          { title: 'Cross-posted from Medium', value: 'medium' },
         ],
         layout: 'radio',
       },
