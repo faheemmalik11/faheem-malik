@@ -1,6 +1,12 @@
 import { notFound } from 'next/navigation'
 
 import { DevMediaPlaceholder } from '@/components/dev/dev-media-placeholder'
+import {
+  DevHandheldWindow,
+  DevOverruleCard,
+  DevSlottingConsole,
+  DevSlottingMobile,
+} from '@/components/dev/dev-slotting-interface'
 import { Container } from '@/components/primitives/container'
 import { MediaFrame } from '@/components/primitives/media-frame'
 import { Prose } from '@/components/primitives/prose'
@@ -127,17 +133,65 @@ export default function VisualDirectionStudy() {
             </div>
           </Container>
 
-          {/* The plate. Full-bleed on mobile; inset and offset right on desktop. */}
-          <div className="group mt-8 lg:mt-12">
+          {/*
+            The plate: the product itself, at the scale of a centrepiece. A white window
+            on warm paper over a faint grid gives the figure/ground separation the flat
+            version lacked; crop marks frame it as a catalogue plate. The handheld and
+            the override sit on it as secondary and tertiary layers, overlapping its two
+            lower corners so depth comes from real elements rather than decoration.
+
+            Desktop and mobile are composed separately — the mobile view is its own
+            deliberate arrangement, not this table cropped.
+          */}
+          <div className="group mt-8 lg:mt-14">
             <Container width="wide" className="max-lg:px-0">
               <div className="grid grid-cols-4 gap-x-6 lg:grid-cols-12 lg:gap-x-8">
-                <div className="col-span-4 lg:col-span-9 lg:col-start-4">
-                  <MediaFrame
-                    ratio="wide"
-                    className="max-lg:rounded-none max-lg:border-x-0 transition-transform duration-500 ease-out group-hover:scale-[1.004]"
-                  >
-                    <DevMediaPlaceholder label="Project cover" note="16:9" />
-                  </MediaFrame>
+                <div className="relative col-span-4 lg:col-span-10 lg:col-start-2">
+                  {/* Blueprint ground: 40px cells, only ever behind this plate. */}
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute -inset-x-4 -inset-y-6 hidden lg:block"
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(to right, var(--color-line) 1px, transparent 1px), linear-gradient(to bottom, var(--color-line) 1px, transparent 1px)',
+                      backgroundSize: '40px 40px',
+                      maskImage:
+                        'radial-gradient(ellipse 80% 70% at 50% 50%, rgba(0,0,0,0.5), transparent 75%)',
+                      WebkitMaskImage:
+                        'radial-gradient(ellipse 80% 70% at 50% 50%, rgba(0,0,0,0.5), transparent 75%)',
+                    }}
+                  />
+
+                  {/* Crop marks, as on a framed plate. */}
+                  <span aria-hidden className="absolute -left-2 -top-2 hidden size-3 border-l border-t border-line-strong lg:block" />
+                  <span aria-hidden className="absolute -right-2 -top-2 hidden size-3 border-r border-t border-line-strong lg:block" />
+                  <span aria-hidden className="absolute -bottom-2 -left-2 hidden size-3 border-b border-l border-line-strong lg:block" />
+                  <span aria-hidden className="absolute -bottom-2 -right-2 hidden size-3 border-b border-r border-line-strong lg:block" />
+
+                  {/* Mono caption tab on the window's top edge. */}
+                  <p className="label absolute -top-7 left-0 hidden lg:block">Slotting console</p>
+
+                  {/* Desktop window */}
+                  {/* No fixed ratio: the window is as tall as the product it shows,
+                      rather than a box with dead space under the table. */}
+                  <div className="relative z-0 hidden overflow-hidden rounded-md border border-line-strong bg-white shadow-[0_12px_32px_-8px_rgba(26,25,23,0.14)] lg:block">
+                    <DevSlottingConsole />
+                  </div>
+
+                  {/* Mobile window: its own composition, full-bleed, no fixed ratio. */}
+                  <div className="border-y border-line-strong bg-white lg:hidden">
+                    <DevSlottingMobile />
+                  </div>
+
+                  {/* Secondary layer. */}
+                  <div className="pointer-events-none absolute bottom-10 -right-10 z-20 hidden lg:block">
+                    <DevHandheldWindow />
+                  </div>
+
+                  {/* Tertiary layer. */}
+                  <div className="pointer-events-none absolute bottom-12 -left-10 z-10 hidden xl:block">
+                    <DevOverruleCard />
+                  </div>
                 </div>
               </div>
             </Container>
@@ -181,20 +235,17 @@ export default function VisualDirectionStudy() {
             </Container>
           </div>
 
-          {/* Two supporting plates at an uneven 7/5 split, not equal thirds. */}
-          <Container width="wide" className="mt-14 lg:mt-20">
-            <div className="grid grid-cols-4 gap-6 lg:grid-cols-12 lg:gap-8">
-              <div className="col-span-4 lg:col-span-7 lg:col-start-4">
-                <MediaFrame ratio="photo">
-                  <DevMediaPlaceholder label="Gallery" note="4:3" />
-                </MediaFrame>
-              </div>
-              <div className="col-span-4 lg:col-span-3">
-                <MediaFrame ratio="portrait">
-                  <DevMediaPlaceholder label="Gallery" note="3:4" />
-                </MediaFrame>
-                <p className="meta mt-3 max-w-[28ch]">
-                  A pick route before and after re-slotting.
+          {/* Annotation: the sentence the two windows share. */}
+          <Container width="wide" className="mt-16 lg:mt-24">
+            <div className="grid grid-cols-4 gap-x-6 lg:grid-cols-12 lg:gap-x-8">
+              <div className="col-span-4 lg:col-span-5 lg:col-start-5">
+                <p className="label">Annotation</p>
+                <p className="mt-3 max-w-[38ch] text-body text-ink-muted">
+                  The handheld shows the same route a picker walks. Shortening it was never
+                  the goal — moving the stock was.
+                </p>
+                <p className="meta mt-4 max-w-[38ch] border-t border-line pt-3">
+                  412 m walked, down from 689 m on the same route.
                 </p>
               </div>
             </div>
