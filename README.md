@@ -27,12 +27,30 @@ with them, the documents win.
 
 ## Local development
 
-Requires Node.js and a `.env.local` containing:
+Requires Node.js and a `.env.local`. Only the Sanity values are needed to run the
+site; the rest enable specific features and are safe to omit.
 
 ```
+# Content (required)
 NEXT_PUBLIC_SANITY_PROJECT_ID=
 NEXT_PUBLIC_SANITY_DATASET=
+
+# Absolute origin, used for canonical URLs, sharing images and the sitemap.
+# Defaults to http://localhost:3000; set this in production.
+NEXT_PUBLIC_SITE_URL=
+
+# Contact form delivery. Without both, the form is hidden and the email
+# address shown in the Connection section remains the way to get in touch.
+RESEND_API_KEY=
+CONTACT_FROM_EMAIL=
+
+# Development only: log contact submissions instead of sending them.
+# CONTACT_PREVIEW=log
 ```
+
+Messages are sent to the email address in Sanity site settings, and scheduling uses the
+Cal.com link stored there — neither is configured through the environment. Never commit
+real values; `.env*` is already ignored.
 
 ```bash
 npm install

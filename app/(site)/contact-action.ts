@@ -1,11 +1,7 @@
 'use server'
 
-import {
-  LIMITS,
-  sendContactMessage,
-  validateContact,
-  type ContactState,
-} from '@/lib/contact'
+import { LIMITS, type ContactState } from '@/lib/contact-schema'
+import { sendContactMessage, validateContact } from '@/lib/contact'
 import { getIdentity } from '@/lib/dev-content'
 
 /** Trims and caps a field before validation, so an oversized post is cheap to reject. */

@@ -4,7 +4,7 @@ import { useActionState, useId } from 'react'
 import { useFormStatus } from 'react-dom'
 
 import { submitContact } from '@/app/(site)/contact-action'
-import { LIMITS, type ContactState } from '@/lib/contact'
+import { LIMITS, type ContactState } from '@/lib/contact-schema'
 
 const initialState: ContactState = { status: 'idle' }
 

@@ -57,9 +57,21 @@ export function buildMetadata(page: PageMeta, identity: SiteSettings | null): Me
   return metadata
 }
 
-/** Resolves a Sanity image to an absolute URL for sharing cards, when one exists. */
+/**
+ * Resolves a Sanity image to an absolute URL for sharing cards, when one exists.
+ *
+ * Never throws. A sharing image is the most optional part of a page's metadata, and an
+ * image builder that cannot start must not take the title, description and canonical
+ * URL down with it.
+ */
 export async function shareImageUrl(image: unknown): Promise<string | null> {
   if (!image) return null
-  const { urlForImage } = await import('@/sanity/lib/image')
-  return urlForImage(image as never)?.width(1200).height(630).fit('crop').url() ?? null
+
+  try {
+    const { urlForImage } = await import('@/sanity/lib/image')
+    return urlForImage(image as never)?.width(1200).height(630).fit('crop').url() ?? null
+  } catch (error) {
+    console.warn('[seo] could not build a sharing image URL:', error)
+    return null
+  }
 }

@@ -10,20 +10,16 @@ if (typeof window !== 'undefined') {
   throw new Error('lib/contact.ts is server-only and must not be imported by client code')
 }
 
+import {
+  LIMITS,
+  type ContactFieldErrors,
+  type ContactInput,
+} from '@/lib/contact-schema'
+
+export type { ContactFieldErrors, ContactInput, ContactState } from '@/lib/contact-schema'
+
 const RESEND_ENDPOINT = 'https://api.resend.com/emails'
 const SEND_TIMEOUT_MS = 10_000
-
-/** Payload limits, so the form cannot be used to push arbitrary volume at the inbox. */
-export const LIMITS = { name: 100, email: 200, message: 4000 } as const
-
-export type ContactFieldErrors = Partial<Record<'name' | 'email' | 'message', string>>
-
-export type ContactState =
-  | { status: 'idle' }
-  | { status: 'success' }
-  | { status: 'error'; message: string; fieldErrors?: ContactFieldErrors }
-
-export type ContactInput = { name: string; email: string; message: string }
 
 // Deliberately permissive: the only real test of an address is sending to it, and a
 // strict pattern rejects valid addresses.
