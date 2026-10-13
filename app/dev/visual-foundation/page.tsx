@@ -73,7 +73,7 @@ export default function VisualDirectionStudy() {
                   I build the unglamorous parts of software.
                 </h1>
                 <p className="mt-8 max-w-reading text-lead text-ink-muted lg:mt-10">
-                  Queues, migrations, the job that runs at 3am — and I like it when they
+                  Queues, migrations, the job that runs at 3am and I like it when they
                   stop being interesting.
                 </p>
 

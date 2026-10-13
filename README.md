@@ -42,6 +42,18 @@ npm run start   # serve a production build
 npm run lint    # eslint
 ```
 
+To review pages without a configured Sanity dataset, opt in to the development
+fixtures in [`fixtures/`](fixtures/README.md):
+
+```bash
+PORTFOLIO_FIXTURES=on npm run dev
+```
+
+The content is fictional and the page labels itself as a development preview. The flag
+is ignored in production builds, so fixtures can never reach a real visitor, and with
+the flag off a Sanity failure surfaces as an error rather than being replaced by
+invented content.
+
 ## Branch workflow
 
 -   `main` — release/deployment line
