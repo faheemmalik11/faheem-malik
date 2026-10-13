@@ -10,10 +10,10 @@ import { paragraph } from './helpers'
  * `avatar` and `personalMedia` are intentionally absent — see fixtures/README.md.
  */
 export const devSiteSettings: SiteSettings = {
-  name: 'Sana Rafiq',
+  name: 'Faheem Malik',
   tagline: 'Backend and platform engineer',
   heroStatement:
-    'I build the unglamorous parts of software — queues, migrations, the job that runs at 3am — and I like it when they stop being interesting.',
+    'I build the unglamorous parts of software and I like it when they stop being interesting.',
   bio: [
     paragraph(
       'bio1',
@@ -45,7 +45,7 @@ export const devSiteSettings: SiteSettings = {
   ],
   mediumUsername: 'sana.rafiq',
   seo: {
-    metaTitle: 'Sana Rafiq — Backend and platform engineer',
+    metaTitle: 'Faheem Malik — Backend and platform engineer',
     metaDescription:
       'Backend and platform engineer working on data-heavy systems and the tooling around them.',
   },
@@ -53,6 +53,6 @@ export const devSiteSettings: SiteSettings = {
 
 /** Minimal variant: only the fields the content model actually requires. */
 export const devSiteSettingsMinimal: SiteSettings = {
-  name: 'Sana Rafiq',
+  name: 'Faheem Malik',
   tagline: 'Backend and platform engineer',
 }
