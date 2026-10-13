@@ -1,9 +1,9 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { CoverImage, Plate } from '@/components/site/project-media'
 import type { ProjectCard } from '@/sanity/lib/types'
 
 /**
@@ -37,39 +37,6 @@ function projectFacts(project: ProjectCard) {
     facts.push({ label: 'Built with', value: project.techStack.join(' · ') })
   }
   return facts
-}
-
-/**
- * An opaque product window. The interior is white so a screenshot separates from the
- * warm paper behind it, with a firm edge rather than a soft one.
- */
-function Plate({
-  children,
-  className = '',
-  bleedOnMobile = false,
-}: {
-  children: ReactNode
-  className?: string
-  bleedOnMobile?: boolean
-}) {
-  const edges = bleedOnMobile
-    ? 'max-lg:rounded-none max-lg:border-x-0'
-    : ''
-  return (
-    <div
-      className={`relative overflow-hidden rounded-md border border-line-strong bg-white shadow-[0_12px_32px_-8px_rgba(26,25,23,0.14)] ${edges} ${className}`.trim()}
-    >
-      {children}
-    </div>
-  )
-}
-
-function CoverImage({ url, title, sizes }: { url: string; title: string; sizes: string }) {
-  return (
-    <div className="relative aspect-[16/10]">
-      <Image src={url} alt={title} fill sizes={sizes} className="object-cover" />
-    </div>
-  )
 }
 
 /**

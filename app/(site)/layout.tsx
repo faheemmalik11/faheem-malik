@@ -1,10 +1,15 @@
 import type { ReactNode } from 'react'
 
+import { SiteFooter } from '@/components/site/site-footer'
+import { getIdentity } from '@/lib/dev-content'
+
 /**
  * Chrome for the public site. Kept in a route group so it never wraps /studio, which
  * renders Sanity's own full-screen application.
  */
-export default function SiteLayout({ children }: { children: ReactNode }) {
+export default async function SiteLayout({ children }: { children: ReactNode }) {
+  const identity = await getIdentity()
+
   return (
     <>
       <a
@@ -14,6 +19,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       {children}
+      {identity ? <SiteFooter identity={identity} /> : null}
     </>
   )
 }

@@ -1,11 +1,18 @@
 import Image from 'next/image'
 
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
+import { HomeConnection, HomeJourney, HomeWriting } from '@/components/site/home-sections'
 import { SelectedWork, type FeaturedItem } from '@/components/site/selected-work'
 import { SiteHeader } from '@/components/site/site-header'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
-import { getFeaturedWork, getIdentity, usingFixtures } from '@/lib/dev-content'
+import {
+  getFeaturedWork,
+  getFeaturedWritingItems,
+  getIdentity,
+  getJourney,
+  usingFixtures,
+} from '@/lib/dev-content'
 
 const availabilityLabels: Record<string, string> = {
   open: 'Open to work',
@@ -15,7 +22,12 @@ const availabilityLabels: Record<string, string> = {
 }
 
 export default async function HomePage() {
-  const [identity, featured] = await Promise.all([getIdentity(), getFeaturedWork()])
+  const [identity, featured, writing, journey] = await Promise.all([
+    getIdentity(),
+    getFeaturedWork(),
+    getFeaturedWritingItems(),
+    getJourney(),
+  ])
 
   // An unpublished singleton is a configuration state, not content. Say so plainly
   // rather than inventing a hero.
@@ -164,6 +176,9 @@ export default async function HomePage() {
         </Section>
 
         <SelectedWork items={items} />
+        <HomeWriting items={writing} />
+        <HomeJourney identity={identity} entries={journey} />
+        <HomeConnection identity={identity} />
       </main>
 
       {usingFixtures ? (
