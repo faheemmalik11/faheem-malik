@@ -1,4 +1,4 @@
-import type { SiteSettings } from '@/sanity/lib/types'
+import type { ProjectCard, SiteSettings } from '@/sanity/lib/types'
 
 /**
  * Content for real pages, with an explicit development escape hatch.
@@ -29,4 +29,16 @@ export async function getIdentity(): Promise<SiteSettings | null> {
   // variables, which sanity/lib/env.ts asserts at module load.
   const { getSiteSettings } = await import('@/sanity/lib/content')
   return getSiteSettings()
+}
+
+export async function getFeaturedWork(limit?: number): Promise<ProjectCard[]> {
+  if (useFixtures) {
+    const { devFeaturedProjectCards } = await import('@/fixtures')
+    return typeof limit === 'number'
+      ? devFeaturedProjectCards.slice(0, limit)
+      : devFeaturedProjectCards
+  }
+
+  const { getFeaturedProjects } = await import('@/sanity/lib/content')
+  return getFeaturedProjects(limit)
 }

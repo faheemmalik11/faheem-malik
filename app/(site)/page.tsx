@@ -1,10 +1,11 @@
 import Image from 'next/image'
 
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
+import { SelectedWork, type FeaturedItem } from '@/components/site/selected-work'
 import { SiteHeader } from '@/components/site/site-header'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
-import { getIdentity, usingFixtures } from '@/lib/dev-content'
+import { getFeaturedWork, getIdentity, usingFixtures } from '@/lib/dev-content'
 
 const availabilityLabels: Record<string, string> = {
   open: 'Open to work',
@@ -14,7 +15,7 @@ const availabilityLabels: Record<string, string> = {
 }
 
 export default async function HomePage() {
-  const identity = await getIdentity()
+  const [identity, featured] = await Promise.all([getIdentity(), getFeaturedWork()])
 
   // An unpublished singleton is a configuration state, not content. Say so plainly
   // rather than inventing a hero.
@@ -39,6 +40,24 @@ export default async function HomePage() {
   if (identity.avatar) {
     const { urlForImage } = await import('@/sanity/lib/image')
     avatarUrl = urlForImage(identity.avatar)?.width(900).url() ?? null
+  }
+
+  // Featured work. In fixture mode the cover references are fictional and resolve to
+  // nothing, so development media is supplied instead of a broken image; the real path
+  // builds a URL from each project's own cover.
+  let items: FeaturedItem[]
+  if (usingFixtures) {
+    const { DevProjectMedia } = await import('@/components/dev/dev-project-media')
+    items = featured.map((project) => ({
+      project,
+      visual: <DevProjectMedia slug={project.slug} label={project.title} />,
+    }))
+  } else {
+    const { urlForImage } = await import('@/sanity/lib/image')
+    items = featured.map((project) => ({
+      project,
+      coverUrl: urlForImage(project.coverImage)?.width(1800).url() ?? null,
+    }))
   }
 
   return (
@@ -144,22 +163,7 @@ export default async function HomePage() {
           </Container>
         </Section>
 
-        {/*
-          Transition into Selected Work. The chapter opens here — a tonal shift and its
-          label — so the hero resolves into something rather than stopping. The work
-          itself arrives in the next slice.
-        */}
-        <Section tone="surface" spacing="compact">
-          <Container width="wide">
-            <div className="grid grid-cols-4 gap-x-6 lg:grid-cols-12 lg:gap-x-8">
-              <p className="label col-span-4 lg:col-span-3">Selected work</p>
-              <p className="col-span-4 mt-3 max-w-reading text-body text-ink-muted lg:col-span-6 lg:col-start-4 lg:mt-0">
-                A few things worth explaining properly, rather than everything I have
-                touched.
-              </p>
-            </div>
-          </Container>
-        </Section>
+        <SelectedWork items={items} />
       </main>
 
       {usingFixtures ? (
