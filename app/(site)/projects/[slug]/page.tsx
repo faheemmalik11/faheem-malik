@@ -6,15 +6,30 @@ import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { RichText } from '@/components/site/rich-text'
-import { getAllWork, getWorkBySlug, usingFixtures } from '@/lib/dev-content'
+import { StructuredData, compact } from '@/components/site/structured-data'
+import { buildMetadata, shareImageUrl } from '@/lib/seo'
+import { absoluteUrl } from '@/lib/site-config'
+import { getAllWork, getIdentity, getWorkBySlug, usingFixtures } from '@/lib/dev-content'
 import type { Project } from '@/sanity/lib/types'
 
 type Params = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Params) {
   const { slug } = await params
-  const project = await getWorkBySlug(slug)
-  return { title: project ? project.title : 'Project' }
+  const [project, identity] = await Promise.all([getWorkBySlug(slug), getIdentity()])
+  if (!project) return buildMetadata({ path: `/projects/${slug}`, title: 'Project', noIndex: true }, identity)
+
+  return buildMetadata(
+    {
+      path: `/projects/${project.slug}`,
+      title: project.seo?.metaTitle ?? project.title,
+      description: project.seo?.metaDescription ?? project.tagline,
+      image: await shareImageUrl(project.seo?.ogImage ?? project.coverImage),
+      noIndex: project.seo?.noIndex,
+      type: 'article',
+    },
+    identity,
+  )
 }
 
 function factList(project: Project) {
@@ -62,8 +77,19 @@ export default async function ProjectPage({ params }: Params) {
     project.repoUrl ? { href: project.repoUrl, label: 'Source repository' } : null,
   ].filter((link): link is { href: string; label: string } => link !== null)
 
+  const schema = compact({
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: project.title,
+    url: absoluteUrl(`/projects/${project.slug}`),
+    abstract: project.tagline,
+    dateCreated: project.completedAt,
+    keywords: project.techStack,
+  })
+
   return (
     <main id="main">
+      <StructuredData data={schema} />
       <Section spacing="default" as="header">
         <Container width="wide">
           <ReturnLink href="/projects" label="All projects" />

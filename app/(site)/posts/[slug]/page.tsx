@@ -7,14 +7,30 @@ import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, Plate } from '@/components/site/project-media'
 import { RichText } from '@/components/site/rich-text'
 import { formatWritingDate } from '@/components/site/writing-list'
-import { getNativePost, usingFixtures } from '@/lib/dev-content'
+import { StructuredData, compact } from '@/components/site/structured-data'
+import { buildMetadata, shareImageUrl } from '@/lib/seo'
+import { absoluteUrl } from '@/lib/site-config'
+import { getIdentity, getNativePost, usingFixtures } from '@/lib/dev-content'
 
 type Params = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Params) {
   const { slug } = await params
-  const post = await getNativePost(slug)
-  return { title: post ? post.title : 'Writing' }
+  const [post, identity] = await Promise.all([getNativePost(slug), getIdentity()])
+  if (!post) return buildMetadata({ path: `/posts/${slug}`, title: 'Writing', noIndex: true }, identity)
+
+  return buildMetadata(
+    {
+      path: `/posts/${post.slug ?? slug}`,
+      title: post.seo?.metaTitle ?? post.title,
+      description: post.seo?.metaDescription ?? post.excerpt,
+      image: await shareImageUrl(post.seo?.ogImage ?? post.coverImage),
+      noIndex: post.seo?.noIndex,
+      type: 'article',
+      publishedTime: post.publishedAt,
+    },
+    identity,
+  )
 }
 
 export default async function PostPage({ params }: Params) {
@@ -28,8 +44,21 @@ export default async function PostPage({ params }: Params) {
     coverUrl = urlForImage(post.coverImage)?.width(1800).url() ?? null
   }
 
+  const identity = await getIdentity()
+  const schema = compact({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    url: absoluteUrl(`/posts/${post.slug ?? ''}`),
+    description: post.excerpt,
+    datePublished: post.publishedAt,
+    keywords: post.tags,
+    author: identity?.name ? { '@type': 'Person', name: identity.name } : undefined,
+  })
+
   return (
     <main id="main">
+      <StructuredData data={schema} />
       <Section spacing="default" as="header">
         <Container width="wide">
           <div className="grid grid-cols-4 gap-x-6 lg:grid-cols-12 lg:gap-x-8">

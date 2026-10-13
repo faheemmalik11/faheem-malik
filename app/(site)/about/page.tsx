@@ -3,10 +3,22 @@ import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
 import { RichText } from '@/components/site/rich-text'
+import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { getIdentity, getJourney, getSkillList, usingFixtures } from '@/lib/dev-content'
 import type { JourneyEntry } from '@/sanity/lib/types'
 
-export const metadata = { title: 'About' }
+export async function generateMetadata() {
+  const identity = await getIdentity()
+  return buildMetadata(
+    {
+      path: '/about',
+      title: identity?.name ? `About — ${identity.name}` : 'About',
+      description: identity?.heroStatement,
+      image: await shareImageUrl(identity?.avatar),
+    },
+    identity,
+  )
+}
 
 const typeLabels: Record<string, string> = {
   experience: 'Role',

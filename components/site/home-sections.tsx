@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { ContactForm } from '@/components/site/contact-form'
 import { RichText } from '@/components/site/rich-text'
 import { WritingList } from '@/components/site/writing-list'
 import type { WritingItem } from '@/lib/writing'
@@ -113,20 +114,25 @@ export function HomeJourney({
  * The open door. Deliberately not a conversion block: an address, the places the person
  * can be found, and the résumé if there is one.
  */
-export function HomeConnection({ identity }: { identity: SiteSettings }) {
+export function HomeConnection({
+  identity,
+  canSendMessages,
+}: {
+  identity: SiteSettings
+  canSendMessages: boolean
+}) {
   const links = identity.socialLinks ?? []
-  const hasContact = Boolean(identity.email) || links.length > 0 || Boolean(identity.resumeUrl)
+  const hasContact =
+    Boolean(identity.email) || links.length > 0 || Boolean(identity.resumeUrl) || Boolean(identity.calLink)
   if (!hasContact) return null
 
   return (
-    <Section spacing="spacious" as="section">
+    <Section spacing="spacious" as="section" id="contact">
       <Container width="wide">
-        <div className="grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
-          <div className="col-span-4 lg:col-span-7">
+        <div className="grid grid-cols-4 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-x-8">
+          <div className="col-span-4 lg:col-span-5">
             <h2 className="label">Connection</h2>
-            <p className="mt-6 max-w-[18ch] text-display font-medium text-ink">
-              Say hello.
-            </p>
+            <p className="mt-6 max-w-[18ch] text-display font-medium text-ink">Say hello.</p>
             {identity.email ? (
               <p className="mt-7">
                 <a
@@ -143,13 +149,27 @@ export function HomeConnection({ identity }: { identity: SiteSettings }) {
                 the best way to start.
               </p>
             ) : null}
-          </div>
 
-          <div className="col-span-4 lg:col-span-4 lg:col-start-9">
+            {/* Scheduling is secondary to a direct message, and only offered when a link
+                is actually configured, so there is never a dead booking button. */}
+            {identity.calLink ? (
+              <p className="mt-7">
+                <a
+                  href={identity.calLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="meta underline decoration-line decoration-1 underline-offset-[0.25em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
+                >
+                  Or book a short call
+                  <span className="sr-only"> (opens the scheduling page in a new tab)</span>
+                </a>
+              </p>
+            ) : null}
+
             {links.length ? (
-              <>
+              <div className="mt-10">
                 <p className="label">Elsewhere</p>
-                <ul className="mt-4 space-y-3 lg:rule-v lg:pl-6">
+                <ul className="mt-4 space-y-2.5">
                   {links.map((link) => (
                     <li key={link.url}>
                       <a
@@ -163,7 +183,7 @@ export function HomeConnection({ identity }: { identity: SiteSettings }) {
                     </li>
                   ))}
                 </ul>
-              </>
+              </div>
             ) : null}
 
             {identity.resumeUrl ? (
@@ -179,6 +199,17 @@ export function HomeConnection({ identity }: { identity: SiteSettings }) {
               </p>
             ) : null}
           </div>
+
+          {/* The form is only offered when a message can actually be delivered; the
+              address above remains the fallback either way. */}
+          {canSendMessages ? (
+            <div className="col-span-4 lg:col-span-6 lg:col-start-7">
+              <p className="label">Send a message</p>
+              <div className="mt-5">
+                <ContactForm />
+              </div>
+            </div>
+          ) : null}
         </div>
       </Container>
     </Section>

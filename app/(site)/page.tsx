@@ -3,6 +3,10 @@ import Image from 'next/image'
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
 import { HomeConnection, HomeJourney, HomeWriting } from '@/components/site/home-sections'
 import { SelectedWork, type FeaturedItem } from '@/components/site/selected-work'
+import { StructuredData, compact } from '@/components/site/structured-data'
+import { canAcceptMessages } from '@/lib/contact'
+import { buildMetadata, shareImageUrl } from '@/lib/seo'
+import { absoluteUrl } from '@/lib/site-config'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import {
@@ -18,6 +22,19 @@ const availabilityLabels: Record<string, string> = {
   freelance: 'Freelance only',
   selective: 'Open to select projects',
   booked: 'Not available',
+}
+
+export async function generateMetadata() {
+  const identity = await getIdentity()
+  return buildMetadata(
+    {
+      path: '/',
+      title: identity?.seo?.metaTitle ?? identity?.name,
+      description: identity?.seo?.metaDescription ?? identity?.heroStatement,
+      image: await shareImageUrl(identity?.seo?.ogImage ?? identity?.avatar),
+    },
+    identity,
+  )
 }
 
 export default async function HomePage() {
@@ -71,8 +88,21 @@ export default async function HomePage() {
     }))
   }
 
+  const personSchema = compact({
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: identity.name,
+    url: absoluteUrl('/'),
+    jobTitle: identity.tagline,
+    description: identity.heroStatement,
+    email: identity.email ? `mailto:${identity.email}` : undefined,
+    address: identity.location,
+    sameAs: (identity.socialLinks ?? []).map((link) => link.url),
+  })
+
   return (
     <>
+      <StructuredData data={personSchema} />
       <main id="main">
         {/*
           IDENTITY
@@ -175,7 +205,7 @@ export default async function HomePage() {
         <SelectedWork items={items} />
         <HomeWriting items={writing} />
         <HomeJourney identity={identity} entries={journey} />
-        <HomeConnection identity={identity} />
+        <HomeConnection identity={identity} canSendMessages={canAcceptMessages(identity.email)} />
       </main>
 
       {usingFixtures ? (
