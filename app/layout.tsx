@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
+import { siteUrl } from "@/lib/site-config";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,8 +23,10 @@ const newsreader = Newsreader({
   style: ["italic"],
 });
 
-// Placeholder only — real metadata is established in the SEO phase of docs/BUILD_PLAN.md.
+// Per-route metadata is built in lib/seo.ts. This only supplies the origin that
+// relative URLs resolve against, plus a title used before content loads.
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Portfolio",
 };
 

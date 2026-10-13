@@ -4,9 +4,20 @@ import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
 import { WritingList, formatWritingDate, writingHref } from '@/components/site/writing-list'
-import { getWritingItems } from '@/lib/dev-content'
+import { buildMetadata } from '@/lib/seo'
+import { getIdentity, getWritingItems } from '@/lib/dev-content'
 
-export const metadata = { title: 'Writing' }
+export async function generateMetadata() {
+  const identity = await getIdentity()
+  return buildMetadata(
+    {
+      path: '/writing',
+      title: identity?.name ? `Writing — ${identity.name}` : 'Writing',
+      description: 'Essays written here, alongside pieces published elsewhere.',
+    },
+    identity,
+  )
+}
 
 const sourceLabels: Record<string, string> = {
   native: 'Essay',

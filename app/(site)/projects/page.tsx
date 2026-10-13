@@ -5,10 +5,21 @@ import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
-import { getAllWork, usingFixtures } from '@/lib/dev-content'
+import { buildMetadata } from '@/lib/seo'
+import { getAllWork, getIdentity, usingFixtures } from '@/lib/dev-content'
 import type { ProjectCard } from '@/sanity/lib/types'
 
-export const metadata = { title: 'Work' }
+export async function generateMetadata() {
+  const identity = await getIdentity()
+  return buildMetadata(
+    {
+      path: '/projects',
+      title: identity?.name ? `Work — ${identity.name}` : 'Work',
+      description: 'Selected projects, with the reasoning behind them intact.',
+    },
+    identity,
+  )
+}
 
 type Entry = { project: ProjectCard; coverUrl?: string | null; visual?: ReactNode }
 

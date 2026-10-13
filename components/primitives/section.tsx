@@ -23,6 +23,7 @@ type SectionProps = {
   spacing?: keyof typeof spacings
   as?: ElementType
   className?: string
+  id?: string
 }
 
 /**
@@ -36,8 +37,11 @@ export function Section({
   spacing = 'default',
   as: Tag = 'section',
   className = '',
+  id,
 }: SectionProps) {
   return (
-    <Tag className={`${tones[tone]} ${spacings[spacing]} ${className}`.trim()}>{children}</Tag>
+    <Tag id={id} className={`${tones[tone]} ${spacings[spacing]} ${className}`.trim()}>
+      {children}
+    </Tag>
   )
 }
