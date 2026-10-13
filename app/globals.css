@@ -29,6 +29,8 @@
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Hero opening line only. Not a second body voice. */
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
 
   /* Fluid type scale. Display sizes scale with the viewport; reading sizes stay
      near-constant so body text never becomes uncomfortable on a large screen. */
