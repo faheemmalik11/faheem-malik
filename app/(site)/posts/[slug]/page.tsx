@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, Plate } from '@/components/site/project-media'
 import { RichText } from '@/components/site/rich-text'
 import { formatWritingDate } from '@/components/site/writing-list'
@@ -33,13 +34,9 @@ export default async function PostPage({ params }: Params) {
         <Container width="wide">
           <div className="grid grid-cols-4 gap-x-6 lg:grid-cols-12 lg:gap-x-8">
             <div className="col-span-4 lg:col-span-8 lg:col-start-3">
-              <p className="label">
-                <Link href="/writing" className="transition-colors duration-150 hover:text-ink">
-                  Writing
-                </Link>
-                <span className="text-ink-subtle"> · {formatWritingDate(post.publishedAt)}</span>
-              </p>
-              <h1 className="mt-5 max-w-[22ch] text-h1 font-medium text-ink">{post.title}</h1>
+              <ReturnLink href="/writing" label="All writing" />
+              <p className="label mt-6">{formatWritingDate(post.publishedAt)}</p>
+              <h1 className="mt-4 max-w-[22ch] text-h1 font-medium text-ink">{post.title}</h1>
               <p className="mt-6 max-w-reading text-lead text-ink-muted">{post.excerpt}</p>
             </div>
           </div>

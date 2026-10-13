@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { RichText } from '@/components/site/rich-text'
 import { getAllWork, getWorkBySlug, usingFixtures } from '@/lib/dev-content'
@@ -65,12 +66,8 @@ export default async function ProjectPage({ params }: Params) {
     <main id="main">
       <Section spacing="default" as="header">
         <Container width="wide">
-          <p className="label">
-            <Link href="/projects" className="transition-colors duration-150 hover:text-ink">
-              Work
-            </Link>
-          </p>
-          <h1 className="mt-5 max-w-[20ch] text-h1 font-medium text-ink">{project.title}</h1>
+          <ReturnLink href="/projects" label="All projects" />
+          <h1 className="mt-6 max-w-[20ch] text-h1 font-medium text-ink">{project.title}</h1>
           {project.tagline ? (
             <p className="mt-6 max-w-reading text-lead text-ink-muted">{project.tagline}</p>
           ) : null}

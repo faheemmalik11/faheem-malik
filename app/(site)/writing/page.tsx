@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { ReturnLink } from '@/components/site/return-link'
 import { WritingList, formatWritingDate, writingHref } from '@/components/site/writing-list'
 import { getWritingItems } from '@/lib/dev-content'
 
@@ -23,7 +24,8 @@ export default async function WritingPage() {
     <main id="main">
       <Section spacing="default" as="header">
         <Container width="wide">
-          <p className="label">Writing</p>
+          <ReturnLink href="/" label="Home" />
+          <p className="label mt-6">Writing</p>
           <h1 className="mt-5 max-w-[20ch] text-h1 font-medium text-ink">
             Thinking out loud, mostly about systems.
           </h1>

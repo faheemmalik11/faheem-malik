@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { SiteFooter } from '@/components/site/site-footer'
+import { SiteHeader } from '@/components/site/site-header'
 import { getIdentity } from '@/lib/dev-content'
 
 /**
@@ -18,6 +19,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       >
         Skip to content
       </a>
+      {identity ? <SiteHeader name={identity.name} /> : null}
       {children}
       {identity ? <SiteFooter identity={identity} /> : null}
     </>

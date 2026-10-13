@@ -3,7 +3,6 @@ import Image from 'next/image'
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
 import { HomeConnection, HomeJourney, HomeWriting } from '@/components/site/home-sections'
 import { SelectedWork, type FeaturedItem } from '@/components/site/selected-work'
-import { SiteHeader } from '@/components/site/site-header'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import {
@@ -74,8 +73,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <SiteHeader name={identity.name} />
-
       <main id="main">
         {/*
           IDENTITY

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { getAllWork, usingFixtures } from '@/lib/dev-content'
 import type { ProjectCard } from '@/sanity/lib/types'
@@ -106,7 +107,8 @@ export default async function ProjectsPage() {
     <main id="main">
       <Section spacing="default" as="header">
         <Container width="wide">
-          <p className="label">Work</p>
+          <ReturnLink href="/" label="Home" />
+          <p className="label mt-6">Work</p>
           <h1 className="mt-5 max-w-[18ch] text-h1 font-medium text-ink">
             Things worth explaining properly.
           </h1>

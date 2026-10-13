@@ -1,5 +1,6 @@
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { ReturnLink } from '@/components/site/return-link'
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
 import { RichText } from '@/components/site/rich-text'
 import { getIdentity, getJourney, getSkillList, usingFixtures } from '@/lib/dev-content'
@@ -69,7 +70,8 @@ export default async function AboutPage() {
         <Container width="wide">
           <div className="grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
             <div className="col-span-4 lg:col-span-7">
-              <p className="label">About</p>
+              <ReturnLink href="/" label="Home" />
+          <p className="label mt-6">About</p>
               <h1 className="mt-5 max-w-[16ch] text-h1 font-medium text-ink">
                 {identity.name}
               </h1>
