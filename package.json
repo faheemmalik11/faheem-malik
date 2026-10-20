@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "studio:build": "sanity build",
+    "studio:deploy": "sanity deploy --url faheem-portfolio"
   },
   "dependencies": {
     "@sanity/image-url": "^2.1.1",
