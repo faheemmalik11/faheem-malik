@@ -6,8 +6,9 @@ export function StructuredData({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      // The payload is built from our own content, not user input.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // Escaping `<` keeps any authored "</script>" from closing the tag early; JSON
+      // parsers read < back as the same character.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
     />
   )
 }

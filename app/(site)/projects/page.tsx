@@ -14,7 +14,7 @@ export async function generateMetadata() {
   return buildMetadata(
     {
       path: '/projects',
-      title: identity?.name ? `Work — ${identity.name}` : 'Work',
+      title: 'Work',
       description: 'Selected projects, with the reasoning behind them intact.',
     },
     identity,

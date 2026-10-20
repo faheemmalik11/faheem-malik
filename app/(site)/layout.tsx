@@ -1,8 +1,18 @@
+import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { getIdentity } from '@/lib/dev-content'
+
+// Covers pages with a fixed title, such as the 404. Content pages resolve their full
+// title through lib/seo.ts.
+export async function generateMetadata(): Promise<Metadata> {
+  const identity = await getIdentity()
+  return identity?.name
+    ? { title: { template: `%s — ${identity.name}`, default: identity.name } }
+    : {}
+}
 
 /**
  * Chrome for the public site. Kept in a route group so it never wraps /studio, which

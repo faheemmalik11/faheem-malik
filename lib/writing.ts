@@ -36,6 +36,8 @@ export type WritingItem = {
   image?: WritingImage
   tags?: string[]
   isFeatured: boolean
+  /** Set for native posts their author has kept out of search results. */
+  noIndex?: boolean
 }
 
 export function normalizeSanityPost(post: PostCard): WritingItem {
@@ -50,6 +52,7 @@ export function normalizeSanityPost(post: PostCard): WritingItem {
     image: post.coverImage ? { kind: 'sanity', image: post.coverImage } : undefined,
     tags: post.tags,
     isFeatured: post.isFeatured ?? false,
+    noIndex: post.noIndex,
   }
 }
 

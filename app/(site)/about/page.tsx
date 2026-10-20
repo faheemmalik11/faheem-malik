@@ -12,7 +12,7 @@ export async function generateMetadata() {
   return buildMetadata(
     {
       path: '/about',
-      title: identity?.name ? `About — ${identity.name}` : 'About',
+      title: 'About',
       description: identity?.heroStatement,
       image: await shareImageUrl(identity?.avatar),
     },

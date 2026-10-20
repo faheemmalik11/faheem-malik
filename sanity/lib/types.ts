@@ -65,6 +65,7 @@ export type ProjectCard = {
   isFeatured?: boolean
   isClientWork?: boolean
   completedAt?: string
+  noIndex?: boolean
 }
 
 /** One section of a project story. Headings are author-chosen free text. */
@@ -118,6 +119,7 @@ export type PostCard = {
   tags?: string[]
   publishedAt: string
   isFeatured?: boolean
+  noIndex?: boolean
 }
 
 export type Post = PostCard & {
