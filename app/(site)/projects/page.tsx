@@ -46,7 +46,7 @@ function Entry({ entry, index }: { entry: Entry; index: number }) {
   const media = visual ?? (coverUrl ? (
     <CoverImage
       url={coverUrl}
-      title={project.title}
+      alt={project.coverImage?.alt ?? project.title}
       sizes={wide ? '(min-width: 1024px) 80vw, 100vw' : '(min-width: 1024px) 45vw, 100vw'}
       ratio={wide ? 'aspect-[16/9]' : 'aspect-[4/3]'}
     />

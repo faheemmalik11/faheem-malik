@@ -17,6 +17,11 @@ export type CaptionedImage = SanityImage & {
   caption?: string
 }
 
+/** Project media, which may carry author-written alt text. */
+export type DescribedImage = SanityImage & {
+  alt?: string
+}
+
 export type SeoMeta = {
   metaTitle?: string
   metaDescription?: string
@@ -55,7 +60,7 @@ export type ProjectCard = {
   title: string
   slug: string
   tagline?: string
-  coverImage: SanityImage
+  coverImage: DescribedImage
   techStack?: string[]
   isFeatured?: boolean
   isClientWork?: boolean
@@ -70,7 +75,8 @@ export type StorySection = {
 
 export type VideoMedia = {
   videoType: 'file' | 'embed'
-  videoFile?: { asset?: { _ref: string } }
+  /** Resolved from the uploaded file asset; absent when nothing was uploaded. */
+  fileUrl?: string
   embedUrl?: string
   thumbnail?: SanityImage
   caption?: string
@@ -92,7 +98,7 @@ export type Project = ProjectCard & {
   tags?: string[]
   liveUrl?: string
   repoUrl?: string
-  gallery?: SanityImage[]
+  gallery?: DescribedImage[]
   video?: VideoMedia
   storySections?: StorySection[]
   testimonials?: ProjectTestimonial[]

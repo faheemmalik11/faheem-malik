@@ -1,5 +1,13 @@
 import { defineField, defineType } from 'sanity'
 
+// Optional so existing images stay valid; the site falls back to the project title.
+const altField = defineField({
+  name: 'alt',
+  title: 'Alt text',
+  type: 'string',
+  description: 'Describe what the image shows, for people who cannot see it.',
+})
+
 export default defineType({
   name: 'project',
   title: 'Project',
@@ -30,13 +38,20 @@ export default defineType({
       title: 'Cover Image',
       type: 'image',
       options: { hotspot: true },
+      fields: [altField],
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'gallery',
       title: 'Gallery Images',
       type: 'array',
-      of: [{ type: 'image', options: { hotspot: true } }],
+      of: [
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [altField],
+        },
+      ],
       description: 'Drag to reorder. Additional screenshots/visuals for the case study.',
     }),
     defineField({

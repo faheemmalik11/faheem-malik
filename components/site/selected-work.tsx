@@ -64,7 +64,7 @@ function LeadProject({ item }: { item: FeaturedItem }) {
                 {visual ?? (coverUrl ? (
                   <CoverImage
                     url={coverUrl}
-                    title={project.title}
+                    alt={project.coverImage?.alt ?? project.title}
                     sizes="(min-width: 1024px) 90vw, 100vw"
                   />
                 ) : null)}
@@ -130,7 +130,7 @@ function SupportingProject({ item, index }: { item: FeaturedItem; index: number 
             {visual ?? (coverUrl ? (
               <CoverImage
                 url={coverUrl}
-                title={project.title}
+                alt={project.coverImage?.alt ?? project.title}
                 sizes="(min-width: 1024px) 40vw, 100vw"
               />
             ) : null)}

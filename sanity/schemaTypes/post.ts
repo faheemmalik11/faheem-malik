@@ -23,6 +23,15 @@ export default defineType({
       type: 'slug',
       options: { source: 'title', maxLength: 96 },
       description: 'Only required for native long-form posts that get their own page.',
+      // Native posts are served at /posts/<slug>; without one they would have no page.
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const source = (context.parent as { source?: string } | undefined)?.source ?? 'native'
+          if (source === 'native' && !value?.current?.trim()) {
+            return 'A slug is required for native posts.'
+          }
+          return true
+        }),
     }),
     defineField({
       name: 'source',
@@ -50,7 +59,21 @@ export default defineType({
       name: 'body',
       title: 'Body',
       type: 'array',
-      of: [{ type: 'block' }, { type: 'image', options: { hotspot: true } }],
+      of: [
+        { type: 'block' },
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt text',
+              type: 'string',
+              description: 'Describe what the image shows. Leave blank only if it is purely decorative.',
+            }),
+          ],
+        },
+      ],
       description: 'Full content for native posts. For LinkedIn cross-posts, paste the text here too.',
     }),
     defineField({

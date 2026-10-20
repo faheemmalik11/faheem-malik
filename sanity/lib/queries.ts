@@ -114,7 +114,13 @@ export const projectBySlugQuery = defineQuery(/* groq */ `
     liveUrl,
     repoUrl,
     gallery,
-    video,
+    video {
+      videoType,
+      "fileUrl": videoFile.asset->url,
+      embedUrl,
+      thumbnail,
+      caption
+    },
     storySections[] {
       heading,
       body

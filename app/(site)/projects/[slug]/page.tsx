@@ -5,6 +5,7 @@ import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
+import { ProjectVideo, resolveVideoSource } from '@/components/site/project-video'
 import { RichText } from '@/components/site/rich-text'
 import { StructuredData, compact } from '@/components/site/structured-data'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
@@ -58,8 +59,11 @@ export default async function ProjectPage({ params }: Params) {
   const index = all.findIndex((candidate) => candidate.slug === project.slug)
   const next = all.length > 1 ? all[(index + 1) % all.length] : null
 
+  const videoSource = resolveVideoSource(project.video)
+
   let coverUrl: string | null = null
-  let galleryUrls: string[] = []
+  let posterUrl: string | null = null
+  let gallery: Array<{ url: string; alt: string }> = []
   let devVisual = null
   if (usingFixtures) {
     const { DevProjectMedia } = await import('@/components/dev/dev-project-media')
@@ -67,9 +71,12 @@ export default async function ProjectPage({ params }: Params) {
   } else {
     const { urlForImage } = await import('@/sanity/lib/image')
     coverUrl = urlForImage(project.coverImage)?.width(2000).url() ?? null
-    galleryUrls = (project.gallery ?? [])
-      .map((image) => urlForImage(image)?.width(1400).url() ?? null)
-      .filter((url): url is string => Boolean(url))
+    posterUrl = urlForImage(project.video?.thumbnail)?.width(1600).url() ?? null
+    gallery = (project.gallery ?? []).flatMap((image, i) => {
+      const url = urlForImage(image)?.width(1400).url()
+      // Without author alt text, say what the image is part of rather than guess at it.
+      return url ? [{ url, alt: image.alt ?? `${project.title}, image ${i + 1}` }] : []
+    })
   }
 
   const externalLinks = [
@@ -106,7 +113,7 @@ export default async function ProjectPage({ params }: Params) {
             (coverUrl ? (
               <CoverImage
                 url={coverUrl}
-                title={project.title}
+                alt={project.coverImage?.alt ?? project.title}
                 sizes="100vw"
                 ratio="aspect-[16/9]"
                 priority
@@ -165,24 +172,36 @@ export default async function ProjectPage({ params }: Params) {
         </Container>
       </Section>
 
-      {galleryUrls.length ? (
+      {videoSource || gallery.length ? (
         <Section tone="surface" spacing="default">
           <Container width="wide">
             <p className="label">Media</p>
-            <ul className="mt-8 grid grid-cols-4 gap-6 lg:grid-cols-12 lg:gap-8">
-              {galleryUrls.map((url, i) => (
-                <li key={url} className={i % 3 === 0 ? 'col-span-4 lg:col-span-7' : 'col-span-4 lg:col-span-5'}>
-                  <Plate>
-                    <CoverImage
-                      url={url}
-                      title={`${project.title} — media ${i + 1}`}
-                      sizes="(min-width: 1024px) 45vw, 100vw"
-                      ratio="aspect-[4/3]"
-                    />
-                  </Plate>
-                </li>
-              ))}
-            </ul>
+            {videoSource ? (
+              <div className="mt-8 lg:w-10/12">
+                <ProjectVideo
+                  source={videoSource}
+                  caption={project.video?.caption}
+                  projectTitle={project.title}
+                  posterUrl={posterUrl}
+                />
+              </div>
+            ) : null}
+            {gallery.length ? (
+              <ul className="mt-8 grid grid-cols-4 gap-6 lg:grid-cols-12 lg:gap-8">
+                {gallery.map(({ url, alt }, i) => (
+                  <li key={url} className={i % 3 === 0 ? 'col-span-4 lg:col-span-7' : 'col-span-4 lg:col-span-5'}>
+                    <Plate>
+                      <CoverImage
+                        url={url}
+                        alt={alt}
+                        sizes="(min-width: 1024px) 45vw, 100vw"
+                        ratio="aspect-[4/3]"
+                      />
+                    </Plate>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </Container>
         </Section>
       ) : null}

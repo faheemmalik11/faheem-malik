@@ -75,7 +75,7 @@ export default async function PostPage({ params }: Params) {
       {coverUrl ? (
         <Container width="wide" className="max-lg:px-0">
           <Plate bleedOnMobile>
-            <CoverImage url={coverUrl} title={post.title} sizes="100vw" ratio="aspect-[16/9]" priority />
+            <CoverImage url={coverUrl} alt={post.title} sizes="100vw" ratio="aspect-[16/9]" priority />
           </Plate>
         </Container>
       ) : null}
