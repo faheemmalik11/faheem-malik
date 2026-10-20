@@ -137,24 +137,48 @@ export default defineType({
         },
       ],
     }),
+    // Personal material that keeps the site a person rather than a profile. Content
+    // only — no presentation controls.
+    defineField({
+      name: 'interests',
+      title: 'Interests',
+      type: 'array',
+      of: [{ type: 'string' }],
+      options: { layout: 'tags' },
+      description: 'Genuine interests/obsessions that make you memorable.',
+    }),
+    defineField({
+      name: 'currentFocus',
+      title: 'Current Focus',
+      type: 'text',
+      rows: 2,
+      description: 'What you are working on, learning, or thinking about right now.',
+    }),
+    defineField({
+      name: 'personalMedia',
+      title: 'Selected Personal Media',
+      type: 'array',
+      description: 'Portraits, candid photos, workspace, objects — whatever supports identity.',
+      of: [
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'caption',
+              title: 'Caption',
+              type: 'string',
+            }),
+          ],
+        },
+      ],
+    }),
     defineField({
       name: 'integrations',
       title: 'Integrations',
       type: 'object',
-      description: 'Config for live-fetched external content (GitHub repos, Medium RSS).',
+      description: 'Config for live-fetched external content.',
       fields: [
-        defineField({
-          name: 'githubUsername',
-          title: 'GitHub Username',
-          type: 'string',
-        }),
-        defineField({
-          name: 'githubPinnedRepos',
-          title: 'GitHub Repos to Feature (optional override)',
-          type: 'array',
-          of: [{ type: 'string' }],
-          description: 'Exact repo names. Leave empty to auto-pull all public repos sorted by recency/stars.',
-        }),
         defineField({
           name: 'mediumUsername',
           title: 'Medium Username',

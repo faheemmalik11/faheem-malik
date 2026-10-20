@@ -1,5 +1,6 @@
 /**
- * Embedded Sanity Studio config, mounted at the `/studio` route of this Next.js app.
+ * The one Sanity Studio config: embedded at the `/studio` route of this Next.js app, and
+ * also built and deployed as the hosted Studio (see sanity.cli.ts).
  *
  * This file ONLY references the pre-existing, hand-authored schema and desk structure
  * (see /sanity/schemaTypes and /sanity/structure.ts) — it does not redefine them.
@@ -19,7 +20,9 @@ import {structure, SINGLETON_TYPES} from './sanity/structure'
 export default defineConfig({
   name: 'default',
   title: 'Faheem — Portfolio',
-  basePath: '/studio',
+  // /studio inside the Next.js app; the hosted Studio's build (sanity.cli.ts) sets this
+  // to the root of its own domain. Next.js never inlines SANITY_STUDIO_* variables.
+  basePath: process.env.SANITY_STUDIO_BASEPATH || '/studio',
 
   projectId,
   dataset,

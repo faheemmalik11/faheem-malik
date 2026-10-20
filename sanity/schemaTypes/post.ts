@@ -1,8 +1,11 @@
 import { defineField, defineType } from 'sanity'
 
-// Unified "Writing" feed. Covers: native long-form blog posts written directly in Sanity,
-// AND short cross-posted LinkedIn content (manual paste, since LinkedIn has no usable public API/RSS).
-// Medium posts are NOT stored here — they're live-fetched via RSS at request/build time in code.
+// Writing stored in Sanity. Covers native long-form posts written here, plus writing
+// first published elsewhere (LinkedIn, Medium) and recorded by hand with a link back to
+// the original — neither has a usable write API, so both are manual.
+//
+// Medium is additionally read live via RSS (see lib/medium.ts). A hand-recorded entry
+// takes precedence over the feed copy of the same article.
 export default defineType({
   name: 'post',
   title: 'Post',
@@ -20,6 +23,15 @@ export default defineType({
       type: 'slug',
       options: { source: 'title', maxLength: 96 },
       description: 'Only required for native long-form posts that get their own page.',
+      // Native posts are served at /posts/<slug>; without one they would have no page.
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const source = (context.parent as { source?: string } | undefined)?.source ?? 'native'
+          if (source === 'native' && !value?.current?.trim()) {
+            return 'A slug is required for native posts.'
+          }
+          return true
+        }),
     }),
     defineField({
       name: 'source',
@@ -29,6 +41,7 @@ export default defineType({
         list: [
           { title: 'Native (written here)', value: 'native' },
           { title: 'Cross-posted from LinkedIn', value: 'linkedin' },
+          { title: 'Cross-posted from Medium', value: 'medium' },
         ],
         layout: 'radio',
       },
@@ -46,7 +59,21 @@ export default defineType({
       name: 'body',
       title: 'Body',
       type: 'array',
-      of: [{ type: 'block' }, { type: 'image', options: { hotspot: true } }],
+      of: [
+        { type: 'block' },
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt text',
+              type: 'string',
+              description: 'Describe what the image shows. Leave blank only if it is purely decorative.',
+            }),
+          ],
+        },
+      ],
       description: 'Full content for native posts. For LinkedIn cross-posts, paste the text here too.',
     }),
     defineField({
@@ -59,7 +86,15 @@ export default defineType({
       name: 'externalUrl',
       title: 'External URL',
       type: 'url',
-      description: 'Link to the original LinkedIn post (required if source = LinkedIn).',
+      description: 'Link to the original post. Required for any non-native source.',
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const source = (context.parent as { source?: string } | undefined)?.source
+          if (source && source !== 'native' && !value) {
+            return 'External URL is required when the source is not native.'
+          }
+          return true
+        }),
     }),
     defineField({
       name: 'tags',

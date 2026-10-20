@@ -27,12 +27,35 @@ with them, the documents win.
 
 ## Local development
 
-Requires Node.js and a `.env.local` containing:
+Requires Node.js and a `.env.local`. Only the Sanity values are needed to run the
+site; the rest enable specific features and are safe to omit.
 
 ```
+# Content (required)
 NEXT_PUBLIC_SANITY_PROJECT_ID=
 NEXT_PUBLIC_SANITY_DATASET=
+
+# Absolute origin, used for canonical URLs, sharing images and the sitemap.
+# Defaults to http://localhost:3000; set this in production.
+NEXT_PUBLIC_SITE_URL=
+
+# Contact form delivery. Without both, the form is hidden and the email
+# address shown in the Connection section remains the way to get in touch.
+RESEND_API_KEY=
+CONTACT_FROM_EMAIL=
+
+# Development only: log contact submissions instead of sending them.
+# Ignored in production builds, including Vercel previews.
+# CONTACT_PREVIEW=log
 ```
+
+Spam protection in code is a honeypot field only. If the form attracts abuse, add a
+rate limit for the contact action at the hosting layer (e.g. a Vercel Firewall rule)
+rather than in the application.
+
+Messages are sent to the email address in Sanity site settings, and scheduling uses the
+Cal.com link stored there — neither is configured through the environment. Never commit
+real values; `.env*` is already ignored.
 
 ```bash
 npm install
@@ -41,6 +64,37 @@ npm run build   # production build
 npm run start   # serve a production build
 npm run lint    # eslint
 ```
+
+To review pages without a configured Sanity dataset, opt in to the development
+fixtures in [`fixtures/`](fixtures/README.md):
+
+```bash
+PORTFOLIO_FIXTURES=on npm run dev
+```
+
+The content is fictional and the page labels itself as a development preview. The flag
+is ignored in production builds, so fixtures can never reach a real visitor, and with
+the flag off a Sanity failure surfaces as an error rather than being replaced by
+invented content.
+
+## Hosted Studio
+
+The same Studio config (`sanity.config.ts`, schemas in `sanity/schemaTypes`) is embedded
+at `/studio` and deployed on Sanity's hosting at https://faheem-portfolio.sanity.studio.
+Both, and the website, use the project and dataset from `.env.local`.
+
+```bash
+npx sanity login        # once per machine
+npm run studio:deploy   # build and deploy the hosted Studio
+```
+
+-   Published content is shared immediately through the dataset; the website shows it
+    after its revalidation window (about a minute).
+-   Studio or schema changes need a new `npm run studio:deploy` after they merge.
+-   Website changes follow the normal Git workflow and deploy from `main` (see Release
+    Flow in [`docs/ENGINEERING.md`](docs/ENGINEERING.md), which also lists the
+    production environment variables). Vercel must use the same
+    `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`.
 
 ## Branch workflow
 

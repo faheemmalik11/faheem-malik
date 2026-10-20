@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "studio:build": "sanity build",
+    "studio:deploy": "sanity deploy --url faheem-portfolio"
   },
   "dependencies": {
     "@sanity/image-url": "^2.1.1",
@@ -15,6 +17,7 @@
     "next-sanity": "^13.1.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "rss-parser": "^3.13.0",
     "sanity": "^6.1.0",
     "styled-components": "^6.4.2"
   },

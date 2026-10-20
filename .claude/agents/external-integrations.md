@@ -13,9 +13,11 @@ scope and `docs/ENGINEERING.md` for external-service rules.
   repository feeds, contribution graphs, recent-activity sections, an "Open Source"
   section, or automatic project activity. GitHub may exist only as a normal external
   profile or repository link. Flag it back if requested.
-- **LinkedIn.** Handled manually via the Sanity `post` schema with `source: "linkedin"`.
-  Do not attempt any LinkedIn API/scraping integration even if asked casually; flag it
-  back if requested.
+- **LinkedIn API/scraping.** Do not attempt any LinkedIn API or scraping integration
+  even if asked casually; flag it back if requested. Note the distinction: only the
+  integration is out of scope. LinkedIn-origin *writing* is in scope and is entered by
+  hand in Sanity as a `post` with `source: "linkedin"` and an `externalUrl`, which the
+  unified writing feed includes like any other entry.
 
 ## Medium
 - Feed URL: `https://medium.com/feed/@{mediumUsername}` (note: no @ stripped from the URL itself).
@@ -33,7 +35,7 @@ scope and `docs/ENGINEERING.md` for external-service rules.
 ## Writing feed
 The Writing experience combines native and external writing while preserving the original
 source, organized around content rather than platform tabs:
-1. Sanity `post` documents (source: native or linkedin)
+1. Sanity `post` documents (source: native, linkedin or medium)
 2. Live Medium RSS items
 
 Normalize each into a common shape — `{ title, excerpt, url, publishedAt, source }` — so the

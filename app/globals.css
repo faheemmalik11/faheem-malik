@@ -1,26 +1,247 @@
 @import "tailwindcss";
 
+/*
+ * Visual foundation.
+ *
+ * One deliberate light theme — dark mode is intentionally not implemented (see
+ * docs/DESIGN.md). Tokens are semantic so pages describe intent ("muted text",
+ * "section surface") rather than picking raw colours.
+ */
+@theme {
+  /* Surfaces, warm paper rather than clinical white. Tonal steps exist to give
+     sections chapter-like rhythm, not to decorate each one differently. */
+  --color-paper: #fbfaf8;
+  --color-surface: #f3f1ec;
+  --color-surface-strong: #e9e5dc;
+
+  /* Text. All three pass WCAG AA on paper and on surface. */
+  --color-ink: #1a1917;
+  --color-ink-muted: #5c5952;
+  --color-ink-subtle: #716c63;
+
+  /* Hairlines, deliberately quiet. */
+  --color-line: #e2ddd4;
+  --color-line-strong: #cfc8bc;
+
+  /* A single accent, used for links and emphasis — not for decoration. */
+  --color-accent: #15605c;
+  --color-accent-strong: #0e4542;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Hero opening line only. Not a second body voice. */
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+
+  /* Fluid type scale. Display sizes scale with the viewport; reading sizes stay
+     near-constant so body text never becomes uncomfortable on a large screen. */
+  /* Hero tier. Tighter leading and tracking than `display` because at this size
+     default spacing reads as slack rather than confident. */
+  --text-hero: clamp(2.75rem, 7.5vw, 6.5rem);
+  --text-hero--line-height: 0.96;
+  --text-hero--letter-spacing: -0.035em;
+
+  --text-display: clamp(2rem, 5.5vw, 4rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.03em;
+
+  --text-h1: clamp(2.125rem, 4.5vw, 3.25rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.02em;
+
+  --text-h2: clamp(1.625rem, 3vw, 2.25rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.015em;
+
+  --text-h3: clamp(1.1875rem, 1.6vw, 1.375rem);
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.01em;
+
+  --text-lead: clamp(1.125rem, 1.5vw, 1.3125rem);
+  --text-lead--line-height: 1.55;
+
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.7;
+
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.6;
+
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.07em;
+
+  /* Content widths. `reading` is a measure for long-form text; `wide` is for visual
+     moments that should break out of the reading column. Named `reading` rather than
+     `prose` because Tailwind ships its own `max-w-prose` that would shadow it. */
+  --container-reading: 36rem;
+  --container-text: 48rem;
+  --container-default: 72rem;
+  --container-wide: 88rem;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Page gutters. Mobile keeps a 16px edge; larger screens get real margin. */
+  --gutter: 1rem;
+
+  /* Section rhythm. Importance decides which a section uses. */
+  --space-section-compact: 3.5rem;
+  --space-section: 5.5rem;
+  --space-section-spacious: 8rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (width >= 40rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --gutter: 2rem;
+    --space-section-compact: 4.5rem;
+    --space-section: 7.5rem;
+    --space-section-spacious: 11rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (width >= 64rem) {
+  :root {
+    --gutter: 3rem;
+    --space-section-compact: 5.5rem;
+    --space-section: 9rem;
+    --space-section-spacious: 14rem;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  /* Intrinsic heading sizes. Pages still choose scale with a type utility — these are
+     the floor, so a heading is never rendered at body size. */
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+  }
+
+  h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* One visible, consistent keyboard focus treatment across the whole site. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Restrained link treatment: underlines that sit away from the text, and a colour
+   shift on hover rather than movement. */
+@utility link {
+  color: var(--color-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+
+  &:hover {
+    color: var(--color-accent-strong);
+    text-decoration-color: currentColor;
+  }
+}
+
+/*
+ * Margin-rail metadata: mono, mixed case, lining figures so dates and numbers align
+ * vertically down the rail.
+ */
+@utility meta {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+}
+
+/* Metadata and eyebrow labels. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+/*
+ * Long-form reading treatment for project stories and articles. Applied by the Prose
+ * primitive; spacing lives here so authored content needs no per-element classes.
+ */
+@utility prose-editorial {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-ink-muted);
+
+  & > * + * {
+    margin-block-start: 1.25em;
+  }
+
+  & strong {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  & a {
+    color: var(--color-accent);
+    text-decoration-line: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  & h2,
+  & h3 {
+    color: var(--color-ink);
+    margin-block-start: 2em;
+  }
+}
+
+/*
+ * The compositional spine: a hairline that runs alongside content to anchor the
+ * asymmetric grid. Drawn as a border so it stays crisp at any zoom.
+ */
+@utility rule-v {
+  border-inline-start: 1px solid var(--color-line);
+}
+
+/* Honour the user's motion preference everywhere, including authored transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
