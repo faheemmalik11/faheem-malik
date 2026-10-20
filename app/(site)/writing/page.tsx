@@ -12,7 +12,7 @@ export async function generateMetadata() {
   return buildMetadata(
     {
       path: '/writing',
-      title: identity?.name ? `Writing — ${identity.name}` : 'Writing',
+      title: 'Writing',
       description: 'Essays written here, alongside pieces published elsewhere.',
     },
     identity,

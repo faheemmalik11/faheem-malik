@@ -5,6 +5,7 @@ import { Section } from '@/components/primitives/section'
 import { ContactForm } from '@/components/site/contact-form'
 import { RichText } from '@/components/site/rich-text'
 import { WritingList } from '@/components/site/writing-list'
+import { socialLinkLabel } from '@/lib/social'
 import type { WritingItem } from '@/lib/writing'
 import type { JourneyEntry, SiteSettings } from '@/sanity/lib/types'
 
@@ -178,7 +179,7 @@ export function HomeConnection({
                         rel="noreferrer"
                         className="text-body text-ink-muted underline decoration-line decoration-1 underline-offset-[0.22em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
                       >
-                        {link.label ?? link.platform}
+                        {socialLinkLabel(link)}
                       </a>
                     </li>
                   ))}

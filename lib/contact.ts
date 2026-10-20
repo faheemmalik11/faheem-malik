@@ -47,9 +47,15 @@ export function isContactConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL)
 }
 
+// Preview can never apply to a production build (Vercel previews included), so a stray
+// CONTACT_PREVIEW there cannot turn a dropped message into a "sent" confirmation.
+function isPreviewMode() {
+  return process.env.NODE_ENV !== 'production' && process.env.CONTACT_PREVIEW === 'log'
+}
+
 /** True when the form should be offered at all. */
 export function canAcceptMessages(recipient?: string) {
-  return Boolean(recipient) && (isContactConfigured() || process.env.CONTACT_PREVIEW === 'log')
+  return Boolean(recipient) && (isContactConfigured() || isPreviewMode())
 }
 
 /**
@@ -57,8 +63,8 @@ export function canAcceptMessages(recipient?: string) {
  * show a useful state. The underlying error is logged for the operator.
  *
  * CONTACT_PREVIEW=log writes the message to the server log instead of sending, so the
- * whole path can be exercised locally without credentials. It is reported as previewed,
- * never as delivered.
+ * whole path can be exercised locally without credentials. It is ignored in production
+ * and reported as previewed, never as delivered.
  */
 export async function sendContactMessage(
   input: ContactInput,
@@ -67,7 +73,7 @@ export async function sendContactMessage(
   const subject = `Portfolio enquiry from ${input.name}`
   const text = `From: ${input.name} <${input.email}>\n\n${input.message}`
 
-  if (process.env.CONTACT_PREVIEW === 'log') {
+  if (isPreviewMode()) {
     console.info(`[contact] preview mode, nothing sent\nTo: ${to}\nSubject: ${subject}\n\n${text}`)
     return { ok: true, previewed: true }
   }

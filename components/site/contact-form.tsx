@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useId } from 'react'
+import { useActionState, useEffect, useId, useRef } from 'react'
 import { useFormStatus } from 'react-dom'
 
 import { submitContact } from '@/app/(site)/contact-action'
@@ -53,21 +53,42 @@ function Field({
 }
 
 const inputClass =
-  'w-full border border-line bg-white px-3 py-2.5 text-body text-ink transition-colors duration-150 placeholder:text-ink-subtle hover:border-line-strong focus:border-accent focus:outline-none aria-[invalid=true]:border-accent-strong'
+  'w-full border border-line bg-white px-3 py-2.5 text-body text-ink transition-colors duration-150 placeholder:text-ink-subtle hover:border-line-strong focus:border-accent aria-[invalid=true]:border-accent-strong'
 
 /**
  * The contact form. Progressive by construction: a plain form posting to a server
- * action, so submission works before hydration, and the result is announced in a live
- * region for assistive technology.
+ * action, so submission works before hydration.
+ *
+ * Results are announced by moving focus rather than by live-region text alone: a
+ * repeated, identical error is not re-read by most screen readers, and a region that
+ * mounts with its content (the success panel) often is not read at all.
  */
 export function ContactForm() {
   const [state, formAction] = useActionState(submitContact, initialState)
   const base = useId()
   const errors = state.status === 'error' ? state.fieldErrors : undefined
+  const formRef = useRef<HTMLFormElement>(null)
+  const messageRef = useRef<HTMLParagraphElement>(null)
+  const successRef = useRef<HTMLDivElement>(null)
+
+  // Every submission returns a new state object, so this runs once per result.
+  useEffect(() => {
+    if (state.status === 'success') {
+      successRef.current?.focus()
+    } else if (state.status === 'error') {
+      const firstInvalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+      ;(firstInvalid ?? messageRef.current)?.focus()
+    }
+  }, [state])
 
   if (state.status === 'success') {
     return (
-      <div role="status" className="border border-line-strong bg-white p-6">
+      <div
+        ref={successRef}
+        role="status"
+        tabIndex={-1}
+        className="border border-line-strong bg-white p-6"
+      >
         <p className="label">Message sent</p>
         <p className="mt-3 max-w-reading text-body text-ink">
           Thank you — I read everything that arrives and will reply when I can.
@@ -77,7 +98,7 @@ export function ContactForm() {
   }
 
   return (
-    <form action={formAction} noValidate className="max-w-reading">
+    <form ref={formRef} action={formAction} noValidate className="max-w-reading">
       {/* Honeypot. Hidden from sight and from assistive technology, never auto-filled. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${base}-company`}>Company</label>
@@ -135,9 +156,14 @@ export function ContactForm() {
 
       <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
         <SubmitButton />
-        <span role="status" aria-live="polite" className="meta text-accent-strong">
+        <p
+          ref={messageRef}
+          role="status"
+          tabIndex={-1}
+          className="meta text-accent-strong"
+        >
           {state.status === 'error' ? state.message : ''}
-        </span>
+        </p>
       </div>
     </form>
   )

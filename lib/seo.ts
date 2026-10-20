@@ -12,6 +12,7 @@ import type { SeoMeta, SiteSettings } from '@/sanity/lib/types'
  */
 type PageMeta = {
   path: string
+  /** The page's own short title, e.g. "Work". The site name is appended here. */
   title?: string
   description?: string
   /** Absolute or root-relative image URL for sharing cards. */
@@ -21,13 +22,26 @@ type PageMeta = {
   publishedTime?: string
 }
 
-export function buildMetadata(page: PageMeta, identity: SiteSettings | null): Metadata {
+/** "Work" becomes "Work — Name", unless the title already carries the name. */
+function withSiteName(title: string | undefined, siteName: string | undefined) {
+  if (!title || !siteName || title.includes(siteName)) return title
+  return `${title} — ${siteName}`
+}
+
+export async function buildMetadata(
+  page: PageMeta,
+  identity: SiteSettings | null,
+): Promise<Metadata> {
   const defaults: SeoMeta | undefined = identity?.seo
   const siteName = identity?.name
-  const title = page.title ?? defaults?.metaTitle ?? siteName
-  const description = page.description ?? defaults?.metaDescription
+  // Resolved in full here, rather than through a layout title template, so the browser
+  // tab, search result and sharing card all carry the same title.
+  const title = withSiteName(page.title, siteName) ?? defaults?.metaTitle ?? siteName
+  const description = page.description ?? defaults?.metaDescription ?? identity?.heroStatement
   const canonical = absoluteUrl(page.path)
-  const image = page.image ?? null
+  // Pages without their own image share the site-wide one; with neither, the card is
+  // simply text-only.
+  const image = page.image ?? (await shareImageUrl(defaults?.ogImage ?? identity?.avatar))
 
   const metadata: Metadata = {
     alternates: { canonical },
@@ -48,7 +62,7 @@ export function buildMetadata(page: PageMeta, identity: SiteSettings | null): Me
     },
   }
 
-  if (title) metadata.title = title
+  if (title) metadata.title = { absolute: title }
   if (description) metadata.description = description
   if (page.noIndex || defaults?.noIndex) {
     metadata.robots = { index: false, follow: false }

@@ -5,7 +5,7 @@ import { HomeConnection, HomeJourney, HomeWriting } from '@/components/site/home
 import { SelectedWork, type FeaturedItem } from '@/components/site/selected-work'
 import { StructuredData, compact } from '@/components/site/structured-data'
 import { canAcceptMessages } from '@/lib/contact'
-import { buildMetadata, shareImageUrl } from '@/lib/seo'
+import { buildMetadata } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site-config'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
@@ -26,15 +26,9 @@ const availabilityLabels: Record<string, string> = {
 
 export async function generateMetadata() {
   const identity = await getIdentity()
-  return buildMetadata(
-    {
-      path: '/',
-      title: identity?.seo?.metaTitle ?? identity?.name,
-      description: identity?.seo?.metaDescription ?? identity?.heroStatement,
-      image: await shareImageUrl(identity?.seo?.ogImage ?? identity?.avatar),
-    },
-    identity,
-  )
+  // The site-wide defaults (SEO overrides, then name, hero statement and portrait) are
+  // exactly the homepage's own metadata.
+  return buildMetadata({ path: '/' }, identity)
 }
 
 export default async function HomePage() {

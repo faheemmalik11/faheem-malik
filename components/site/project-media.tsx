@@ -27,20 +27,20 @@ export function Plate({
 
 export function CoverImage({
   url,
-  title,
+  alt,
   sizes,
   ratio = 'aspect-[16/10]',
   priority = false,
 }: {
   url: string
-  title: string
+  alt: string
   sizes: string
   ratio?: string
   priority?: boolean
 }) {
   return (
     <div className={`relative ${ratio}`}>
-      <Image src={url} alt={title} fill sizes={sizes} className="object-cover" priority={priority} />
+      <Image src={url} alt={alt} fill sizes={sizes} className="object-cover" priority={priority} />
     </div>
   )
 }

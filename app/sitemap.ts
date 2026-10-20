@@ -5,7 +5,8 @@ import { absoluteUrl } from '@/lib/site-config'
 
 /**
  * Static routes plus every published project and native article. External writing is
- * deliberately excluded: those pages live on someone else's domain.
+ * deliberately excluded: those pages live on someone else's domain, and so is anything
+ * its author marked noIndex.
  *
  * A Sanity failure must not produce a sitemap that silently claims the site has no
  * content, so content reads are isolated and the static routes are always listed.
@@ -29,15 +30,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   ])
 
-  const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
-    url: absoluteUrl(`/projects/${project.slug}`),
-    lastModified: project.completedAt ? new Date(project.completedAt) : undefined,
-    changeFrequency: 'yearly',
-    priority: 0.7,
-  }))
+  const projectRoutes: MetadataRoute.Sitemap = projects
+    .filter((project) => !project.noIndex)
+    .map((project) => ({
+      url: absoluteUrl(`/projects/${project.slug}`),
+      lastModified: project.completedAt ? new Date(project.completedAt) : undefined,
+      changeFrequency: 'yearly',
+      priority: 0.7,
+    }))
 
   const postRoutes: MetadataRoute.Sitemap = writing
-    .filter((item) => item.source === 'native' && item.slug)
+    .filter((item) => item.source === 'native' && item.slug && !item.noIndex)
     .map((item) => ({
       url: absoluteUrl(`/posts/${item.slug}`),
       lastModified: new Date(item.publishedAt),

@@ -23,11 +23,10 @@ const newsreader = Newsreader({
   style: ["italic"],
 });
 
-// Per-route metadata is built in lib/seo.ts. This only supplies the origin that
-// relative URLs resolve against, plus a title used before content loads.
+// Per-route metadata is built in lib/seo.ts, and the public site's title template comes
+// from its own layout. This only supplies the origin that relative URLs resolve against.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Portfolio",
 };
 
 export default function RootLayout({

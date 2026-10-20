@@ -1,19 +1,8 @@
 import Link from 'next/link'
 
 import { Container } from '@/components/primitives/container'
+import { socialLinkLabel } from '@/lib/social'
 import type { SiteSettings } from '@/sanity/lib/types'
-
-const platformLabels: Record<string, string> = {
-  github: 'GitHub',
-  linkedin: 'LinkedIn',
-  medium: 'Medium',
-  twitter: 'X',
-  upwork: 'Upwork',
-  dribbble: 'Dribbble',
-  behance: 'Behance',
-  youtube: 'YouTube',
-  email: 'Email',
-}
 
 const pages = [
   { href: '/projects', label: 'Work' },
@@ -67,7 +56,7 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
                       rel="noreferrer"
                       className="text-small text-ink-muted transition-colors duration-150 hover:text-ink"
                     >
-                      {link.label ?? platformLabels[link.platform] ?? link.platform}
+                      {socialLinkLabel(link)}
                     </a>
                   </li>
                 ))}

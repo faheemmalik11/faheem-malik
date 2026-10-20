@@ -37,7 +37,8 @@ const PROJECT_CARD_FIELDS = /* groq */ `
   techStack,
   isFeatured,
   isClientWork,
-  completedAt
+  completedAt,
+  "noIndex": seo.noIndex == true
 `
 
 const PROJECT_ORDER = /* groq */ `
@@ -54,7 +55,8 @@ const POST_CARD_FIELDS = /* groq */ `
   externalUrl,
   tags,
   publishedAt,
-  isFeatured
+  isFeatured,
+  "noIndex": seo.noIndex == true
 `
 
 // Writing is chronological by nature; `post` has no order field.
@@ -114,7 +116,13 @@ export const projectBySlugQuery = defineQuery(/* groq */ `
     liveUrl,
     repoUrl,
     gallery,
-    video,
+    video {
+      videoType,
+      "fileUrl": videoFile.asset->url,
+      embedUrl,
+      thumbnail,
+      caption
+    },
     storySections[] {
       heading,
       body
