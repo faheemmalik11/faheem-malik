@@ -20,6 +20,10 @@
 # production
 /build
 
+# hosted Sanity Studio build output and runtime cache
+/dist
+/.sanity
+
 # misc
 .DS_Store
 *.pem

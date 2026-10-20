@@ -77,6 +77,24 @@ is ignored in production builds, so fixtures can never reach a real visitor, and
 the flag off a Sanity failure surfaces as an error rather than being replaced by
 invented content.
 
+## Hosted Studio
+
+The same Studio config (`sanity.config.ts`, schemas in `sanity/schemaTypes`) is embedded
+at `/studio` and deployed on Sanity's hosting at https://faheem-portfolio.sanity.studio.
+Both, and the website, use the project and dataset from `.env.local`.
+
+```bash
+npx sanity login        # once per machine
+npm run studio:deploy   # build and deploy the hosted Studio
+```
+
+-   Published content is shared immediately through the dataset; the website shows it
+    after its revalidation window (about a minute).
+-   Studio or schema changes need a new `npm run studio:deploy` after they merge.
+-   Website changes follow the normal Git workflow; deployment to Vercel is from `main`,
+    and Vercel must use the same `NEXT_PUBLIC_SANITY_PROJECT_ID` and
+    `NEXT_PUBLIC_SANITY_DATASET`.
+
 ## Branch workflow
 
 -   `main` — release/deployment line
