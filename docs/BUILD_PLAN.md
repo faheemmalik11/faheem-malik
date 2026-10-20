@@ -374,8 +374,9 @@ Prepare validated `dev` for production.
 -   final relevant checks
 -   production environment configuration
 -   domain configuration
--   move approved release to `main`
--   deploy from `main` to Vercel
+-   move approved release to `main` through a pull request
+-   the `main` workflow deploys to Vercel (see Release Flow in
+    `docs/ENGINEERING.md`)
 -   production smoke review
 
 ### Acceptance

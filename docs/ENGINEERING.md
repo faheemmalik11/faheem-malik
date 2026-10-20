@@ -354,11 +354,33 @@ GitHub actions.
 
 Approved work accumulates on `dev`.
 
-When a release is ready, validated work moves from `dev` to `main`.
+When a release is ready, validated work moves from `dev` to `main` through a pull
+request.
 
-Production deployment is based on `main`.
+Pull requests into `dev` and `main` run `.github/workflows/ci.yml`: typecheck, lint
+and build. CI never deploys.
 
-The expected hosting target is Vercel unless explicitly changed later.
+Every push to `main` runs `.github/workflows/deploy-production.yml`, which builds and
+deploys to the existing Vercel project with the Vercel CLI. Production changes only
+when that deployment succeeds. Nothing else deploys the website: `vercel.json` disables
+Vercel's own Git deployments, and `dev` and feature branches are never deployed.
+
+Production environment variables live in the Vercel project, not in the repository:
+
+-   `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` --- the same
+    project and dataset as the hosted Studio
+-   `NEXT_PUBLIC_SITE_URL` --- the production origin
+-   `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` --- only when live contact delivery is
+    enabled
+
+`PORTFOLIO_FIXTURES` and `CONTACT_PREVIEW` must never be set in production.
+
+Content and code release independently:
+
+-   Publishing in Sanity needs no Git change or redeploy; the website picks it up
+    within its revalidation window.
+-   Studio or schema changes need `npm run studio:deploy` after they merge.
+-   Website changes reach production only through the `main` workflow above.
 
 ## Product/Design Escalation Examples
 

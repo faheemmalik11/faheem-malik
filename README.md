@@ -91,9 +91,10 @@ npm run studio:deploy   # build and deploy the hosted Studio
 -   Published content is shared immediately through the dataset; the website shows it
     after its revalidation window (about a minute).
 -   Studio or schema changes need a new `npm run studio:deploy` after they merge.
--   Website changes follow the normal Git workflow; deployment to Vercel is from `main`,
-    and Vercel must use the same `NEXT_PUBLIC_SANITY_PROJECT_ID` and
-    `NEXT_PUBLIC_SANITY_DATASET`.
+-   Website changes follow the normal Git workflow and deploy from `main` (see Release
+    Flow in [`docs/ENGINEERING.md`](docs/ENGINEERING.md), which also lists the
+    production environment variables). Vercel must use the same
+    `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`.
 
 ## Branch workflow
 
