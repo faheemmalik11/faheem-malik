@@ -45,8 +45,13 @@ RESEND_API_KEY=
 CONTACT_FROM_EMAIL=
 
 # Development only: log contact submissions instead of sending them.
+# Ignored in production builds, including Vercel previews.
 # CONTACT_PREVIEW=log
 ```
+
+Spam protection in code is a honeypot field only. If the form attracts abuse, add a
+rate limit for the contact action at the hosting layer (e.g. a Vercel Firewall rule)
+rather than in the application.
 
 Messages are sent to the email address in Sanity site settings, and scheduling uses the
 Cal.com link stored there — neither is configured through the environment. Never commit
