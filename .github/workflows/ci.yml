@@ -1,0 +1,43 @@
+# Pull-request checks for dev and main. Never deploys and uses no secrets.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Public identifiers, not secrets: the same Sanity project and dataset the website
+      # (configured in Vercel) and the hosted Studio use. The build reads published
+      # content only, so no token is involved.
+      NEXT_PUBLIC_SANITY_PROJECT_ID: cnrpz61q
+      NEXT_PUBLIC_SANITY_DATASET: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
