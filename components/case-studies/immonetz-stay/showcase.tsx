@@ -3,7 +3,6 @@
 import { useState } from 'react'
 
 import { Checks, DetailList, Meter, Note, toneText } from '../showcase/primitives'
-import { ShowcasePreview } from '../showcase/preview'
 import { Showcase } from '../showcase/showcase'
 import type { Mark, Row, Selection, ShowcaseConfig, Tone } from '../showcase/types'
 import {
@@ -276,8 +275,4 @@ function DocumentSketch({ invoice, highlight }: { invoice: Invoice; highlight: F
 
 export function ImmonetzStayShowcase() {
   return <Showcase config={immonetzStay} />
-}
-
-export function ImmonetzStayPreview({ ratio }: { ratio?: string }) {
-  return <ShowcasePreview config={immonetzStay} ratio={ratio} />
 }
