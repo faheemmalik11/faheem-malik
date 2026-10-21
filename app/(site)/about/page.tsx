@@ -34,6 +34,7 @@ const categoryLabels: Record<string, string> = {
   backend: 'Backend',
   database: 'Data',
   devops: 'Infrastructure',
+  'ai-integrations': 'AI & Integrations',
   mobile: 'Mobile',
   design: 'Design',
   tools: 'Tools',
