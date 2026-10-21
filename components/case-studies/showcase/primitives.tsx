@@ -24,7 +24,7 @@ export const toneFill: Record<Tone, string> = {
 
 /** The project colour at a whisper, for selected rows and active stages. */
 export const accentWash = 'bg-[color-mix(in_oklab,var(--sc-accent)_8%,transparent)]'
-export const accentWashBelowLaptop = 'max-lg:bg-[color-mix(in_oklab,var(--sc-accent)_8%,transparent)]'
+export const accentWashBelowLaptop = '@max-3xl:bg-[color-mix(in_oklab,var(--sc-accent)_8%,transparent)]'
 
 /** Label/value pairs at a panel's foot. */
 export function DetailList({
