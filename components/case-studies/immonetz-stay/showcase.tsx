@@ -189,7 +189,7 @@ function Extraction({ invoice }: { invoice: Invoice }) {
   const lowest = lowestConfidence(invoice)
 
   return (
-    <div className="flex flex-1 flex-col gap-4 px-4 py-3.5 sm:px-5">
+    <div className="flex flex-1 flex-col gap-4 px-4 py-3.5 @xl:px-5">
       <p className="flex items-center gap-2 font-mono text-[11px] text-ink-subtle">
         <span className={toneText.positive}>✓ parsed</span>
         <span aria-hidden>·</span>

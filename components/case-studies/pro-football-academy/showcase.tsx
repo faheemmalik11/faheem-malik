@@ -226,7 +226,7 @@ function ProgressView({ selection }: { selection: Selection }) {
   const record = progress.find((item) => item.player === player.id)
   if (!record) {
     return (
-      <div className="px-4 py-3.5 sm:px-5">
+      <div className="px-4 py-3.5 @xl:px-5">
         <Note lead={player.name}>
           has no sessions here.{' '}
           {player.link === 'linked' ? 'They appear after the first finished upload.' : 'Progress starts once the profile is linked.'}
@@ -235,7 +235,7 @@ function ProgressView({ selection }: { selection: Selection }) {
     )
   }
   return (
-    <div className="flex flex-1 flex-col gap-4 px-4 py-3.5 sm:px-5">
+    <div className="flex flex-1 flex-col gap-4 px-4 py-3.5 @xl:px-5">
       <p className="text-[13px] font-medium text-ink">
         {player.name} <span className="font-normal text-ink-subtle">· {player.group}</span>
       </p>

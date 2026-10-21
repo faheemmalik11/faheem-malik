@@ -8,7 +8,7 @@ import { canAcceptMessages } from '@/lib/contact'
 import { buildMetadata } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site-config'
 import { Container } from '@/components/primitives/container'
-import { caseStudyPreview } from '@/components/case-studies/lead-visual'
+import { caseStudyInteractive } from '@/components/case-studies/lead-visual'
 import { Section } from '@/components/primitives/section'
 import {
   getFeaturedWork,
@@ -80,7 +80,7 @@ export default async function HomePage() {
     items = featured.map((project) => ({
       project,
       coverUrl: urlForImage(project.coverImage)?.width(1800).url() ?? null,
-      visual: caseStudyPreview(project.slug) ?? undefined,
+      interactive: caseStudyInteractive(project.slug) ?? undefined,
     }))
   }
 

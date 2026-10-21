@@ -17,6 +17,8 @@ export type FeaturedItem = {
   project: ProjectCard
   coverUrl?: string | null
   visual?: ReactNode
+  /** A live visual. Takes the place of the linked media, since its clicks belong to it. */
+  interactive?: ReactNode
 }
 
 function year(date?: string) {
@@ -44,7 +46,7 @@ function projectFacts(project: ProjectCard) {
  * read, the title sits offset below it, and the facts hang in the margin rail at left.
  */
 function LeadProject({ item }: { item: FeaturedItem }) {
-  const { project, coverUrl, visual } = item
+  const { project, coverUrl, visual, interactive } = item
   const facts = projectFacts(project)
 
   return (
@@ -52,24 +54,30 @@ function LeadProject({ item }: { item: FeaturedItem }) {
       <Container width="wide" className="max-lg:px-0">
         <div className="grid grid-cols-4 gap-x-6 lg:grid-cols-12 lg:gap-x-8">
           <div className="col-span-4 lg:col-span-11 lg:col-start-2">
-            {/* Redundant click target: hidden from assistive tech so the title below
-                remains the single announced link to this project. */}
-            <Link
-              href={`/projects/${project.slug}`}
-              aria-hidden
-              tabIndex={-1}
-              className="block transition-transform duration-500 ease-out lg:group-hover:-translate-y-0.5"
-            >
-              <Plate bleedOnMobile>
-                {visual ?? (coverUrl ? (
-                  <CoverImage
-                    url={coverUrl}
-                    alt={project.coverImage?.alt ?? project.title}
-                    sizes="(min-width: 1024px) 90vw, 100vw"
-                  />
-                ) : null)}
-              </Plate>
-            </Link>
+            {interactive ? (
+              <div className="max-lg:px-(--gutter)">{interactive}</div>
+            ) : (
+              <>
+                {/* Redundant click target: hidden from assistive tech so the title below
+                    remains the single announced link to this project. */}
+                <Link
+                  href={`/projects/${project.slug}`}
+                  aria-hidden
+                  tabIndex={-1}
+                  className="block transition-transform duration-500 ease-out lg:group-hover:-translate-y-0.5"
+                >
+                  <Plate bleedOnMobile>
+                    {visual ?? (coverUrl ? (
+                      <CoverImage
+                        url={coverUrl}
+                        alt={project.coverImage?.alt ?? project.title}
+                        sizes="(min-width: 1024px) 90vw, 100vw"
+                      />
+                    ) : null)}
+                  </Plate>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </Container>
@@ -111,7 +119,7 @@ function LeadProject({ item }: { item: FeaturedItem }) {
  * section varies in density without each row becoming its own design.
  */
 function SupportingProject({ item, index }: { item: FeaturedItem; index: number }) {
-  const { project, coverUrl, visual } = item
+  const { project, coverUrl, visual, interactive } = item
   const mediaFirst = index % 2 === 0
   const facts = projectFacts(project)
 
@@ -120,22 +128,24 @@ function SupportingProject({ item, index }: { item: FeaturedItem; index: number 
       <div
         className={`col-span-4 lg:col-span-5 ${mediaFirst ? 'lg:col-start-2' : 'lg:col-start-7 lg:order-2'}`}
       >
-        <Link
-          href={`/projects/${project.slug}`}
-          aria-hidden
-          tabIndex={-1}
-          className="block transition-transform duration-500 ease-out lg:group-hover:-translate-y-0.5"
-        >
-          <Plate>
-            {visual ?? (coverUrl ? (
-              <CoverImage
-                url={coverUrl}
-                alt={project.coverImage?.alt ?? project.title}
-                sizes="(min-width: 1024px) 40vw, 100vw"
-              />
-            ) : null)}
-          </Plate>
-        </Link>
+        {interactive ?? (
+          <Link
+            href={`/projects/${project.slug}`}
+            aria-hidden
+            tabIndex={-1}
+            className="block transition-transform duration-500 ease-out lg:group-hover:-translate-y-0.5"
+          >
+            <Plate>
+              {visual ?? (coverUrl ? (
+                <CoverImage
+                  url={coverUrl}
+                  alt={project.coverImage?.alt ?? project.title}
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                />
+              ) : null)}
+            </Plate>
+          </Link>
+        )}
       </div>
 
       <div
