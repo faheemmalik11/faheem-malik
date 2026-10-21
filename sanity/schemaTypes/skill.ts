@@ -21,6 +21,7 @@ export default defineType({
           { title: 'Backend', value: 'backend' },
           { title: 'Database', value: 'database' },
           { title: 'DevOps / Infra', value: 'devops' },
+          { title: 'AI & Integrations', value: 'ai-integrations' },
           { title: 'Mobile', value: 'mobile' },
           { title: 'Design', value: 'design' },
           { title: 'Tools', value: 'tools' },
