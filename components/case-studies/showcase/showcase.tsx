@@ -1,0 +1,355 @@
+'use client'
+
+import { useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+
+import { Icon } from './icons'
+import { MarkIcon, accentWash, accentWashBelowLaptop, toneFill, toneText } from './primitives'
+import type { Panel as PanelSpec, Row, Selection, ShowcaseConfig, Stage, TraceEvent } from './types'
+
+/**
+ * A case study told as a small working product: stages along the top, one panel per stage,
+ * and records that share a thread lighting up together. Everything project-specific comes in
+ * through `config`; this file only knows how such a window behaves.
+ */
+export function Showcase({ config, preview = false }: { config: ShowcaseConfig; preview?: boolean }) {
+  const [activeStage, setActiveStage] = useState<string | null>(null)
+  const [previewStage, setPreviewStage] = useState<string | null>(null)
+  const [focus, setFocus] = useState(config.initialFocus)
+
+  const threadOf = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const panel of config.panels) for (const row of panel.rows ?? []) map.set(row.id, row.thread)
+    return map
+  }, [config.panels])
+
+  const selection: Selection = {
+    focus,
+    thread: threadOf.get(focus) ?? focus,
+    select: setFocus,
+  }
+
+  // A phone shows one stage at a time, so something is always chosen there.
+  const mobileStage = activeStage ?? config.stages[0].id
+  const described = config.stages.find((stage) => stage.id === (previewStage ?? activeStage))
+  const trace = config.trace?.(selection)
+  const columns = config.panels.length === 3 ? 'xl:grid-cols-3' : 'xl:grid-cols-4'
+
+  return (
+    <div
+      className="relative overflow-hidden rounded-md border border-line-strong bg-white text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
+      style={{ '--sc-accent': config.theme.accent } as CSSProperties}
+      {...(preview ? { inert: true, 'aria-hidden': true } : {})}
+    >
+      {preview ? null : <p className="sr-only">{config.description}</p>}
+      <TitleBar window={config.window} />
+
+      <StageRail
+        stages={config.stages}
+        active={activeStage}
+        shownOnMobile={mobileStage}
+        onSelect={(id) =>
+          // On a phone the chosen stage is the whole view, so it is never cleared there.
+          setActiveStage((current) =>
+            current === id && window.matchMedia('(min-width: 64rem)').matches ? null : id,
+          )
+        }
+        onPreview={setPreviewStage}
+      />
+
+      <p
+        aria-live="polite"
+        className="flex min-h-[4.25rem] items-start gap-3 border-b border-line bg-paper/60 px-4 py-3 text-[13px] leading-relaxed text-ink-muted sm:min-h-[3.25rem] sm:px-6"
+      >
+        <span className="mt-[3px] shrink-0 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-subtle">
+          {described ? described.command : 'flow'}
+        </span>
+        <span>{described ? described.detail : config.intro}</span>
+      </p>
+
+      <div className={`grid lg:grid-cols-2 ${columns}`}>
+        {config.panels.map((panel, position) => (
+          <Panel
+            key={panel.stage}
+            panel={panel}
+            position={position}
+            count={config.panels.length}
+            selection={selection}
+            hiddenOnMobile={panel.stage !== mobileStage}
+            dimmed={activeStage !== null && activeStage !== panel.stage}
+            previewed={previewStage === panel.stage}
+          />
+        ))}
+      </div>
+
+      {trace ? <Trace title={trace.title} events={trace.events} /> : null}
+    </div>
+  )
+}
+
+function TitleBar({ window }: { window: ShowcaseConfig['window'] }) {
+  return (
+    <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-6">
+      <span aria-hidden className="flex gap-1.5">
+        <span className="size-[9px] rounded-full bg-line-strong" />
+        <span className="size-[9px] rounded-full bg-line-strong" />
+        <span className="size-[9px] rounded-full bg-line-strong" />
+      </span>
+      <span className="font-mono text-[13px] text-ink">{window.title}</span>
+      {window.context ? (
+        <span className="ml-auto hidden items-center gap-2 sm:flex">
+          <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-subtle">
+            {window.context.label}
+          </span>
+          <span className="rounded-[3px] border border-line px-2 py-0.5 font-mono text-[12px] text-ink">
+            {window.context.value}
+          </span>
+        </span>
+      ) : null}
+      {window.status ? (
+        <span
+          className={`ml-auto flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] ${
+            window.context ? 'sm:ml-3' : ''
+          } ${toneText[window.status.tone]}`}
+        >
+          <span aria-hidden className={`size-1.5 rounded-full ${toneFill[window.status.tone]}`} />
+          {window.status.label}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+function StageRail({
+  stages,
+  active,
+  shownOnMobile,
+  onSelect,
+  onPreview,
+}: {
+  stages: Stage[]
+  active: string | null
+  shownOnMobile: string
+  onSelect: (id: string) => void
+  onPreview: (id: string | null) => void
+}) {
+  const desktopColumns = stages.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
+  return (
+    <div
+      role="group"
+      aria-label="Workflow stages"
+      className={`grid grid-cols-2 border-b border-line ${desktopColumns}`}
+      onMouseLeave={() => onPreview(null)}
+    >
+      {stages.map((stage, index) => {
+        const isActive = active === stage.id
+        const isShown = shownOnMobile === stage.id
+        return (
+          <button
+            key={stage.id}
+            type="button"
+            aria-pressed={isActive}
+            aria-current={isShown ? 'step' : undefined}
+            onClick={() => onSelect(stage.id)}
+            onMouseEnter={() => onPreview(stage.id)}
+            onFocus={() => onPreview(stage.id)}
+            onBlur={() => onPreview(null)}
+            className={`group relative flex min-h-11 items-start gap-2.5 px-4 py-3 text-left transition-colors duration-150 focus-visible:-outline-offset-2 sm:px-6 sm:py-4 max-lg:[&:nth-child(-n+2)]:border-b max-lg:[&:nth-child(-n+2)]:border-line max-lg:odd:border-r max-lg:odd:border-line ${
+              isActive ? accentWash : 'hover:bg-paper'
+            } ${isShown ? accentWashBelowLaptop : ''}`}
+          >
+            <span
+              className={`mt-[3px] grid size-7 shrink-0 place-items-center rounded-[4px] border bg-white transition-colors duration-150 ${
+                isActive
+                  ? 'border-(--sc-accent)/40 text-(--sc-accent)'
+                  : 'border-line text-ink-muted group-hover:text-ink'
+              } ${isShown ? 'max-lg:border-(--sc-accent)/40 max-lg:text-(--sc-accent)' : ''}`}
+            >
+              <Icon name={stage.icon} />
+            </span>
+            <span className="min-w-0">
+              <span
+                className={`block font-mono text-[13px] ${isActive ? 'text-(--sc-accent)' : 'text-ink'} ${
+                  isShown ? 'max-lg:text-(--sc-accent)' : ''
+                }`}
+              >
+                {stage.command}
+              </span>
+              <span className="mt-0.5 block text-[12px] leading-snug text-ink-subtle">{stage.summary}</span>
+            </span>
+            {index < stages.length - 1 ? (
+              // The arrow between stages stays visible without motion: the order is the point.
+              <span
+                aria-hidden
+                className="absolute right-0 top-1/2 z-10 hidden translate-x-1/2 -translate-y-1/2 bg-white px-0.5 font-mono text-[12px] text-ink-subtle lg:block"
+              >
+                →
+              </span>
+            ) : null}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function Panel({
+  panel,
+  position,
+  count,
+  selection,
+  hiddenOnMobile,
+  dimmed,
+  previewed,
+}: {
+  panel: PanelSpec
+  /** Column order decides the dividers: two columns on a laptop, all of them on a desktop. */
+  position: number
+  count: number
+  selection: Selection
+  hiddenOnMobile: boolean
+  dimmed: boolean
+  previewed: boolean
+}) {
+  const headingId = useId()
+  const lastRowOnLaptop = position >= count - (count % 2 === 0 ? 2 : 1)
+  return (
+    <section
+      aria-labelledby={headingId}
+      data-stage={panel.stage}
+      className={`flex min-w-0 flex-col border-line transition-opacity duration-200 ${
+        position % 2 === 1 ? 'lg:border-l' : ''
+      } ${lastRowOnLaptop ? '' : 'lg:border-b xl:border-b-0'} ${position > 0 ? 'xl:border-l' : ''} ${
+        hiddenOnMobile ? 'max-lg:hidden' : ''
+      } ${dimmed ? 'lg:opacity-45 lg:hover:opacity-100 lg:focus-within:opacity-100' : ''}`}
+    >
+      <header
+        className={`flex items-center justify-between gap-2 border-b border-line px-4 py-2.5 transition-colors duration-150 sm:px-5 ${
+          previewed ? accentWash : ''
+        }`}
+      >
+        <h3 id={headingId} className="font-mono text-[11px] font-normal uppercase tracking-[0.07em] text-ink-muted">
+          {panel.title}
+        </h3>
+        <span className="flex items-center gap-2 font-mono text-[11px] tabular-nums text-ink-subtle">
+          {panel.tag ? (
+            <span className={`rounded-[3px] px-1.5 py-px text-(--sc-accent) ${accentWash}`}>{panel.tag}</span>
+          ) : null}
+          {panel.count ?? panel.rows?.length}
+        </span>
+      </header>
+      <div className="flex flex-1 flex-col">
+        {panel.rows ? <RowList rows={panel.rows} selection={selection} /> : null}
+        {panel.view?.(selection)}
+        {panel.detail ? (
+          <div className="mt-auto border-t border-line bg-paper/60 px-4 py-3 sm:px-5">{panel.detail(selection)}</div>
+        ) : null}
+      </div>
+    </section>
+  )
+}
+
+function RowList({ rows, selection }: { rows: Row[]; selection: Selection }) {
+  return (
+    <ul className="py-1">
+      {rows.map((row) => {
+        const isFocus = row.id === selection.focus
+        const inThread = !isFocus && row.thread === selection.thread
+        return (
+          <li key={row.id}>
+            <button
+              type="button"
+              aria-pressed={isFocus}
+              onClick={() => selection.select(row.id)}
+              className={`relative flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-150 focus-visible:-outline-offset-2 sm:px-5 ${
+                isFocus
+                  ? `${accentWash} before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-(--sc-accent)`
+                  : inThread
+                    ? 'bg-paper'
+                    : 'hover:bg-paper'
+              }`}
+            >
+              {row.mark ? <MarkIcon mark={row.mark} /> : null}
+              {row.icon && !row.mark ? (
+                <span className={isFocus ? 'text-(--sc-accent)' : 'text-ink-subtle'}>
+                  <Icon name={row.icon} className="size-3.5" />
+                </span>
+              ) : null}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span
+                    className={`truncate ${row.titleMono ? 'font-mono text-[12.5px]' : 'text-[13px] font-medium'} text-ink`}
+                  >
+                    {row.title}
+                  </span>
+                  {row.meta ? (
+                    <span className={`shrink-0 font-mono text-[11px] tabular-nums ${toneText[row.metaTone ?? 'muted']}`}>
+                      {row.meta}
+                    </span>
+                  ) : null}
+                </span>
+                {row.subtitle || row.status || (inThread && row.linkLabel) ? (
+                  <span className="mt-0.5 flex items-center justify-between gap-3">
+                    <span className={`truncate text-[12px] ${row.status ? toneText[row.status.tone] : 'text-ink-muted'}`}>
+                      {row.status?.label ?? row.subtitle}
+                    </span>
+                    {inThread && row.linkLabel ? (
+                      <span className="shrink-0 font-mono text-[10px] text-(--sc-accent)">↔ {row.linkLabel}</span>
+                    ) : null}
+                  </span>
+                ) : null}
+                {row.progress !== undefined ? (
+                  <span aria-hidden className="mt-1.5 block h-px bg-line">
+                    <span className={`block h-px ${toneFill.accent}`} style={{ width: `${row.progress * 100}%` }} />
+                  </span>
+                ) : null}
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function Trace({ title, events }: { title: string; events: TraceEvent[] }) {
+  return (
+    <div className="border-t border-line px-4 py-4 sm:px-6">
+      <p className="font-mono text-[11px] uppercase tracking-[0.07em] text-ink-muted">{title}</p>
+      <ol className="mt-3 grid gap-x-4 gap-y-3 min-[26rem]:grid-cols-2 xl:grid-cols-4">
+        {events.map((event) => (
+          <li key={event.name} className="flex min-w-0 gap-2.5">
+            <span
+              aria-hidden
+              className={`mt-[5px] size-2 shrink-0 rounded-full border ${
+                event.done ? 'border-(--sc-accent) bg-(--sc-accent)' : 'border-ink-subtle bg-white'
+              }`}
+            />
+            <span className="min-w-0">
+              <span className={`block truncate font-mono text-[12px] ${toneText[event.tone ?? 'ink']}`}>{event.name}</span>
+              <span className="block truncate font-mono text-[11px] text-ink-subtle">{event.note}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+/** The page-level frame: the window on the page itself, with a grid that fades out behind it. */
+export function ShowcaseFrame({ children }: { children: ReactNode }) {
+  return (
+    <figure className="relative isolate px-(--gutter) py-6 lg:px-0 lg:py-10">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -inset-x-16 -inset-y-10 -z-10 opacity-80 max-lg:hidden"
+        style={{
+          backgroundImage:
+            'linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px)',
+          backgroundSize: '56px 56px',
+          maskImage: 'radial-gradient(ellipse 70% 60% at center, black 30%, transparent 75%)',
+        }}
+      />
+      {children}
+    </figure>
+  )
+}
