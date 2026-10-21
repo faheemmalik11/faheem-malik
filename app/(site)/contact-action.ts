@@ -22,7 +22,9 @@ export async function submitContact(
   // Honeypot: a field no person sees and no real submission fills in. Report success so
   // a bot gains nothing from the difference. This is the only spam measure in code;
   // request rate limiting, if ever needed, belongs at the hosting/firewall layer.
-  if (typeof formData.get('company') === 'string' && formData.get('company') !== '') {
+  const trap = formData.get('hp_check')
+  if (typeof trap === 'string' && trap !== '') {
+    console.warn('[contact] honeypot filled, message dropped')
     return { status: 'success' }
   }
 
