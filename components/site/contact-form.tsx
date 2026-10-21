@@ -99,10 +99,12 @@ export function ContactForm() {
 
   return (
     <form ref={formRef} action={formAction} noValidate className="max-w-reading">
-      {/* Honeypot. Hidden from sight and from assistive technology, never auto-filled. */}
+      {/* Honeypot, hidden from sight and from assistive technology. Its name and label must
+          not look like a profile field: browser autofill fills hidden inputs it recognises
+          (it filled "company"), which silently discarded real messages. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor={`${base}-company`}>Company</label>
-        <input id={`${base}-company`} name="company" type="text" tabIndex={-1} autoComplete="off" />
+        <label htmlFor={`${base}-hp`}>Leave this empty</label>
+        <input id={`${base}-hp`} name="hp_check" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       <div className="space-y-6">
