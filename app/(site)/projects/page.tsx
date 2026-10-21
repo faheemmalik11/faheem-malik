@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
+import { caseStudyPreview } from '@/components/case-studies/lead-visual'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { buildMetadata } from '@/lib/seo'
 import { getAllWork, getIdentity, usingFixtures } from '@/lib/dev-content'
@@ -111,6 +112,7 @@ export default async function ProjectsPage() {
     entries = projects.map((project) => ({
       project,
       coverUrl: urlForImage(project.coverImage)?.width(1600).url() ?? null,
+      visual: caseStudyPreview(project.slug, project.isFeatured ? 'aspect-[16/9]' : 'aspect-[4/3]') ?? undefined,
     }))
   }
 

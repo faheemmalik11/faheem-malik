@@ -1,14 +1,32 @@
 import type { ReactNode } from 'react'
 
-import { ImmonetzStayIllustration } from './immonetz-stay/illustration'
+import { ImmonetzStayPreview, ImmonetzStayShowcase } from './immonetz-stay/showcase'
+import {
+  ProFootballAcademyPreview,
+  ProFootballAcademyShowcase,
+} from './pro-football-academy/showcase'
+import { ShowcaseFrame } from './showcase/showcase'
 
-// A case study may replace its cover with a built visual. Keyed by slug so the Sanity
-// cover still serves cards, previews and share images; any project not listed here keeps
-// its cover on its own page too.
-const leadVisuals: Record<string, () => ReactNode> = {
-  'immonetz-stay': () => <ImmonetzStayIllustration />,
+// Case studies told as a working product instead of a cover image. Keyed by slug; the
+// Sanity cover still serves share images, and any project not listed keeps its cover.
+const showcases: Record<string, { lead: () => ReactNode; preview: (ratio?: string) => ReactNode }> = {
+  'immonetz-stay': {
+    lead: () => <ImmonetzStayShowcase />,
+    preview: (ratio) => <ImmonetzStayPreview ratio={ratio} />,
+  },
+  'pro-football-academy': {
+    lead: () => <ProFootballAcademyShowcase />,
+    preview: (ratio) => <ProFootballAcademyPreview ratio={ratio} />,
+  },
 }
 
+/** The project page's lead visual, framed on the page. */
 export function caseStudyLeadVisual(slug: string): ReactNode | null {
-  return leadVisuals[slug]?.() ?? null
+  const showcase = showcases[slug]
+  return showcase ? <ShowcaseFrame>{showcase.lead()}</ShowcaseFrame> : null
+}
+
+/** A still of the same visual for project cards. */
+export function caseStudyPreview(slug: string, ratio?: string): ReactNode | null {
+  return showcases[slug]?.preview(ratio) ?? null
 }
