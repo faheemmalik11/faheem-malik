@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import type { Service } from '@/sanity/lib/types'
+import { MarkdownText } from '@/components/site/markdown-text'
 
 export type ServiceEntry = Service & { iconUrl: string | null }
 
@@ -33,7 +34,7 @@ export function AboutServices({ services }: { services: ServiceEntry[] }) {
                 <div>
                   <h3 className="text-h3 font-medium text-ink">{service.title}</h3>
                   {service.description ? (
-                    <p className="mt-2 max-w-reading text-body text-ink-muted">{service.description}</p>
+                    <p className="mt-2 max-w-reading text-body text-ink-muted"><MarkdownText text={service.description} /></p>
                   ) : null}
                 </div>
               </li>

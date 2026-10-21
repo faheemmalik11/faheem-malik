@@ -204,8 +204,8 @@ export const progress: Progress[] = [
   {
     player: 'p-robert',
     sessions: 3,
-    drillSuccess: '—',
-    rating: '—',
+    drillSuccess: 'Not yet',
+    rating: 'Not yet',
     weekly: [0, 0, 0, 0, 0, 1, 1, 1],
     results: [{ opponent: 'Parkside U9', score: '0–2', outcome: 'L' }],
   },

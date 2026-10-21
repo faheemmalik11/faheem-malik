@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity'
 
+import { MarkdownPasteInput } from '../components/markdown-paste-input'
+
 // Writing stored in Sanity. Covers native long-form posts written here, plus writing
 // first published elsewhere (LinkedIn, Medium) and recorded by hand with a link back to
 // the original — neither has a usable write API, so both are manual.
@@ -61,6 +63,7 @@ export default defineType({
       type: 'array',
       of: [
         { type: 'block' },
+        { type: 'code' },
         {
           type: 'image',
           options: { hotspot: true },
@@ -74,7 +77,9 @@ export default defineType({
           ],
         },
       ],
-      description: 'Full content for native posts. For LinkedIn cross-posts, paste the text here too.',
+      components: { input: MarkdownPasteInput },
+      description:
+        'Full content for native posts. For LinkedIn cross-posts, paste the text here too. Pasted markdown keeps its headings, lists, inline code and code blocks.',
     }),
     defineField({
       name: 'coverImage',

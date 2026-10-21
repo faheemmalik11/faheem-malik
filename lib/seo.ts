@@ -25,7 +25,7 @@ type PageMeta = {
 /** "Work" becomes "Work — Name", unless the title already carries the name. */
 function withSiteName(title: string | undefined, siteName: string | undefined) {
   if (!title || !siteName || title.includes(siteName)) return title
-  return `${title} — ${siteName}`
+  return `${title} | ${siteName}`
 }
 
 export async function buildMetadata(

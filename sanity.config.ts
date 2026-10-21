@@ -19,7 +19,7 @@ import {structure, SINGLETON_TYPES} from './sanity/structure'
 
 export default defineConfig({
   name: 'default',
-  title: 'Faheem — Portfolio',
+  title: 'Faheem Malik Portfolio',
   // /studio inside the Next.js app; the hosted Studio's build (sanity.cli.ts) sets this
   // to the root of its own domain. Next.js never inlines SANITY_STUDIO_* variables.
   basePath: process.env.SANITY_STUDIO_BASEPATH || '/studio',

@@ -68,7 +68,7 @@ export default defineType({
       type: 'array',
       of: [{ type: 'storySection' }],
       description:
-        'Tell this project’s story in as many sections as it needs. Headings are yours to choose — projects do not have to share a structure.',
+        'Tell this project’s story in as many sections as it needs. Headings are yours to choose, and projects do not have to share a structure.',
     }),
 
     defineField({

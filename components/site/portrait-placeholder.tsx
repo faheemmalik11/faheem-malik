@@ -7,7 +7,7 @@
  * Sanity reference to break. It is replaced by the real image as soon as one is
  * uploaded, which the hero already handles.
  */
-export function PortraitPlaceholder({ caption = 'Portrait — pending' }: { caption?: string }) {
+export function PortraitPlaceholder({ caption = 'Portrait pending' }: { caption?: string }) {
   return (
     <div className="relative size-full bg-surface">
       <div

@@ -24,8 +24,8 @@ type Proposal = {
 }
 
 const proposals: Proposal[] = [
-  { sku: '48-2210', item: 'Nitrile gloves, L — case of 10', from: 'H-41-C', to: 'A-07-B', picks: '1,284', walk: '212 m', confidence: '0.94' },
-  { sku: '61-0094', item: 'Thermal labels 4×6 — roll ×12', from: 'G-18-A', to: 'B-02-C', picks: '968', walk: '164 m', confidence: '0.91' },
+  { sku: '48-2210', item: 'Nitrile gloves (L), case of 10', from: 'H-41-C', to: 'A-07-B', picks: '1,284', walk: '212 m', confidence: '0.94' },
+  { sku: '61-0094', item: 'Thermal labels 4×6, roll of 12', from: 'G-18-A', to: 'B-02-C', picks: '968', walk: '164 m', confidence: '0.91' },
   { sku: '22-7781', item: 'Stretch wrap, 20µ', from: 'F-33-B', to: 'A-11-A', picks: '742', walk: '131 m', confidence: '0.88' },
   { sku: '09-4412', item: 'Carton 310 × 220 × 150', from: 'H-05-D', to: 'C-04-B', picks: '690', walk: '98 m', confidence: '0.82' },
   { sku: '73-1150', item: 'Pallet corner board, 1.2 m', from: 'E-27-C', to: 'D-09-A', picks: '415', walk: '61 m', confidence: '0.71', status: 'overruled' },
