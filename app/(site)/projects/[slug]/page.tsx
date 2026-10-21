@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { caseStudyLeadVisual } from '@/components/case-studies/lead-visual'
 import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { ProjectVideo, resolveVideoSource } from '@/components/site/project-video'
@@ -60,6 +61,7 @@ export default async function ProjectPage({ params }: Params) {
   const next = all.length > 1 ? all[(index + 1) % all.length] : null
 
   const videoSource = resolveVideoSource(project.video)
+  const leadVisual = caseStudyLeadVisual(project.slug)
 
   let coverUrl: string | null = null
   let posterUrl: string | null = null
@@ -108,20 +110,22 @@ export default async function ProjectPage({ params }: Params) {
       </Section>
 
       <Container width="wide" className="max-lg:px-0">
-        <Plate bleedOnMobile>
-          {devVisual ??
-            (coverUrl ? (
-              <CoverImage
-                url={coverUrl}
-                alt={project.coverImage?.alt ?? project.title}
-                sizes="100vw"
-                ratio="aspect-[16/9]"
-                priority
-              />
-            ) : (
-              <MediaFallback ratio="aspect-[16/9]" />
-            ))}
-        </Plate>
+        {leadVisual ?? (
+          <Plate bleedOnMobile>
+            {devVisual ??
+              (coverUrl ? (
+                <CoverImage
+                  url={coverUrl}
+                  alt={project.coverImage?.alt ?? project.title}
+                  sizes="100vw"
+                  ratio="aspect-[16/9]"
+                  priority
+                />
+              ) : (
+                <MediaFallback ratio="aspect-[16/9]" />
+              ))}
+          </Plate>
+        )}
       </Container>
 
       <Section spacing="default">
