@@ -15,7 +15,7 @@ const slotting: Project = {
   coverImage: devImage('slottingcover'),
   techStack: ['TypeScript', 'Postgres', 'Python', 'Docker'],
   tags: ['Client Work', 'Backend'],
-  role: 'Backend lead — modelling, rollout, and the on-call aftermath',
+  role: 'Backend lead for modelling, rollout, and the on-call aftermath',
   isFeatured: true,
   isClientWork: true,
   completedAt: '2025-04-30',
@@ -79,7 +79,7 @@ const slotting: Project = {
       body: [
         paragraph(
           'sl5a',
-          'Average pick time came down meaningfully over the first two months, and the supervisors kept overruling about one suggestion in ten — which is roughly what we hoped for, since it meant they were reading them.',
+          'Average pick time came down meaningfully over the first two months, and the supervisors kept overruling about one suggestion in ten, which is roughly what we hoped for, since it meant they were reading them.',
         ),
       ],
     },

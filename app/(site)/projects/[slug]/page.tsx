@@ -13,6 +13,7 @@ import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site-config'
 import { getAllWork, getIdentity, getWorkBySlug, usingFixtures } from '@/lib/dev-content'
 import type { Project } from '@/sanity/lib/types'
+import { MarkdownText } from '@/components/site/markdown-text'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -104,7 +105,7 @@ export default async function ProjectPage({ params }: Params) {
           <ReturnLink href="/projects" label="All projects" />
           <h1 className="mt-6 max-w-[20ch] text-h1 font-medium text-ink">{project.title}</h1>
           {project.tagline ? (
-            <p className="mt-6 max-w-reading text-lead text-ink-muted">{project.tagline}</p>
+            <p className="mt-6 max-w-reading text-lead text-ink-muted"><MarkdownText text={project.tagline} /></p>
           ) : null}
         </Container>
       </Section>
@@ -217,7 +218,7 @@ export default async function ProjectPage({ params }: Params) {
               {project.testimonials.map((quote) => (
                 <li key={quote._id} className="col-span-4 lg:col-span-6 lg:col-start-4">
                   <blockquote className="border-l border-line-strong pl-6">
-                    <p className="max-w-reading text-lead text-ink">{quote.content}</p>
+                    <p className="max-w-reading text-lead text-ink"><MarkdownText text={quote.content} /></p>
                     <footer className="meta mt-4">
                       {quote.authorName}
                       {quote.authorTitle ? ` · ${quote.authorTitle}` : ''}

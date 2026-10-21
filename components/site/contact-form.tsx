@@ -91,7 +91,7 @@ export function ContactForm() {
       >
         <p className="label">Message sent</p>
         <p className="mt-3 max-w-reading text-body text-ink">
-          Thank you — I read everything that arrives and will reply when I can.
+          Thank you. I read everything that arrives and will reply when I can.
         </p>
       </div>
     )

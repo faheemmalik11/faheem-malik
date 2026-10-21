@@ -10,7 +10,7 @@ import { getIdentity } from '@/lib/dev-content'
 export async function generateMetadata(): Promise<Metadata> {
   const identity = await getIdentity()
   return identity?.name
-    ? { title: { template: `%s — ${identity.name}`, default: identity.name } }
+    ? { title: { template: `%s | ${identity.name}`, default: identity.name } }
     : {}
 }
 

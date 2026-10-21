@@ -27,7 +27,7 @@ export function ErrorContent({
           This page could not be loaded.
         </h1>
         <p className="mt-6 max-w-reading text-lead text-ink-muted">
-          The content did not come back. It is usually temporary — trying again often
+          The content did not come back. It is usually temporary, and trying again often
           works.
         </p>
         <p className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">

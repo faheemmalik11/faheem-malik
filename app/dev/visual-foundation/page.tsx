@@ -129,7 +129,7 @@ export default function VisualDirectionStudy() {
         <Section tone="surface" spacing="spacious">
           <Container width="wide">
             <div className="grid grid-cols-4 gap-x-6 lg:grid-cols-12 lg:gap-x-8">
-              <p className="label col-span-4 lg:col-span-12">Selected work — 01</p>
+              <p className="label col-span-4 lg:col-span-12">Selected work 01</p>
             </div>
           </Container>
 
@@ -242,7 +242,7 @@ export default function VisualDirectionStudy() {
                 <p className="label">Annotation</p>
                 <p className="mt-3 max-w-[38ch] text-body text-ink-muted">
                   The handheld shows the same route a picker walks. Shortening it was never
-                  the goal — moving the stock was.
+                  the goal. Moving the stock was.
                 </p>
                 <p className="meta mt-4 max-w-[38ch] border-t border-line pt-3">
                   412 m walked, down from 689 m on the same route.

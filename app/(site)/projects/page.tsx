@@ -9,6 +9,7 @@ import { CoverImage, MediaFallback, Plate } from '@/components/site/project-medi
 import { buildMetadata } from '@/lib/seo'
 import { getAllWork, getIdentity, usingFixtures } from '@/lib/dev-content'
 import type { ProjectCard } from '@/sanity/lib/types'
+import { MarkdownText } from '@/components/site/markdown-text'
 
 export async function generateMetadata() {
   const identity = await getIdentity()
@@ -94,7 +95,7 @@ function Entry({ entry, index }: { entry: Entry; index: number }) {
             </Link>
           </h2>
           {project.tagline ? (
-            <p className="mt-3 max-w-reading text-body text-ink-muted">{project.tagline}</p>
+            <p className="mt-3 max-w-reading text-body text-ink-muted"><MarkdownText text={project.tagline} /></p>
           ) : null}
           {facts(project).length ? (
             <p className="meta mt-5 border-t border-line pt-3">{facts(project).join(' · ')}</p>
@@ -134,7 +135,7 @@ export default async function ProjectsPage() {
             Things worth explaining properly.
           </h1>
           <p className="mt-6 max-w-reading text-lead text-ink-muted">
-            A collection rather than a catalogue — the work I would still defend, with the
+            A collection rather than a catalogue: the work I would still defend, with the
             reasoning intact.
           </p>
         </Container>

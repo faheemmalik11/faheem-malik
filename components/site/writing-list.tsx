@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import type { WritingItem } from '@/lib/writing'
+import { MarkdownText } from '@/components/site/markdown-text'
 
 const sourceLabels: Record<string, string> = {
   native: 'Essay',
@@ -74,7 +75,7 @@ export function WritingList({ items, showExcerpt = false }: { items: WritingItem
                 </WritingLink>
               </h3>
               {showExcerpt && item.excerpt ? (
-                <p className="mt-3 max-w-reading text-body text-ink-muted">{item.excerpt}</p>
+                <p className="mt-3 max-w-reading text-body text-ink-muted"><MarkdownText text={item.excerpt} /></p>
               ) : null}
             </div>
             <span className="label col-span-2 lg:col-span-2 lg:text-right">

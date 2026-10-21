@@ -7,6 +7,7 @@ import { AboutServices, type ServiceEntry } from '@/components/site/about-servic
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { getIdentity, getJourney, getServiceList, getSkillList, usingFixtures } from '@/lib/dev-content'
 import type { JourneyEntry } from '@/sanity/lib/types'
+import { MarkdownText } from '@/components/site/markdown-text'
 
 export async function generateMetadata() {
   const identity = await getIdentity()
@@ -45,7 +46,7 @@ const categoryLabels: Record<string, string> = {
 function span(entry: JourneyEntry) {
   const start = entry.startDate ? new Date(entry.startDate).getFullYear() : null
   const end = entry.isCurrent ? 'Now' : entry.endDate ? new Date(entry.endDate).getFullYear() : null
-  if (start && end) return start === end ? `${start}` : `${start} — ${end}`
+  if (start && end) return start === end ? `${start}` : `${start} to ${end}`
   return String(start ?? end ?? '')
 }
 
@@ -117,7 +118,7 @@ export default async function AboutPage() {
               </h1>
               {identity.heroStatement ? (
                 <p className="mt-6 max-w-reading text-lead text-ink-muted">
-                  {identity.heroStatement}
+                  <MarkdownText text={identity.heroStatement} />
                 </p>
               ) : null}
             </div>
@@ -156,7 +157,7 @@ export default async function AboutPage() {
                 <div className="col-span-4 lg:col-span-6">
                   <p className="label">Right now</p>
                   <p className="mt-4 max-w-reading text-lead text-ink-muted">
-                    {identity.currentFocus}
+                    <MarkdownText text={identity.currentFocus} />
                   </p>
                 </div>
               ) : null}
@@ -198,7 +199,7 @@ export default async function AboutPage() {
                     ) : null}
                     {entry.description ? (
                       <p className="mt-3 max-w-reading text-body text-ink-muted">
-                        {entry.description}
+                        <MarkdownText text={entry.description} />
                       </p>
                     ) : null}
                     {entry.credentialUrl ? (

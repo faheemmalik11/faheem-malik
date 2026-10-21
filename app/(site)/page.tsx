@@ -17,6 +17,7 @@ import {
   getJourney,
   usingFixtures,
 } from '@/lib/dev-content'
+import { MarkdownText } from '@/components/site/markdown-text'
 
 const availabilityLabels: Record<string, string> = {
   open: 'Open to work',
@@ -142,7 +143,7 @@ export default async function HomePage() {
 
                 {identity.currentFocus ? (
                   <p className="mt-8 max-w-reading text-lead text-ink-muted lg:mt-10">
-                    {identity.currentFocus}
+                    <MarkdownText text={identity.currentFocus} />
                   </p>
                 ) : null}
 
@@ -206,7 +207,7 @@ export default async function HomePage() {
 
       {usingFixtures ? (
         <p className="label border-t border-line-strong bg-surface-strong px-4 py-2 text-center">
-          Development preview — fictional fixture content
+          Development preview with fictional fixture content
         </p>
       ) : null}
     </>

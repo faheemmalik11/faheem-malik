@@ -54,7 +54,7 @@ const typeLabels: Record<string, string> = {
 function entryYears(entry: JourneyEntry) {
   const start = entry.startDate ? new Date(entry.startDate).getFullYear() : null
   const end = entry.isCurrent ? 'Now' : entry.endDate ? new Date(entry.endDate).getFullYear() : null
-  if (start && end) return start === end ? `${start}` : `${start} — ${end}`
+  if (start && end) return start === end ? `${start}` : `${start} to ${end}`
   return String(start ?? end ?? '')
 }
 

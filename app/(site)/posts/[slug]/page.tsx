@@ -11,6 +11,7 @@ import { StructuredData, compact } from '@/components/site/structured-data'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site-config'
 import { getIdentity, getNativePost, usingFixtures } from '@/lib/dev-content'
+import { MarkdownText } from '@/components/site/markdown-text'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -66,7 +67,7 @@ export default async function PostPage({ params }: Params) {
               <ReturnLink href="/writing" label="All writing" />
               <p className="label mt-6">{formatWritingDate(post.publishedAt)}</p>
               <h1 className="mt-4 max-w-[22ch] text-h1 font-medium text-ink">{post.title}</h1>
-              <p className="mt-6 max-w-reading text-lead text-ink-muted">{post.excerpt}</p>
+              <p className="mt-6 max-w-reading text-lead text-ink-muted"><MarkdownText text={post.excerpt} /></p>
             </div>
           </div>
         </Container>
