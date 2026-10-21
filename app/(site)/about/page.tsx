@@ -3,8 +3,9 @@ import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
 import { RichText } from '@/components/site/rich-text'
+import { AboutServices, type ServiceEntry } from '@/components/site/about-services'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
-import { getIdentity, getJourney, getSkillList, usingFixtures } from '@/lib/dev-content'
+import { getIdentity, getJourney, getServiceList, getSkillList, usingFixtures } from '@/lib/dev-content'
 import type { JourneyEntry } from '@/sanity/lib/types'
 
 export async function generateMetadata() {
@@ -48,11 +49,30 @@ function span(entry: JourneyEntry) {
   return String(start ?? end ?? '')
 }
 
+/**
+ * Service icons are drawn as CSS masks, and a mask from another origin needs CORS headers that
+ * Sanity's image CDN does not send. Inlining the small SVG as a data URL avoids that; a fetch
+ * that fails drops only that icon.
+ */
+async function iconDataUrl(url: string | undefined): Promise<string | null> {
+  if (!url) return null
+  const { CONTENT_REVALIDATE_SECONDS } = await import('@/sanity/lib/client')
+  try {
+    const response = await fetch(url, { next: { revalidate: CONTENT_REVALIDATE_SECONDS } })
+    if (!response.ok || !response.headers.get('content-type')?.includes('svg')) return null
+    const svg = await response.text()
+    return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+  } catch {
+    return null
+  }
+}
+
 export default async function AboutPage() {
-  const [identity, journey, skills] = await Promise.all([
+  const [identity, journey, skills, serviceList] = await Promise.all([
     getIdentity(),
     getJourney(),
     getSkillList(),
+    getServiceList(),
   ])
 
   if (!identity) {
@@ -66,9 +86,16 @@ export default async function AboutPage() {
   }
 
   let avatarUrl: string | null = null
-  if (identity.avatar && !usingFixtures) {
+  let services: ServiceEntry[] = serviceList.map((service) => ({ ...service, iconUrl: null }))
+  if (!usingFixtures) {
     const { urlForImage } = await import('@/sanity/lib/image')
-    avatarUrl = urlForImage(identity.avatar)?.width(1000).url() ?? null
+    if (identity.avatar) avatarUrl = urlForImage(identity.avatar)?.width(1000).url() ?? null
+    services = await Promise.all(
+      serviceList.map(async (service) => ({
+        ...service,
+        iconUrl: await iconDataUrl(service.icon ? urlForImage(service.icon)?.url() : undefined),
+      })),
+    )
   }
 
   // Grouped for scanning only. There is no proficiency in the content model by design.
@@ -212,6 +239,8 @@ export default async function AboutPage() {
           </Container>
         </Section>
       ) : null}
+
+      <AboutServices services={services} />
     </main>
   )
 }
