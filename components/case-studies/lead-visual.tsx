@@ -5,6 +5,7 @@ import {
   ProFootballAcademyPreview,
   ProFootballAcademyShowcase,
 } from './pro-football-academy/showcase'
+import { OpenOnDoubleClick } from './open-on-double-click'
 import { ShowcaseFrame } from './showcase/showcase'
 
 // Case studies told as a working product instead of a cover image. Keyed by slug; the
@@ -24,6 +25,14 @@ const showcases: Record<string, { lead: () => ReactNode; preview: (ratio?: strin
 export function caseStudyLeadVisual(slug: string): ReactNode | null {
   const showcase = showcases[slug]
   return showcase ? <ShowcaseFrame>{showcase.lead()}</ShowcaseFrame> : null
+}
+
+/** The same visual, live, for a card that links to the project on double-click. */
+export function caseStudyInteractive(slug: string): ReactNode | null {
+  const showcase = showcases[slug]
+  return showcase ? (
+    <OpenOnDoubleClick href={`/projects/${slug}`}>{showcase.lead()}</OpenOnDoubleClick>
+  ) : null
 }
 
 /** A still of the same visual for project cards. */

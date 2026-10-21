@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { Icon } from './icons'
 import { MarkIcon, accentWash, accentWashBelowLaptop, toneFill, toneText } from './primitives'
@@ -11,10 +11,14 @@ import type { Panel as PanelSpec, Row, Selection, ShowcaseConfig, Stage, TraceEv
  * and records that share a thread lighting up together. Everything project-specific comes in
  * through `config`; this file only knows how such a window behaves.
  */
+/** Matches Tailwind's `@3xl` (48rem): below it the window shows one stage at a time. */
+const COMPACT_BELOW = 768
+
 export function Showcase({ config, preview = false }: { config: ShowcaseConfig; preview?: boolean }) {
   const [activeStage, setActiveStage] = useState<string | null>(null)
   const [previewStage, setPreviewStage] = useState<string | null>(null)
   const [focus, setFocus] = useState(config.initialFocus)
+  const root = useRef<HTMLDivElement>(null)
 
   const threadOf = useMemo(() => {
     const map = new Map<string, string>()
@@ -28,15 +32,17 @@ export function Showcase({ config, preview = false }: { config: ShowcaseConfig; 
     select: setFocus,
   }
 
-  // A phone shows one stage at a time, so something is always chosen there.
+  // The window lays itself out by its own width, not the screen's: a narrow card gets the
+  // one-stage-at-a-time layout, so something is always chosen there.
   const mobileStage = activeStage ?? config.stages[0].id
   const described = config.stages.find((stage) => stage.id === (previewStage ?? activeStage))
   const trace = config.trace?.(selection)
-  const columns = config.panels.length === 3 ? 'xl:grid-cols-3' : 'xl:grid-cols-4'
+  const columns = config.panels.length === 3 ? '@5xl:grid-cols-3' : '@5xl:grid-cols-4'
 
   return (
     <div
-      className="relative overflow-hidden rounded-md border border-line-strong bg-white text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
+      ref={root}
+      className="@container relative overflow-hidden rounded-md border border-line-strong bg-white text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
       style={{ '--sc-accent': config.theme.accent } as CSSProperties}
       {...(preview ? { inert: true, 'aria-hidden': true } : {})}
     >
@@ -48,9 +54,9 @@ export function Showcase({ config, preview = false }: { config: ShowcaseConfig; 
         active={activeStage}
         shownOnMobile={mobileStage}
         onSelect={(id) =>
-          // On a phone the chosen stage is the whole view, so it is never cleared there.
+          // In the compact layout the chosen stage is the whole view, so it is never cleared.
           setActiveStage((current) =>
-            current === id && window.matchMedia('(min-width: 64rem)').matches ? null : id,
+            current === id && (root.current?.clientWidth ?? 0) >= COMPACT_BELOW ? null : id,
           )
         }
         onPreview={setPreviewStage}
@@ -58,7 +64,7 @@ export function Showcase({ config, preview = false }: { config: ShowcaseConfig; 
 
       <p
         aria-live="polite"
-        className="flex min-h-[4.25rem] items-start gap-3 border-b border-line bg-paper/60 px-4 py-3 text-[13px] leading-relaxed text-ink-muted sm:min-h-[3.25rem] sm:px-6"
+        className="flex min-h-[4.25rem] items-start gap-3 border-b border-line bg-paper/60 px-4 py-3 text-[13px] leading-relaxed text-ink-muted @xl:min-h-[3.25rem] @xl:px-6"
       >
         <span className="mt-[3px] shrink-0 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-subtle">
           {described ? described.command : 'flow'}
@@ -66,7 +72,7 @@ export function Showcase({ config, preview = false }: { config: ShowcaseConfig; 
         <span>{described ? described.detail : config.intro}</span>
       </p>
 
-      <div className={`grid lg:grid-cols-2 ${columns}`}>
+      <div className={`grid @3xl:grid-cols-2 ${columns}`}>
         {config.panels.map((panel, position) => (
           <Panel
             key={panel.stage}
@@ -88,7 +94,7 @@ export function Showcase({ config, preview = false }: { config: ShowcaseConfig; 
 
 function TitleBar({ window }: { window: ShowcaseConfig['window'] }) {
   return (
-    <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-6">
+    <div className="flex items-center gap-3 border-b border-line px-4 py-3 @xl:px-6">
       <span aria-hidden className="flex gap-1.5">
         <span className="size-[9px] rounded-full bg-line-strong" />
         <span className="size-[9px] rounded-full bg-line-strong" />
@@ -96,7 +102,7 @@ function TitleBar({ window }: { window: ShowcaseConfig['window'] }) {
       </span>
       <span className="font-mono text-[13px] text-ink">{window.title}</span>
       {window.context ? (
-        <span className="ml-auto hidden items-center gap-2 sm:flex">
+        <span className="ml-auto hidden items-center gap-2 @xl:flex">
           <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-subtle">
             {window.context.label}
           </span>
@@ -108,7 +114,7 @@ function TitleBar({ window }: { window: ShowcaseConfig['window'] }) {
       {window.status ? (
         <span
           className={`ml-auto flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] ${
-            window.context ? 'sm:ml-3' : ''
+            window.context ? '@xl:ml-3' : ''
           } ${toneText[window.status.tone]}`}
         >
           <span aria-hidden className={`size-1.5 rounded-full ${toneFill[window.status.tone]}`} />
@@ -132,7 +138,7 @@ function StageRail({
   onSelect: (id: string) => void
   onPreview: (id: string | null) => void
 }) {
-  const desktopColumns = stages.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
+  const desktopColumns = stages.length === 3 ? '@3xl:grid-cols-3' : '@3xl:grid-cols-4'
   return (
     <div
       role="group"
@@ -153,7 +159,7 @@ function StageRail({
             onMouseEnter={() => onPreview(stage.id)}
             onFocus={() => onPreview(stage.id)}
             onBlur={() => onPreview(null)}
-            className={`group relative flex min-h-11 items-start gap-2.5 px-4 py-3 text-left transition-colors duration-150 focus-visible:-outline-offset-2 sm:px-6 sm:py-4 max-lg:[&:nth-child(-n+2)]:border-b max-lg:[&:nth-child(-n+2)]:border-line max-lg:odd:border-r max-lg:odd:border-line ${
+            className={`group relative flex min-h-11 items-start gap-2.5 px-4 py-3 text-left transition-colors duration-150 focus-visible:-outline-offset-2 @xl:px-6 @xl:py-4 @max-3xl:[&:nth-child(-n+2)]:border-b @max-3xl:[&:nth-child(-n+2)]:border-line @max-3xl:odd:border-r @max-3xl:odd:border-line ${
               isActive ? accentWash : 'hover:bg-paper'
             } ${isShown ? accentWashBelowLaptop : ''}`}
           >
@@ -162,14 +168,14 @@ function StageRail({
                 isActive
                   ? 'border-(--sc-accent)/40 text-(--sc-accent)'
                   : 'border-line text-ink-muted group-hover:text-ink'
-              } ${isShown ? 'max-lg:border-(--sc-accent)/40 max-lg:text-(--sc-accent)' : ''}`}
+              } ${isShown ? '@max-3xl:border-(--sc-accent)/40 @max-3xl:text-(--sc-accent)' : ''}`}
             >
               <Icon name={stage.icon} />
             </span>
             <span className="min-w-0">
               <span
                 className={`block font-mono text-[13px] ${isActive ? 'text-(--sc-accent)' : 'text-ink'} ${
-                  isShown ? 'max-lg:text-(--sc-accent)' : ''
+                  isShown ? '@max-3xl:text-(--sc-accent)' : ''
                 }`}
               >
                 {stage.command}
@@ -180,7 +186,7 @@ function StageRail({
               // The arrow between stages stays visible without motion: the order is the point.
               <span
                 aria-hidden
-                className="absolute right-0 top-1/2 z-10 hidden translate-x-1/2 -translate-y-1/2 bg-white px-0.5 font-mono text-[12px] text-ink-subtle lg:block"
+                className="absolute right-0 top-1/2 z-10 hidden translate-x-1/2 -translate-y-1/2 bg-white px-0.5 font-mono text-[12px] text-ink-subtle @3xl:block"
               >
                 →
               </span>
@@ -217,13 +223,13 @@ function Panel({
       aria-labelledby={headingId}
       data-stage={panel.stage}
       className={`flex min-w-0 flex-col border-line transition-opacity duration-200 ${
-        position % 2 === 1 ? 'lg:border-l' : ''
-      } ${lastRowOnLaptop ? '' : 'lg:border-b xl:border-b-0'} ${position > 0 ? 'xl:border-l' : ''} ${
-        hiddenOnMobile ? 'max-lg:hidden' : ''
-      } ${dimmed ? 'lg:opacity-45 lg:hover:opacity-100 lg:focus-within:opacity-100' : ''}`}
+        position % 2 === 1 ? '@3xl:border-l' : ''
+      } ${lastRowOnLaptop ? '' : '@3xl:border-b @5xl:border-b-0'} ${position > 0 ? '@5xl:border-l' : ''} ${
+        hiddenOnMobile ? '@max-3xl:hidden' : ''
+      } ${dimmed ? '@3xl:opacity-45 @3xl:hover:opacity-100 @3xl:focus-within:opacity-100' : ''}`}
     >
       <header
-        className={`flex items-center justify-between gap-2 border-b border-line px-4 py-2.5 transition-colors duration-150 sm:px-5 ${
+        className={`flex items-center justify-between gap-2 border-b border-line px-4 py-2.5 transition-colors duration-150 @xl:px-5 ${
           previewed ? accentWash : ''
         }`}
       >
@@ -241,7 +247,7 @@ function Panel({
         {panel.rows ? <RowList rows={panel.rows} selection={selection} /> : null}
         {panel.view?.(selection)}
         {panel.detail ? (
-          <div className="mt-auto border-t border-line bg-paper/60 px-4 py-3 sm:px-5">{panel.detail(selection)}</div>
+          <div className="mt-auto border-t border-line bg-paper/60 px-4 py-3 @xl:px-5">{panel.detail(selection)}</div>
         ) : null}
       </div>
     </section>
@@ -260,7 +266,7 @@ function RowList({ rows, selection }: { rows: Row[]; selection: Selection }) {
               type="button"
               aria-pressed={isFocus}
               onClick={() => selection.select(row.id)}
-              className={`relative flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-150 focus-visible:-outline-offset-2 sm:px-5 ${
+              className={`relative flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-150 focus-visible:-outline-offset-2 @xl:px-5 ${
                 isFocus
                   ? `${accentWash} before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-(--sc-accent)`
                   : inThread
@@ -313,9 +319,9 @@ function RowList({ rows, selection }: { rows: Row[]; selection: Selection }) {
 
 function Trace({ title, events }: { title: string; events: TraceEvent[] }) {
   return (
-    <div className="border-t border-line px-4 py-4 sm:px-6">
+    <div className="border-t border-line px-4 py-4 @xl:px-6">
       <p className="font-mono text-[11px] uppercase tracking-[0.07em] text-ink-muted">{title}</p>
-      <ol className="mt-3 grid gap-x-4 gap-y-3 min-[26rem]:grid-cols-2 xl:grid-cols-4">
+      <ol className="mt-3 grid gap-x-4 gap-y-3 @sm:grid-cols-2 @5xl:grid-cols-4">
         {events.map((event) => (
           <li key={event.name} className="flex min-w-0 gap-2.5">
             <span
