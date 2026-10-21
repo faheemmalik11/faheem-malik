@@ -4,6 +4,7 @@ import type {
   Post,
   Project,
   ProjectCard,
+  Service,
   SiteSettings,
   Skill,
 } from '@/sanity/lib/types'
@@ -133,4 +134,14 @@ export async function getSkillList(): Promise<Skill[]> {
 
   const { getSkills } = await import('@/sanity/lib/content')
   return getSkills()
+}
+
+export async function getServiceList(): Promise<Service[]> {
+  if (useFixtures) {
+    const { devServices } = await import('@/fixtures')
+    return devServices
+  }
+
+  const { getServices } = await import('@/sanity/lib/content')
+  return getServices()
 }
