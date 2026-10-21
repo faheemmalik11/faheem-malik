@@ -1,7 +1,6 @@
 'use client'
 
 import { Bars, Checks, DetailList, Note, Stats, toneText } from '../showcase/primitives'
-import { ShowcasePreview } from '../showcase/preview'
 import { Showcase } from '../showcase/showcase'
 import type { Mark, Row, Selection, ShowcaseConfig, Tone } from '../showcase/types'
 import { jobs, linkCopy, players, progress, uploads, type JobState, type LinkState } from './data'
@@ -271,8 +270,4 @@ function ProgressView({ selection }: { selection: Selection }) {
 
 export function ProFootballAcademyShowcase() {
   return <Showcase config={proFootballAcademy} />
-}
-
-export function ProFootballAcademyPreview({ ratio }: { ratio?: string }) {
-  return <ShowcasePreview config={proFootballAcademy} ratio={ratio} />
 }

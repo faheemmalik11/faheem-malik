@@ -14,7 +14,7 @@ import type { Panel as PanelSpec, Row, Selection, ShowcaseConfig, Stage, TraceEv
 /** Matches Tailwind's `@3xl` (48rem): below it the window shows one stage at a time. */
 const COMPACT_BELOW = 768
 
-export function Showcase({ config, preview = false }: { config: ShowcaseConfig; preview?: boolean }) {
+export function Showcase({ config }: { config: ShowcaseConfig }) {
   const [activeStage, setActiveStage] = useState<string | null>(null)
   const [previewStage, setPreviewStage] = useState<string | null>(null)
   const [focus, setFocus] = useState(config.initialFocus)
@@ -44,9 +44,8 @@ export function Showcase({ config, preview = false }: { config: ShowcaseConfig; 
       ref={root}
       className="@container relative overflow-hidden rounded-md border border-line-strong bg-white text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
       style={{ '--sc-accent': config.theme.accent } as CSSProperties}
-      {...(preview ? { inert: true, 'aria-hidden': true } : {})}
     >
-      {preview ? null : <p className="sr-only">{config.description}</p>}
+      <p className="sr-only">{config.description}</p>
       <TitleBar window={config.window} />
 
       <StageRail

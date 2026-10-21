@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
-import { caseStudyPreview } from '@/components/case-studies/lead-visual'
+import { caseStudyInteractive } from '@/components/case-studies/lead-visual'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { buildMetadata } from '@/lib/seo'
 import { getAllWork, getIdentity, usingFixtures } from '@/lib/dev-content'
@@ -22,7 +22,13 @@ export async function generateMetadata() {
   )
 }
 
-type Entry = { project: ProjectCard; coverUrl?: string | null; visual?: ReactNode }
+type Entry = {
+  project: ProjectCard
+  coverUrl?: string | null
+  visual?: ReactNode
+  /** A live visual. Replaces the linked media, since its clicks belong to it. */
+  interactive?: ReactNode
+}
 
 function facts(project: ProjectCard) {
   const out: string[] = []
@@ -40,7 +46,7 @@ function facts(project: ProjectCard) {
  * two-column rhythm, so a long list stays browsable without becoming a card catalogue.
  */
 function Entry({ entry, index }: { entry: Entry; index: number }) {
-  const { project, coverUrl, visual } = entry
+  const { project, coverUrl, visual, interactive } = entry
   const wide = Boolean(project.isFeatured)
   const flip = !wide && index % 2 === 1
 
@@ -65,9 +71,11 @@ function Entry({ entry, index }: { entry: Entry; index: number }) {
               : `col-span-4 lg:col-span-6 ${flip ? 'lg:col-start-7 lg:order-2' : 'lg:col-start-1'}`
           }
         >
-          <Link href={`/projects/${project.slug}`} aria-hidden tabIndex={-1} className="block transition-transform duration-500 ease-out lg:group-hover:-translate-y-0.5">
-            <Plate>{media}</Plate>
-          </Link>
+          {interactive ?? (
+            <Link href={`/projects/${project.slug}`} aria-hidden tabIndex={-1} className="block transition-transform duration-500 ease-out lg:group-hover:-translate-y-0.5">
+              <Plate>{media}</Plate>
+            </Link>
+          )}
         </div>
 
         <div
@@ -112,7 +120,7 @@ export default async function ProjectsPage() {
     entries = projects.map((project) => ({
       project,
       coverUrl: urlForImage(project.coverImage)?.width(1600).url() ?? null,
-      visual: caseStudyPreview(project.slug, project.isFeatured ? 'aspect-[16/9]' : 'aspect-[4/3]') ?? undefined,
+      interactive: caseStudyInteractive(project.slug) ?? undefined,
     }))
   }
 
