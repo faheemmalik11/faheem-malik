@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity'
 
+import { MarkdownPasteInput } from '../components/markdown-paste-input'
+
 export default defineType({
   name: 'siteSettings',
   title: 'Site Settings',
@@ -16,7 +18,7 @@ export default defineType({
       name: 'tagline',
       title: 'Tagline / Title',
       type: 'string',
-      description: 'e.g. "Full-Stack Developer — Ideation to Deployment"',
+      description: 'e.g. "Full-Stack Developer, from ideation to deployment"',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -31,7 +33,8 @@ export default defineType({
       title: 'Bio / About',
       type: 'array',
       of: [{ type: 'block' }],
-      description: 'Rich text — the longer "about me" section.',
+      components: { input: MarkdownPasteInput },
+      description: 'Rich text for the longer "about me" section.',
     }),
     defineField({
       name: 'avatar',
@@ -158,7 +161,7 @@ export default defineType({
       name: 'personalMedia',
       title: 'Selected Personal Media',
       type: 'array',
-      description: 'Portraits, candid photos, workspace, objects — whatever supports identity.',
+      description: 'Portraits, candid photos, workspace, objects: whatever supports identity.',
       of: [
         {
           type: 'image',

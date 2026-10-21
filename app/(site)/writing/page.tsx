@@ -6,6 +6,7 @@ import { ReturnLink } from '@/components/site/return-link'
 import { WritingList, formatWritingDate, writingHref } from '@/components/site/writing-list'
 import { buildMetadata } from '@/lib/seo'
 import { getIdentity, getWritingItems } from '@/lib/dev-content'
+import { MarkdownText } from '@/components/site/markdown-text'
 
 export async function generateMetadata() {
   const identity = await getIdentity()
@@ -70,7 +71,7 @@ export default async function WritingPage() {
                   )}
                 </h2>
                 {lead.excerpt ? (
-                  <p className="mt-6 max-w-reading text-lead text-ink-muted">{lead.excerpt}</p>
+                  <p className="mt-6 max-w-reading text-lead text-ink-muted"><MarkdownText text={lead.excerpt} /></p>
                 ) : null}
               </div>
             </div>

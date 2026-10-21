@@ -3,6 +3,7 @@ import { PortableText, type PortableTextComponents } from 'next-sanity'
 import type { PortableTextBlock } from 'next-sanity'
 
 import { Prose } from '@/components/primitives/prose'
+import { CodeBlock } from '@/components/site/code-block'
 
 type InlineImage = { asset?: { _ref?: string }; alt?: string }
 
@@ -45,15 +46,21 @@ async function RichTextImage({ value }: { value: InlineImage }) {
 const components: PortableTextComponents = {
   types: {
     image: RichTextImage,
+    code: CodeBlock,
   },
   block: {
+    // The page title is the only h1, so a pasted top-level heading steps down a level.
+    h1: ({ children }) => <h2 className="text-h3 font-medium text-ink">{children}</h2>,
     h2: ({ children }) => <h2 className="text-h3 font-medium text-ink">{children}</h2>,
-    h3: ({ children }) => <h3 className="text-h3 font-medium text-ink">{children}</h3>,
+    h3: ({ children }) => <h3 className="text-lead font-medium text-ink">{children}</h3>,
+    h4: ({ children }) => <h4 className="font-medium text-ink">{children}</h4>,
     blockquote: ({ children }) => (
       <blockquote className="border-l border-line-strong pl-5 text-ink">{children}</blockquote>
     ),
   },
   marks: {
+    code: ({ children }) => <code>{children}</code>,
+    'strike-through': ({ children }) => <s>{children}</s>,
     link: ({ children, value }) => (
       <a
         href={value?.href}
@@ -68,6 +75,10 @@ const components: PortableTextComponents = {
   list: {
     bullet: ({ children }) => <ul className="list-disc space-y-2 pl-5">{children}</ul>,
     number: ({ children }) => <ol className="list-decimal space-y-2 pl-5">{children}</ol>,
+  },
+  listItem: {
+    bullet: ({ children }) => <li className="pl-1">{children}</li>,
+    number: ({ children }) => <li className="pl-1">{children}</li>,
   },
 }
 

@@ -45,7 +45,7 @@ export const devSiteSettings: SiteSettings = {
   ],
   mediumUsername: 'sana.rafiq',
   seo: {
-    metaTitle: 'Faheem Malik — Backend and platform engineer',
+    metaTitle: 'Faheem Malik | Backend and platform engineer',
     metaDescription:
       'Backend and platform engineer working on data-heavy systems and the tooling around them.',
   },

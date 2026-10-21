@@ -1,5 +1,7 @@
 import Parser from 'rss-parser'
 
+import { withoutEmDash } from '@/lib/typography'
+
 // Medium is an optional external source. Everything here is server-side and must
 // degrade to "no items" rather than failing the page: see `lib/writing.ts` for how
 // the unified feed isolates this source.
@@ -114,7 +116,7 @@ async function parseFeed(xml: string): Promise<Parser.Output<MediumFields> | nul
 /** Items missing a title, link or date cannot be rendered or sorted; drop them. */
 function toMediumItem(item: MediumFeedItem): MediumItem | null {
   const url = item.link?.trim()
-  const title = item.title?.trim()
+  const title = item.title ? withoutEmDash(item.title.trim()) : undefined
   const publishedAt = item.isoDate ?? item.pubDate
 
   if (!url || !title || !publishedAt) return null
@@ -130,7 +132,7 @@ function toMediumItem(item: MediumFeedItem): MediumItem | null {
     title,
     url,
     publishedAt: new Date(publishedAt).toISOString(),
-    excerpt: snippet ? truncate(snippet, EXCERPT_MAX_LENGTH) : undefined,
+    excerpt: snippet ? truncate(withoutEmDash(snippet), EXCERPT_MAX_LENGTH) : undefined,
     imageUrl: firstImageUrl(body) ?? item.enclosure?.url,
     categories: item.categories?.length ? item.categories : undefined,
   }

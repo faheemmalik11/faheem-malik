@@ -153,7 +153,7 @@ export const proFootballAcademy: ShowcaseConfig = {
               { label: 'Stored at', value: upload.blocked ? 'Never sent' : `raw/${upload.id}/${upload.file}` },
               upload.blocked
                 ? { label: 'Outcome', value: upload.blocked, tone: 'danger', mono: false }
-                : { label: 'Job', value: job?.id ?? '—', tone: 'accent' },
+                : { label: 'Job', value: job?.id ?? 'Not queued', tone: 'accent' },
             ]}
           />
         )

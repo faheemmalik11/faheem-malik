@@ -1,5 +1,7 @@
 import { createClient, type QueryParams } from 'next-sanity'
 
+import { stripEmDashes } from '@/lib/typography'
+
 import { apiVersion, dataset, projectId } from '../env'
 
 // One shared read client for public, published content.
@@ -22,7 +24,7 @@ export const CONTENT_REVALIDATE_SECONDS = 60
 /**
  * Runs a GROQ query against the shared read client.
  *
- * Errors are intentionally not caught here — the caller decides whether the content
+ * Errors are intentionally not caught here: the caller decides whether the content
  * is essential (let it fail) or optional (isolate it). See `content.ts`.
  */
 export function sanityFetch<T>(
@@ -30,5 +32,5 @@ export function sanityFetch<T>(
   params: QueryParams = {},
   revalidate: number = CONTENT_REVALIDATE_SECONDS,
 ): Promise<T> {
-  return client.fetch<T>(query, params, { next: { revalidate } })
+  return client.fetch<T>(query, params, { next: { revalidate } }).then(stripEmDashes)
 }
