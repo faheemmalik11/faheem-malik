@@ -201,6 +201,9 @@ export const testimonialsQuery = defineQuery(/* groq */ `
     authorAvatar,
     content,
     sourcePlatform,
+    sourceUrl,
+    rating,
+    reviewDate,
     relatedProject-> {
       title,
       "slug": slug.current
