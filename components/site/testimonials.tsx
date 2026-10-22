@@ -5,6 +5,7 @@ import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ChapterHead } from '@/components/site/chapter-head'
 import { MarkdownText } from '@/components/site/markdown-text'
+import { TestimonialQuote } from '@/components/site/testimonial-quote'
 import { TestimonialRail } from '@/components/site/testimonial-rail'
 import type { Testimonial } from '@/sanity/lib/types'
 
@@ -77,18 +78,38 @@ function Rating({ value }: { value: number }) {
   )
 }
 
-function TestimonialCard({ item, count }: { item: TestimonialItem; count: number }) {
+function Author({ item }: { item: TestimonialItem }) {
   const { testimonial, avatarUrl } = item
   const role = [testimonial.authorTitle, testimonial.company].filter(Boolean).join(' · ')
+  return (
+    <div className="flex items-center gap-3.5">
+      <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line-strong bg-surface">
+        {avatarUrl ? (
+          <Image src={avatarUrl} alt="" fill sizes="40px" className="object-cover" />
+        ) : (
+          <span aria-hidden className="font-mono text-[12px] tracking-[0.04em] text-ink-muted">
+            {initials(testimonial.authorName)}
+          </span>
+        )}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-small font-medium text-ink">{testimonial.authorName}</span>
+        {role ? <span className="meta block text-[13px]">{role}</span> : null}
+      </span>
+    </div>
+  )
+}
+
+function TestimonialCard({ item, count }: { item: TestimonialItem; count: number }) {
+  const { testimonial } = item
   const source = sourceLabel(testimonial)
   const date = reviewMonth(testimonial.reviewDate)
-  // Size follows length, so a one-line note does not sit in small type and a long review
-  // does not shout. A single short quote gets the whole row and a larger voice.
-  const long = testimonial.content.length > 220
-  const textSize = count === 1 && !long ? 'text-h3' : long ? 'text-body' : 'text-lead'
+  // Every column in a row shares one size and one line limit, so the row reads evenly
+  // whatever the review lengths. A single short quote gets the whole row and a larger voice.
+  const textSize = count === 1 && testimonial.content.length <= 220 ? 'text-h3' : 'text-lead'
 
   return (
-    <figure className="flex flex-col">
+    <figure className="flex h-full flex-col">
       <div className="flex items-start justify-between gap-4">
         <span aria-hidden className="-mt-2 h-9 font-serif text-[4rem] leading-none text-accent italic">
           &ldquo;
@@ -96,27 +117,13 @@ function TestimonialCard({ item, count }: { item: TestimonialItem; count: number
         {typeof testimonial.rating === 'number' ? <Rating value={testimonial.rating} /> : null}
       </div>
 
-      <blockquote className={`mt-4 max-w-reading text-ink ${textSize}`}>
-        <p className="whitespace-pre-line">
-          <MarkdownText text={testimonial.content} />
-        </p>
-      </blockquote>
+      <TestimonialQuote className={textSize} attribution={<Author item={item} />}>
+        <MarkdownText text={testimonial.content} />
+      </TestimonialQuote>
 
-      <figcaption className="pt-8">
-        <div className="flex items-center gap-3.5 border-t border-line pt-5">
-          <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line-strong bg-surface">
-            {avatarUrl ? (
-              <Image src={avatarUrl} alt="" fill sizes="40px" className="object-cover" />
-            ) : (
-              <span aria-hidden className="font-mono text-[12px] tracking-[0.04em] text-ink-muted">
-                {initials(testimonial.authorName)}
-              </span>
-            )}
-          </span>
-          <span className="min-w-0">
-            <span className="block text-small font-medium text-ink">{testimonial.authorName}</span>
-            {role ? <span className="meta block text-[13px]">{role}</span> : null}
-          </span>
+      <figcaption className="mt-auto pt-8">
+        <div className="border-t border-line pt-5">
+          <Author item={item} />
         </div>
 
         {source || date ? (
@@ -146,9 +153,8 @@ function TestimonialCard({ item, count }: { item: TestimonialItem; count: number
   )
 }
 
-// On wide screens columns stretch so the dividing hairlines run the full height; on
-// phones, where one long review would otherwise draw a tall empty divider beside a short
-// one, each column is only as tall as its quote. Author lines always follow their quote.
+// Quotes are held to the same number of lines, so columns stretch to one height and the
+// author lines sit level across the row; the dividing hairlines run the full height.
 // Columns per row by count: one quote gets a reading measure, two split the row, three or
 // more sit in thirds and the row scrolls. On phones every quote is most of the width,
 // with the next one showing at the edge to say there is more.
@@ -174,7 +180,7 @@ export function Testimonials({ items }: { items: TestimonialItem[] }) {
 
         <div className="mt-10 lg:mt-14">
           <TestimonialRail count={items.length}>
-            <ul className="flex items-start lg:items-stretch">
+            <ul className="flex">
               {items.map((item) => (
                 <li
                   key={item.testimonial._id}
