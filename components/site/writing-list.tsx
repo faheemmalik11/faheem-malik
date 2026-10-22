@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import type { WritingItem } from '@/lib/writing'
+import { Arrow } from '@/components/primitives/arrow'
 import { MarkdownText } from '@/components/site/markdown-text'
 
 const sourceLabels: Record<string, string> = {
@@ -55,35 +56,60 @@ function WritingLink({
  * A reading index rather than a grid of cards: hairline rows, the date and source as
  * quiet mono metadata, the title carrying the weight. Organised by content, not by
  * platform — the source is attribution, never a filter.
+ *
+ * The whole row is the link's hit area (a stretched pseudo-element on the title link, so
+ * there is still exactly one link per entry). Hover or focus draws a tint under the row
+ * from the left, steps the title in and brings up the arrow; leaving the site says so with
+ * an up-right arrow.
  */
 export function WritingList({ items, showExcerpt = false }: { items: WritingItem[]; showExcerpt?: boolean }) {
   if (!items.length) return null
 
   return (
-    <ul>
-      {items.map((item) => (
-        <li key={item.id} className="group border-t border-line">
-          <div className="grid grid-cols-4 items-baseline gap-x-5 gap-y-1 py-6 lg:grid-cols-12 lg:gap-x-8">
-            <span className="meta col-span-2 lg:col-span-2">{formatWritingDate(item.publishedAt)}</span>
-            <div className="col-span-4 lg:col-span-7">
-              <h3 className="max-w-[34ch] text-h3 font-medium text-ink">
-                <WritingLink
-                  item={item}
-                  className="underline decoration-transparent decoration-1 underline-offset-[0.18em] transition-colors duration-200 hover:decoration-accent group-hover:decoration-accent"
-                >
-                  {item.title}
-                </WritingLink>
-              </h3>
-              {showExcerpt && item.excerpt ? (
-                <p className="mt-3 max-w-reading text-body text-ink-muted"><MarkdownText text={item.excerpt} /></p>
-              ) : null}
+    <ul className="border-b border-line">
+      {items.map((item) => {
+        const href = writingHref(item)
+        const external = Boolean(href && !href.startsWith('/'))
+        return (
+          <li key={item.id} className="group relative border-t border-line">
+            {href ? (
+              <span
+                aria-hidden
+                className="absolute inset-y-0 -inset-x-3 origin-left scale-x-0 bg-surface transition-transform duration-500 ease-(--ease-out) group-focus-within:scale-x-100 group-hover:scale-x-100 sm:-inset-x-4"
+              />
+            ) : null}
+            <div className="relative grid grid-cols-4 items-baseline gap-x-5 gap-y-1 py-6 lg:grid-cols-12 lg:gap-x-8">
+              <span className="meta col-span-2 transition-colors duration-200 group-hover:text-ink lg:col-span-2">
+                {formatWritingDate(item.publishedAt)}
+              </span>
+              <div className="col-span-4 lg:col-span-7">
+                <h3 className="max-w-[34ch] text-h3 font-medium text-ink">
+                  {/* The shift lives on an inner span: a transform on any ancestor of the
+                      link would shrink its stretched hit area to that ancestor. Block, not
+                      inline-block, so the row still aligns on the title's first line. */}
+                  <WritingLink item={item} className="block after:absolute after:inset-0">
+                    <span className="block underline decoration-transparent decoration-1 underline-offset-[0.18em] transition-[translate,text-decoration-color] duration-300 ease-(--ease-out) group-hover:translate-x-1 group-hover:decoration-accent group-focus-within:translate-x-1">
+                      {item.title}
+                    </span>
+                  </WritingLink>
+                </h3>
+                {showExcerpt && item.excerpt ? (
+                  <p className="mt-3 max-w-reading text-body text-ink-muted"><MarkdownText text={item.excerpt} /></p>
+                ) : null}
+              </div>
+              <span className="label col-span-2 flex items-center gap-3 lg:col-span-3 lg:justify-end">
+                {sourceLabels[item.source] ?? item.source}
+                {href ? (
+                  <Arrow
+                    direction={external ? 'up-right' : 'right'}
+                    className="group-arrow text-ink-subtle transition-[color,transform] group-hover:text-accent"
+                  />
+                ) : null}
+              </span>
             </div>
-            <span className="label col-span-2 lg:col-span-2 lg:text-right">
-              {sourceLabels[item.source] ?? item.source}
-            </span>
-          </div>
-        </li>
-      ))}
+          </li>
+        )
+      })}
     </ul>
   )
 }
