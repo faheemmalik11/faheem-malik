@@ -285,6 +285,318 @@
   border-inline-start: 1px solid var(--color-line);
 }
 
+/*
+ * Homepage craft layer. A small vocabulary reused across sections rather than one-off
+ * decoration: paper grain, crop marks that frame whatever is being interacted with, one
+ * button, and two scroll-linked motions. Everything is CSS; nothing here needs hydration.
+ */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Fine noise. Alpha comes from the noise itself, so it darkens paper slightly and is
+     invisible on white product windows, which sit above it. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@utility grain {
+  background-image: var(--grain);
+}
+
+@layer components {
+  /*
+   * Crop marks: four L-shaped corners just outside an element, drawn with gradients so
+   * they cost no markup. `.crop` shows them; `.crop-reveal` shows them only while its
+   * group is hovered or holds focus, like a selection on a drawing.
+   */
+  .crop,
+  .crop-reveal {
+    position: relative;
+  }
+
+  .crop::before,
+  .crop-reveal::before {
+    --c: var(--crop-color, var(--color-ink-subtle));
+    --l: var(--crop-size, 10px);
+    content: '';
+    position: absolute;
+    inset: calc(var(--crop-gap, 8px) * -1);
+    pointer-events: none;
+    background:
+      linear-gradient(var(--c) 0 0) top left / var(--l) 1px,
+      linear-gradient(var(--c) 0 0) top left / 1px var(--l),
+      linear-gradient(var(--c) 0 0) top right / var(--l) 1px,
+      linear-gradient(var(--c) 0 0) top right / 1px var(--l),
+      linear-gradient(var(--c) 0 0) bottom left / var(--l) 1px,
+      linear-gradient(var(--c) 0 0) bottom left / 1px var(--l),
+      linear-gradient(var(--c) 0 0) bottom right / var(--l) 1px,
+      linear-gradient(var(--c) 0 0) bottom right / 1px var(--l);
+    background-repeat: no-repeat;
+  }
+
+  .crop-reveal::before {
+    --c: var(--crop-color, var(--color-accent));
+    opacity: 0;
+    transform: scale(1.012);
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 320ms var(--ease-out);
+  }
+
+  .group:hover .crop-reveal::before,
+  .group:focus-within .crop-reveal::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  /*
+   * The one button. Square, a precise ink edge, and the same crop marks closing in on
+   * hover and focus, so the thing being acted on is framed the way project media is.
+   * The arrow travels a few pixels in its own direction; nothing else moves.
+   */
+  .btn {
+    --crop-gap: 5px;
+    --crop-size: 6px;
+    --crop-color: var(--color-accent);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 2px;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      color 180ms var(--ease-out);
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--crop-gap) * -1);
+    pointer-events: none;
+    background:
+      linear-gradient(var(--crop-color) 0 0) top left / var(--crop-size) 1px,
+      linear-gradient(var(--crop-color) 0 0) top left / 1px var(--crop-size),
+      linear-gradient(var(--crop-color) 0 0) top right / var(--crop-size) 1px,
+      linear-gradient(var(--crop-color) 0 0) top right / 1px var(--crop-size),
+      linear-gradient(var(--crop-color) 0 0) bottom left / var(--crop-size) 1px,
+      linear-gradient(var(--crop-color) 0 0) bottom left / 1px var(--crop-size),
+      linear-gradient(var(--crop-color) 0 0) bottom right / var(--crop-size) 1px,
+      linear-gradient(var(--crop-color) 0 0) bottom right / 1px var(--crop-size);
+    background-repeat: no-repeat;
+    opacity: 0;
+    transform: scale(1.08, 1.25);
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 260ms var(--ease-out);
+  }
+
+  .btn:hover,
+  .btn:focus-visible {
+    border-color: var(--color-accent-strong);
+    background-color: color-mix(in oklab, var(--color-accent) 7%, var(--color-paper));
+    color: var(--color-accent-strong);
+  }
+
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The marks already frame a focused button; the outline sits inside them. */
+  .btn:focus-visible {
+    outline-offset: 1px;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-arrow {
+    flex: none;
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .btn:hover .btn-arrow,
+  .btn:focus-visible .btn-arrow,
+  .group:hover .group-arrow,
+  .group:focus-within .group-arrow {
+    transform: translate(var(--nudge-x, 3px), var(--nudge-y, 0));
+  }
+
+  /* The primary action of a form: filled, so it reads first. */
+  .btn-solid {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .btn-solid:hover,
+  .btn-solid:focus-visible {
+    background-color: var(--color-accent-strong);
+    color: var(--color-paper);
+  }
+
+  /* Secondary and chapter-level actions: a quieter edge and mono label. */
+  .btn-quiet {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    gap: 0.625rem;
+    border-color: var(--color-line-strong);
+    background-color: transparent;
+    color: var(--color-ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    cursor: not-allowed;
+    border-color: var(--color-line-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink-subtle);
+  }
+
+  .btn:disabled::before {
+    opacity: 0;
+  }
+
+  /* An indeterminate hairline while a form submits. */
+  .btn[data-pending='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    animation: btn-pending 1.1s linear infinite;
+  }
+
+  /* The blueprint grid behind the hero. A second, accent-coloured copy is lit only
+     around the pointer (see HeroGrid). */
+  .hero-grid,
+  .hero-grid-lit {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .hero-grid {
+    --grid-line: var(--color-line);
+    mask-image: radial-gradient(ellipse 75% 70% at 30% 35%, rgba(0, 0, 0, 0.6), transparent 75%);
+  }
+
+  .hero-grid-lit {
+    --grid-line: color-mix(in oklab, var(--color-accent) 45%, transparent);
+    opacity: 0;
+    mask-image: radial-gradient(
+      circle 200px at var(--mx, -999px) var(--my, -999px),
+      rgba(0, 0, 0, 0.75),
+      transparent 70%
+    );
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  [data-active] > .hero-grid-lit {
+    opacity: 1;
+  }
+
+  /* A ruler along the hero's lower edge, ticked on the same 44px module as the grid. */
+  .ruler {
+    height: 7px;
+    border-top: 1px solid var(--color-line-strong);
+    background-image:
+      linear-gradient(to right, var(--color-line-strong) 1px, transparent 1px),
+      linear-gradient(to right, var(--color-line) 1px, transparent 1px);
+    background-size:
+      44px 7px,
+      11px 3px;
+    background-repeat: repeat-x;
+  }
+
+  .rule-dotted-v {
+    background-image: linear-gradient(var(--color-line-strong) 50%, transparent 0);
+    background-size: 1px 6px;
+  }
+}
+
+@keyframes btn-pending {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.35;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/*
+ * Motion that exists only when the visitor has not asked for less. Without these
+ * rules every element is simply in its final state, so nothing depends on animation
+ * to become readable.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* The opening composition assembles once, quickly, in reading order. */
+  .enter {
+    animation: enter 640ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  /* Scroll-linked, so it follows the reader rather than a timer, and never replays. */
+  @supports (animation-timeline: view()) {
+    .settle {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 360px;
+    }
+
+    .draw-y {
+      transform-origin: top;
+      animation: draw-y linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 50%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-grid-lit {
+    display: none;
+  }
+}
+
 /* Honour the user's motion preference everywhere, including authored transitions. */
 @media (prefers-reduced-motion: reduce) {
   *,

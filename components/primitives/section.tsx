@@ -24,6 +24,7 @@ type SectionProps = {
   as?: ElementType
   className?: string
   id?: string
+  'aria-labelledby'?: string
 }
 
 /**
@@ -38,9 +39,10 @@ export function Section({
   as: Tag = 'section',
   className = '',
   id,
+  'aria-labelledby': labelledBy,
 }: SectionProps) {
   return (
-    <Tag id={id} className={`${tones[tone]} ${spacings[spacing]} ${className}`.trim()}>
+    <Tag id={id} aria-labelledby={labelledBy} className={`${tones[tone]} ${spacings[spacing]} ${className}`.trim()}>
       {children}
     </Tag>
   )

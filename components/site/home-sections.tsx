@@ -1,7 +1,7 @@
-import Link from 'next/link'
-
+import { Arrow } from '@/components/primitives/arrow'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { ChapterHead } from '@/components/site/chapter-head'
 import { ContactForm } from '@/components/site/contact-form'
 import { RichText } from '@/components/site/rich-text'
 import { WritingList } from '@/components/site/writing-list'
@@ -9,32 +9,15 @@ import { socialLinkLabel } from '@/lib/social'
 import type { WritingItem } from '@/lib/writing'
 import type { JourneyEntry, SiteSettings } from '@/sanity/lib/types'
 
-/** A quiet section opener: label left, a link to the full collection opposite. */
-function ChapterHead({ label, href, action }: { label: string; href: string; action: string }) {
-  return (
-    <div className="grid grid-cols-4 items-baseline gap-x-6 lg:grid-cols-12 lg:gap-x-8">
-      <h2 className="label col-span-2 lg:col-span-6">{label}</h2>
-      <p className="col-span-2 text-right lg:col-span-6">
-        <Link
-          href={href}
-          className="meta text-ink-muted underline decoration-line decoration-1 underline-offset-[0.25em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
-        >
-          {action}
-        </Link>
-      </p>
-    </div>
-  )
-}
-
 /** A short reading index. The full publication lives at /writing. */
 export function HomeWriting({ items }: { items: WritingItem[] }) {
   if (!items.length) return null
 
   return (
-    <Section spacing="spacious">
+    <Section spacing="compact" className="grain" aria-labelledby="home-writing">
       <Container width="wide">
-        <ChapterHead label="Writing" href="/writing" action="All writing" />
-        <div className="mt-8 lg:mt-10">
+        <ChapterHead index="03" label="Writing" id="home-writing" href="/writing" action="All writing" />
+        <div className="mt-6 lg:mt-8">
           <WritingList items={items} />
         </div>
       </Container>
@@ -74,40 +57,65 @@ export function HomeJourney({
   const glimpse = entries.slice(0, 4)
 
   return (
-    <Section tone="surface" spacing="spacious">
+    <Section tone="surface" spacing="compact" className="grain" aria-labelledby="home-journey">
       <Container width="wide">
-        <ChapterHead label="Journey" href="/about" action="More about me" />
+        <ChapterHead index="04" label="Journey" id="home-journey" href="/about" action="More about me" />
 
-        <div className="mt-8 grid grid-cols-4 gap-x-6 gap-y-12 lg:mt-12 lg:grid-cols-12 lg:gap-x-8">
+        <div className="mt-10 grid grid-cols-4 gap-x-6 gap-y-12 lg:mt-14 lg:grid-cols-12 lg:gap-x-8">
           {identity.bio?.length ? (
-            <div className="col-span-4 lg:col-span-6">
+            <div className="col-span-4 lg:col-span-5 [&_p]:text-lead [&_p]:text-ink">
               <RichText value={identity.bio.slice(0, 1)} />
             </div>
           ) : null}
 
           {glimpse.length ? (
-            <ul className="col-span-4 lg:col-span-5 lg:col-start-8">
-              {glimpse.map((entry) => (
-                <li
-                  key={entry._id}
-                  className="grid grid-cols-[6.5rem_1fr] items-baseline gap-x-5 border-t border-line py-4"
-                >
-                  <span className="meta">{entryYears(entry)}</span>
-                  <span>
-                    <span className="block text-body text-ink">{entry.title}</span>
-                    {entry.institution ? (
-                      <span className="meta mt-0.5 block">{entry.institution}</span>
-                    ) : (
-                      <span className="label mt-0.5 block">{typeLabels[entry.type] ?? entry.type}</span>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <Timeline entries={glimpse} />
           ) : null}
         </div>
       </Container>
     </Section>
+  )
+}
+
+/**
+ * A rail with one node per entry. A current role is a filled, ringed node; past ones are
+ * open. Where the browser supports scroll-linked animation, the rail draws downward as
+ * the list comes into view, the one place on the page where motion stands for time.
+ */
+function Timeline({ entries }: { entries: JourneyEntry[] }) {
+  return (
+    <div className="relative col-span-4 lg:col-span-6 lg:col-start-7">
+      <span
+        aria-hidden
+        className="draw-y absolute top-[18px] bottom-0 left-[calc(6.5rem+1.25rem+4px)] w-px bg-linear-to-b from-line-strong from-80% to-transparent sm:left-[calc(7.5rem+1.25rem+4px)]"
+      />
+      <ul>
+        {entries.map((entry) => (
+          <li
+            key={entry._id}
+            className="grid grid-cols-[6.5rem_9px_1fr] items-start gap-x-5 py-4 first:pt-1 sm:grid-cols-[7.5rem_9px_1fr]"
+          >
+            <span className="meta mt-[3px]">{entryYears(entry)}</span>
+            <span
+              aria-hidden
+              className={`mt-[10px] size-[9px] rounded-full border ${
+                entry.isCurrent
+                  ? 'border-accent bg-accent shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_15%,transparent)]'
+                  : 'border-ink-subtle bg-surface'
+              }`}
+            />
+            <span>
+              <span className="block text-body text-ink">{entry.title}</span>
+              {entry.institution ? (
+                <span className="meta mt-0.5 block">{entry.institution}</span>
+              ) : (
+                <span className="label mt-0.5 block">{typeLabels[entry.type] ?? entry.type}</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -127,20 +135,54 @@ export function HomeConnection({
     Boolean(identity.email) || links.length > 0 || Boolean(identity.resumeUrl) || Boolean(identity.calLink)
   if (!hasContact) return null
 
+  // Profiles and the résumé share one treatment: rows that leave the site.
+  const elsewhere = [
+    ...links.map((link) => ({ href: link.url, label: socialLinkLabel(link) })),
+    ...(identity.resumeUrl ? [{ href: identity.resumeUrl, label: 'Résumé (PDF)' }] : []),
+  ]
+
+  const elsewhereList = elsewhere.length ? (
+    <div>
+      <p className="label">Elsewhere</p>
+      <ul className="mt-4 border-t border-line">
+        {elsewhere.map((link) => (
+          <li key={link.href} className="group relative border-b border-line">
+            <span
+              aria-hidden
+              className="absolute inset-0 origin-left scale-x-0 bg-surface transition-transform duration-500 ease-(--ease-out) group-focus-within:scale-x-100 group-hover:scale-x-100"
+            />
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+              className="relative flex items-center justify-between gap-4 py-3 text-body text-ink-muted transition-colors duration-200 hover:text-ink focus-visible:outline-offset-0 sm:px-1"
+            >
+              {link.label}
+              <span className="sr-only"> (opens in a new tab)</span>
+              <Arrow direction="up-right" className="group-arrow text-ink-subtle transition-[color,transform] group-hover:text-accent" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ) : null
+
   return (
-    <Section spacing="spacious" as="section" id="contact">
+    <Section spacing="default" as="section" id="contact" className="grain" aria-labelledby="home-connection">
       <Container width="wide">
-        <div className="grid grid-cols-4 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-x-8">
+        <ChapterHead index="05" label="Connection" id="home-connection" />
+
+        <div className="mt-10 grid grid-cols-4 gap-x-6 gap-y-14 lg:mt-14 lg:grid-cols-12 lg:gap-x-8">
           <div className="col-span-4 lg:col-span-5">
-            <h2 className="label">Connection</h2>
-            <p className="mt-6 max-w-[18ch] text-display font-medium text-ink">Say hello.</p>
+            <p className="max-w-[18ch] text-display font-medium text-ink">Say hello.</p>
             {identity.email ? (
               <p className="mt-7">
                 <a
                   href={`mailto:${identity.email}`}
-                  className="text-lead text-accent underline decoration-accent/40 decoration-1 underline-offset-[0.22em] transition-colors duration-150 hover:decoration-accent"
+                  className="group inline-flex items-center gap-3 text-lead text-accent underline decoration-accent/40 decoration-1 underline-offset-[0.22em] transition-colors duration-150 hover:text-accent-strong hover:decoration-accent"
                 >
                   {identity.email}
+                  <Arrow className="group-arrow" />
                 </a>
               </p>
             ) : null}
@@ -155,54 +197,20 @@ export function HomeConnection({
                 is actually configured, so there is never a dead booking button. */}
             {identity.calLink ? (
               <p className="mt-7">
-                <a
-                  href={identity.calLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="meta underline decoration-line decoration-1 underline-offset-[0.25em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
-                >
+                <a href={identity.calLink} target="_blank" rel="noreferrer" className="btn btn-quiet">
                   Or book a short call
                   <span className="sr-only"> (opens the scheduling page in a new tab)</span>
+                  <Arrow direction="up-right" />
                 </a>
               </p>
             ) : null}
 
-            {links.length ? (
-              <div className="mt-10">
-                <p className="label">Elsewhere</p>
-                <ul className="mt-4 space-y-2.5">
-                  {links.map((link) => (
-                    <li key={link.url}>
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-body text-ink-muted underline decoration-line decoration-1 underline-offset-[0.22em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
-                      >
-                        {socialLinkLabel(link)}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            {identity.resumeUrl ? (
-              <p className="mt-8">
-                <a
-                  href={identity.resumeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="meta underline decoration-line decoration-1 underline-offset-[0.25em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
-                >
-                  Résumé (PDF)
-                </a>
-              </p>
-            ) : null}
+            {canSendMessages && elsewhereList ? <div className="mt-12">{elsewhereList}</div> : null}
           </div>
 
           {/* The form is only offered when a message can actually be delivered; the
-              address above remains the fallback either way. */}
+              address above remains the fallback either way. Without it, the profiles
+              take the second column instead of leaving it empty. */}
           {canSendMessages ? (
             <div className="col-span-4 lg:col-span-6 lg:col-start-7">
               <p className="label">Send a message</p>
@@ -210,6 +218,8 @@ export function HomeConnection({
                 <ContactForm />
               </div>
             </div>
+          ) : elsewhereList ? (
+            <div className="col-span-4 lg:col-span-5 lg:col-start-8 lg:pt-3">{elsewhereList}</div>
           ) : null}
         </div>
       </Container>

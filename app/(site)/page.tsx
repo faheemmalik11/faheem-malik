@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import type { CSSProperties } from 'react'
 
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
 import { HomeConnection, HomeJourney, HomeWriting } from '@/components/site/home-sections'
@@ -18,6 +19,7 @@ import {
   usingFixtures,
 } from '@/lib/dev-content'
 import { MarkdownText } from '@/components/site/markdown-text'
+import { HeroGrid } from '@/components/site/hero-grid'
 
 const availabilityLabels: Record<string, string> = {
   open: 'Open to work',
@@ -25,6 +27,9 @@ const availabilityLabels: Record<string, string> = {
   selective: 'Open to select projects',
   booked: 'Not available',
 }
+
+// Reading-order delay for the opening composition (see `.enter` in globals.css).
+const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 
 export async function generateMetadata() {
   const identity = await getIdentity()
@@ -105,50 +110,39 @@ export default async function HomePage() {
           IDENTITY
           A two-voice opening: the name in a light italic serif sets the tone, the
           statement in sans makes the claim. Statement holds columns 1–8 with the
-          portrait immediately alongside at 9–12 and dropping to meet the body copy, so
-          the asymmetry comes from the 8/4 split rather than from empty columns. A faint
-          rule grid sits behind the whole chapter to give the type something to sit on.
+          portrait alongside at 9–12, dropping to meet the body copy, so the asymmetry
+          comes from the 8/4 split rather than from empty columns. A blueprint grid sits
+          behind the chapter and a ruler closes it, so the drawing has an edge.
         */}
-        <Section spacing="spacious" as="header" className="relative overflow-hidden">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 -top-24"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, var(--color-line) 1px, transparent 1px), linear-gradient(to bottom, var(--color-line) 1px, transparent 1px)',
-              backgroundSize: '44px 44px',
-              maskImage:
-                'radial-gradient(ellipse 70% 60% at 30% 35%, rgba(0,0,0,0.45), transparent 72%)',
-              WebkitMaskImage:
-                'radial-gradient(ellipse 70% 60% at 30% 35%, rgba(0,0,0,0.45), transparent 72%)',
-            }}
-          />
+        <Section spacing="none" as="header" className="grain relative overflow-hidden pt-(--space-section-compact)">
+          <HeroGrid className="inset-0" />
 
           <Container width="wide" className="relative">
             <div className="grid grid-cols-4 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-x-8">
               <div className="col-span-4 lg:col-span-8">
-                <p className="label">
+                <p className="label enter">
+                  <span aria-hidden className="mr-3 text-ink-subtle">01</span>
                   {identity.tagline}
                   {identity.location ? <span className="text-ink-subtle"> · {identity.location}</span> : null}
                 </p>
 
                 {/* The warm voice. Smaller than the claim it introduces. */}
-                <p className="mt-7 font-serif text-display font-light italic text-ink lg:mt-9">
+                <p className="enter mt-7 font-serif text-display font-light italic text-ink lg:mt-9" style={stagger(1)}>
                   {identity.name}
                 </p>
 
-                <h1 className="mt-3 max-w-[16ch] text-hero font-medium text-ink lg:mt-4">
+                <h1 className="enter mt-3 max-w-[16ch] text-hero font-medium text-ink lg:mt-4" style={stagger(2)}>
                   {statement}
                 </h1>
 
                 {identity.currentFocus ? (
-                  <p className="mt-8 max-w-reading text-lead text-ink-muted lg:mt-10">
+                  <p className="enter mt-8 max-w-reading text-lead text-ink-muted lg:mt-10" style={stagger(3)}>
                     <MarkdownText text={identity.currentFocus} />
                   </p>
                 ) : null}
 
                 {identity.interests?.length ? (
-                  <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 lg:mt-14">
+                  <ul className="enter mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 lg:mt-14" style={stagger(4)}>
                     {identity.interests.map((interest) => (
                       <li key={interest} className="meta">
                         {interest}
@@ -161,28 +155,39 @@ export default async function HomePage() {
               {/*
                 Portrait. A wide crop on mobile where a tall one would push the words
                 off the screen, a tall crop on desktop where it has a column of its own.
+                Crop marks set it on the drawing rather than floating over it.
               */}
-              <div className="col-span-4 lg:col-span-4 lg:col-start-9 lg:mt-16">
-                <figure className="relative aspect-[3/2] overflow-hidden rounded-sm border border-line sm:aspect-[16/9] lg:aspect-[3/4]">
-                  {avatarUrl ? (
-                    <Image
-                      src={avatarUrl}
-                      alt={`${identity.name}`}
-                      fill
-                      sizes="(min-width: 1024px) 33vw, 100vw"
-                      className="object-cover"
-                      priority
-                    />
-                  ) : (
-                    <PortraitPlaceholder />
-                  )}
-                </figure>
+              <div className="enter col-span-4 lg:col-span-4 lg:col-start-9 lg:mt-16" style={stagger(3)}>
+                <div className="crop">
+                  <figure className="relative aspect-[3/2] overflow-hidden rounded-sm border border-line sm:aspect-[16/9] lg:aspect-[3/4]">
+                    {avatarUrl ? (
+                      <Image
+                        src={avatarUrl}
+                        alt={`${identity.name}`}
+                        fill
+                        sizes="(min-width: 1024px) 33vw, 100vw"
+                        className="object-cover"
+                        priority
+                      />
+                    ) : (
+                      <PortraitPlaceholder />
+                    )}
+                  </figure>
+                </div>
 
-                <dl className="mt-7 space-y-5 lg:rule-v lg:pl-6">
+                <dl className="mt-8 space-y-5 lg:rule-v lg:pl-6">
                   {identity.availability ? (
                     <div>
                       <dt className="label">Available</dt>
-                      <dd className="meta mt-1.5 text-ink">
+                      <dd className="meta mt-1.5 flex items-center gap-2.5 text-ink">
+                        <span
+                          aria-hidden
+                          className={`size-1.5 rounded-full ${
+                            identity.availability === 'booked'
+                              ? 'bg-ink-subtle'
+                              : 'bg-accent shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-accent)_16%,transparent)]'
+                          }`}
+                        />
                         {availabilityLabels[identity.availability] ?? identity.availability}
                       </dd>
                     </div>
@@ -196,6 +201,8 @@ export default async function HomePage() {
                 </dl>
               </div>
             </div>
+
+            <div aria-hidden className="ruler mt-(--space-section-compact)" />
           </Container>
         </Section>
 

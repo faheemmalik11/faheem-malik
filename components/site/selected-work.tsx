@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { Arrow } from '@/components/primitives/arrow'
+import { ChapterHead } from '@/components/site/chapter-head'
 import { CoverImage, Plate } from '@/components/site/project-media'
 import type { ProjectCard } from '@/sanity/lib/types'
 
@@ -41,9 +43,35 @@ function projectFacts(project: ProjectCard) {
   return facts
 }
 
+/** The project's number in this sequence, hung in the margin with a guide line below. */
+function IndexRail({ index }: { index: number }) {
+  return (
+    <div aria-hidden className="flex h-full flex-col items-start">
+      <span className="label tabular-nums text-ink-subtle transition-colors duration-200 group-hover:text-accent">
+        {String(index).padStart(2, '0')}
+      </span>
+      <span className="rule-dotted-v mt-4 ml-[0.4em] w-px flex-1" />
+    </div>
+  )
+}
+
+/** The title as the project's one announced link; an arrow slides in when it is the target. */
+function ProjectTitleLink({ project, decoration }: { project: ProjectCard; decoration: string }) {
+  return (
+    <Link
+      href={`/projects/${project.slug}`}
+      className={`underline decoration-1 underline-offset-[0.18em] transition-colors duration-200 hover:decoration-accent group-hover:decoration-accent ${decoration}`}
+    >
+      {project.title}
+      <Arrow className="group-arrow ml-[0.3em] inline-flex align-middle text-accent opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 [&_svg]:size-[0.42em]" />
+    </Link>
+  )
+}
+
 /**
  * The lead feature: the exhibition piece. Media takes columns 2–12 so it has room to be
- * read, the title sits offset below it, and the facts hang in the margin rail at left.
+ * read, its number hangs in column 1, and the title sits offset below with the facts in
+ * the margin rail. A live case study gets a caption tab saying it can be used.
  */
 function LeadProject({ item }: { item: FeaturedItem }) {
   const { project, coverUrl, visual, interactive } = item
@@ -53,60 +81,64 @@ function LeadProject({ item }: { item: FeaturedItem }) {
     <div className="group">
       <Container width="wide" className="max-lg:px-0">
         <div className="grid grid-cols-4 gap-x-6 lg:grid-cols-12 lg:gap-x-8">
-          <div className="col-span-4 lg:col-span-11 lg:col-start-2">
-            {interactive ? (
-              <div className="max-lg:px-(--gutter)">{interactive}</div>
-            ) : (
-              <>
-                {/* Redundant click target: hidden from assistive tech so the title below
-                    remains the single announced link to this project. */}
-                <Link
-                  href={`/projects/${project.slug}`}
-                  aria-hidden
-                  tabIndex={-1}
-                  className="block transition-transform duration-500 ease-out lg:group-hover:-translate-y-0.5"
-                >
-                  <Plate bleedOnMobile>
-                    {visual ?? (coverUrl ? (
-                      <CoverImage
-                        url={coverUrl}
-                        alt={project.coverImage?.alt ?? project.title}
-                        sizes="(min-width: 1024px) 90vw, 100vw"
-                      />
-                    ) : null)}
-                  </Plate>
-                </Link>
-              </>
-            )}
+          <div className="hidden lg:col-span-1 lg:row-span-2 lg:block">
+            <IndexRail index={1} />
           </div>
-        </div>
-      </Container>
 
-      <Container width="wide" className="mt-8 lg:mt-10">
-        <div className="grid grid-cols-4 gap-x-6 gap-y-8 lg:grid-cols-12 lg:gap-x-8">
-          {facts.length ? (
-            <dl className="col-span-4 space-y-5 lg:col-span-3">
-              {facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt className="label">{fact.label}</dt>
-                  <dd className="meta mt-1.5 text-ink">{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-
-          <div className={facts.length ? 'col-span-4 lg:col-span-8 lg:col-start-5' : 'col-span-4 lg:col-span-9 lg:col-start-2'}>
-            <h3 className="max-w-[20ch] text-display font-medium text-ink">
+          <div className="settle col-span-4 lg:col-span-11">
+            {interactive ? (
+              <>
+                <p className="label mb-3 flex items-center justify-between gap-4 max-lg:px-(--gutter)">
+                  <span className="flex items-center gap-2.5 text-ink">
+                    <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+                    Live case study
+                  </span>
+                  <span className="text-ink-subtle max-sm:hidden">Choose a stage · double-click to open</span>
+                </p>
+                <div className="crop-reveal max-lg:mx-(--gutter)">{interactive}</div>
+              </>
+            ) : (
+              /* Redundant click target: hidden from assistive tech so the title below
+                 remains the single announced link to this project. */
               <Link
                 href={`/projects/${project.slug}`}
-                className="underline decoration-line/70 decoration-1 underline-offset-[0.18em] transition-colors duration-200 hover:decoration-accent group-hover:decoration-accent"
+                aria-hidden
+                tabIndex={-1}
+                className="crop-reveal block transition-transform duration-500 ease-(--ease-out) lg:group-hover:-translate-y-0.5"
               >
-                {project.title}
+                <Plate bleedOnMobile>
+                  {visual ?? (coverUrl ? (
+                    <CoverImage
+                      url={coverUrl}
+                      alt={project.coverImage?.alt ?? project.title}
+                      sizes="(min-width: 1024px) 90vw, 100vw"
+                    />
+                  ) : null)}
+                </Plate>
               </Link>
-            </h3>
-            {project.tagline ? (
-              <p className="mt-6 max-w-reading text-lead text-ink-muted">{project.tagline}</p>
+            )}
+          </div>
+
+          <div className="col-span-4 mt-8 grid grid-cols-4 gap-x-6 gap-y-8 max-lg:px-(--gutter) lg:col-span-11 lg:mt-10 lg:grid-cols-11 lg:gap-x-8">
+            {facts.length ? (
+              <dl className="col-span-4 space-y-5 lg:col-span-3">
+                {facts.map((fact) => (
+                  <div key={fact.label} className="border-t border-line pt-3">
+                    <dt className="label">{fact.label}</dt>
+                    <dd className="meta mt-1.5 text-ink">{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
             ) : null}
+
+            <div className={facts.length ? 'col-span-4 lg:col-span-8' : 'col-span-4 lg:col-span-11'}>
+              <h3 className="max-w-[20ch] text-display font-medium text-ink">
+                <ProjectTitleLink project={project} decoration="decoration-line/70" />
+              </h3>
+              {project.tagline ? (
+                <p className="mt-6 max-w-reading text-lead text-ink-muted">{project.tagline}</p>
+              ) : null}
+            </div>
           </div>
         </div>
       </Container>
@@ -115,8 +147,9 @@ function LeadProject({ item }: { item: FeaturedItem }) {
 }
 
 /**
- * Supporting projects. Deliberately quieter than the lead and alternating sides, so the
- * section varies in density without each row becoming its own design.
+ * Supporting projects. Quieter than the lead and alternating sides, so the section varies
+ * in density without each row becoming its own design. The words stay beside a tall
+ * visual as it scrolls past instead of leaving a column of empty paper under them.
  */
 function SupportingProject({ item, index }: { item: FeaturedItem; index: number }) {
   const { project, coverUrl, visual, interactive } = item
@@ -125,22 +158,28 @@ function SupportingProject({ item, index }: { item: FeaturedItem; index: number 
 
   return (
     <li className="group grid grid-cols-4 gap-x-6 gap-y-6 border-t border-line pt-10 lg:grid-cols-12 lg:gap-x-8 lg:pt-14">
+      <div className="hidden lg:col-span-1 lg:row-start-1 lg:block">
+        <IndexRail index={index + 2} />
+      </div>
+
       <div
-        className={`col-span-4 lg:col-span-5 ${mediaFirst ? 'lg:col-start-2' : 'lg:col-start-7 lg:order-2'}`}
+        className={`settle col-span-4 lg:row-start-1 lg:col-span-6 ${mediaFirst ? 'lg:col-start-2' : 'lg:col-start-7'}`}
       >
-        {interactive ?? (
+        {interactive ? (
+          <div className="crop-reveal">{interactive}</div>
+        ) : (
           <Link
             href={`/projects/${project.slug}`}
             aria-hidden
             tabIndex={-1}
-            className="block transition-transform duration-500 ease-out lg:group-hover:-translate-y-0.5"
+            className="crop-reveal block transition-transform duration-500 ease-(--ease-out) lg:group-hover:-translate-y-0.5"
           >
             <Plate>
               {visual ?? (coverUrl ? (
                 <CoverImage
                   url={coverUrl}
                   alt={project.coverImage?.alt ?? project.title}
-                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  sizes="(min-width: 1024px) 45vw, 100vw"
                 />
               ) : null)}
             </Plate>
@@ -149,23 +188,23 @@ function SupportingProject({ item, index }: { item: FeaturedItem; index: number 
       </div>
 
       <div
-        className={`col-span-4 lg:col-span-4 ${mediaFirst ? 'lg:col-start-8' : 'lg:col-start-2 lg:order-1'}`}
+        className={`col-span-4 lg:sticky lg:top-10 lg:row-start-1 lg:col-span-4 lg:self-start ${mediaFirst ? 'lg:col-start-9' : 'lg:col-start-2'}`}
       >
         <h3 className="max-w-[22ch] text-h2 font-medium text-ink">
-          <Link
-            href={`/projects/${project.slug}`}
-            className="underline decoration-transparent decoration-1 underline-offset-[0.18em] transition-colors duration-200 hover:decoration-accent group-hover:decoration-accent"
-          >
-            {project.title}
-          </Link>
+          <ProjectTitleLink project={project} decoration="decoration-transparent" />
         </h3>
         {project.tagline ? (
           <p className="mt-4 max-w-reading text-body text-ink-muted">{project.tagline}</p>
         ) : null}
         {facts.length ? (
-          <p className="meta mt-5 border-t border-line pt-3">
-            {facts.map((fact) => fact.value).join(' · ')}
-          </p>
+          <dl className="mt-6 border-t border-line">
+            {facts.map((fact) => (
+              <div key={fact.label} className="grid grid-cols-[7rem_1fr] gap-x-4 border-b border-line py-2.5">
+                <dt className="label self-center">{fact.label}</dt>
+                <dd className="meta text-ink">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
         ) : null}
       </div>
     </li>
@@ -182,21 +221,14 @@ export function SelectedWork({ items }: { items: FeaturedItem[] }) {
   const [lead, ...supporting] = items
 
   return (
-    <Section tone="surface" spacing="spacious" aria-labelledby="selected-work">
+    <Section
+      tone="surface"
+      spacing="compact"
+      aria-labelledby="selected-work"
+      className="grain"
+    >
       <Container width="wide">
-        <div className="grid grid-cols-4 items-baseline gap-x-6 lg:grid-cols-12 lg:gap-x-8">
-          <h2 id="selected-work" className="label col-span-2 lg:col-span-6">
-            Selected work
-          </h2>
-          <p className="col-span-2 text-right lg:col-span-6">
-            <Link
-              href="/projects"
-              className="meta text-ink-muted underline decoration-line decoration-1 underline-offset-[0.25em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
-            >
-              All work
-            </Link>
-          </p>
-        </div>
+        <ChapterHead index="02" label="Selected work" id="selected-work" href="/projects" action="All work" />
       </Container>
 
       <div className="mt-10 lg:mt-14">
@@ -204,7 +236,7 @@ export function SelectedWork({ items }: { items: FeaturedItem[] }) {
       </div>
 
       {supporting.length ? (
-        <Container width="wide" className="mt-20 lg:mt-28">
+        <Container width="wide" className="mt-16 lg:mt-24">
           <ul className="space-y-10 lg:space-y-14">
             {supporting.map((item, index) => (
               <SupportingProject key={item.project._id} item={item} index={index} />

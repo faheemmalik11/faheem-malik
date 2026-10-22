@@ -4,6 +4,7 @@ import { useActionState, useEffect, useId, useRef } from 'react'
 import { useFormStatus } from 'react-dom'
 
 import { submitContact } from '@/app/(site)/contact-action'
+import { Arrow } from '@/components/primitives/arrow'
 import { LIMITS, type ContactState } from '@/lib/contact-schema'
 
 const initialState: ContactState = { status: 'idle' }
@@ -11,12 +12,9 @@ const initialState: ContactState = { status: 'idle' }
 function SubmitButton() {
   const { pending } = useFormStatus()
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="meta border border-line-strong px-5 py-2.5 text-ink transition-colors duration-150 hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:border-line disabled:text-ink-subtle"
-    >
+    <button type="submit" disabled={pending} data-pending={pending} className="btn btn-solid">
       {pending ? 'Sending…' : 'Send message'}
+      <Arrow />
     </button>
   )
 }
@@ -36,15 +34,19 @@ function Field({
 }) {
   const errorId = `${id}-error`
   return (
-    <p className="block">
-      <label htmlFor={id} className="label block">
+    <p className="group/field block">
+      <label
+        htmlFor={id}
+        className="label block transition-colors duration-150 group-focus-within/field:text-accent-strong"
+      >
         {label}
       </label>
       <span className="mt-2 block">
         {children({ id, name, describedBy: error ? errorId : undefined, invalid: Boolean(error) })}
       </span>
       {error ? (
-        <span id={errorId} className="meta mt-2 block text-accent-strong">
+        <span id={errorId} className="meta mt-2 flex items-baseline gap-2 text-accent-strong">
+          <span aria-hidden className="relative -top-px size-1.5 shrink-0 rotate-45 bg-accent-strong" />
           {error}
         </span>
       ) : null}
@@ -52,8 +54,11 @@ function Field({
   )
 }
 
+// Square like the button, white so the field reads as a place to write on paper. Focus
+// keeps the site's outline and adds a soft accent wash; an invalid field keeps a firm
+// edge in the error tone until it is corrected.
 const inputClass =
-  'w-full border border-line bg-white px-3 py-2.5 text-body text-ink transition-colors duration-150 placeholder:text-ink-subtle hover:border-line-strong focus:border-accent aria-[invalid=true]:border-accent-strong'
+  'w-full rounded-[2px] border border-line-strong bg-white px-3.5 py-3 text-body text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-ink-subtle hover:border-ink-subtle focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_10%,transparent)] focus-visible:outline-offset-1 aria-[invalid=true]:border-accent-strong'
 
 /**
  * The contact form. Progressive by construction: a plain form posting to a server
@@ -87,9 +92,14 @@ export function ContactForm() {
         ref={successRef}
         role="status"
         tabIndex={-1}
-        className="border border-line-strong bg-white p-6"
+        className="crop border border-line-strong bg-white p-6 [--crop-color:var(--color-accent)]"
       >
-        <p className="label">Message sent</p>
+        <p className="label flex items-center gap-2.5 text-accent-strong">
+          <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M2 6.5 4.75 9 10 3" />
+          </svg>
+          Message sent
+        </p>
         <p className="mt-3 max-w-reading text-body text-ink">
           Thank you. I read everything that arrives and will reply when I can.
         </p>
