@@ -155,6 +155,11 @@ export type Skill = {
 }
 
 export type Testimonial = ProjectTestimonial & {
+  sourceUrl?: string
+  /** Out of 5. */
+  rating?: number
+  /** YYYY-MM-DD. */
+  reviewDate?: string
   relatedProject?: {
     title: string
     slug?: string

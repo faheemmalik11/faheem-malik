@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react'
 // that leaves the site. The nudge variables tell `.btn-arrow` which way to travel on hover.
 const variants = {
   right: { rotate: 0, nudge: { '--nudge-x': '3px', '--nudge-y': '0px' } },
+  left: { rotate: 180, nudge: { '--nudge-x': '-3px', '--nudge-y': '0px' } },
   'up-right': { rotate: -45, nudge: { '--nudge-x': '2px', '--nudge-y': '-2px' } },
   down: { rotate: 90, nudge: { '--nudge-x': '0px', '--nudge-y': '2px' } },
 } as const

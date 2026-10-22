@@ -55,6 +55,26 @@ export default defineType({
       },
     }),
     defineField({
+      name: 'sourceUrl',
+      title: 'Source URL',
+      type: 'url',
+      description: 'Where the review can be read in full, such as the Upwork job or LinkedIn recommendation.',
+      validation: (Rule) => Rule.uri({ scheme: ['http', 'https'] }),
+    }),
+    defineField({
+      name: 'rating',
+      title: 'Rating',
+      type: 'number',
+      description: 'Out of 5, as given on the source. Leave empty when the source has no rating.',
+      validation: (Rule) => Rule.min(1).max(5).precision(1),
+    }),
+    defineField({
+      name: 'reviewDate',
+      title: 'Review Date',
+      type: 'date',
+      options: { dateFormat: 'MMM YYYY' },
+    }),
+    defineField({
       name: 'order',
       title: 'Display Order',
       type: 'number',
