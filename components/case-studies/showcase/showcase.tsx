@@ -14,6 +14,18 @@ import type { Panel as PanelSpec, Row, Selection, ShowcaseConfig, Stage, TraceEv
 /** Matches Tailwind's `@3xl` (48rem): below it the window shows one stage at a time. */
 const COMPACT_BELOW = 768
 
+/*
+ * The window sets most of its detail in 11–12px labels, where the page's muted greys read
+ * as washed out on white. Inside the window the same tokens resolve a step darker; layout,
+ * the colours of meaning and the accent are untouched. Inline because Tailwind drops a
+ * stylesheet rule that only redeclares its own theme variables.
+ */
+const legibleTokens = {
+  '--color-ink-muted': '#3d3a35',
+  '--color-ink-subtle': '#4f4b45',
+  '--color-line': '#d8d1c5',
+}
+
 export function Showcase({ config }: { config: ShowcaseConfig }) {
   const [activeStage, setActiveStage] = useState<string | null>(null)
   const [previewStage, setPreviewStage] = useState<string | null>(null)
@@ -43,7 +55,7 @@ export function Showcase({ config }: { config: ShowcaseConfig }) {
     <div
       ref={root}
       className="@container relative overflow-hidden rounded-md border border-line-strong bg-white text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
-      style={{ '--sc-accent': config.theme.accent } as CSSProperties}
+      style={{ '--sc-accent': config.theme.accent, ...legibleTokens } as CSSProperties}
     >
       <p className="sr-only">{config.description}</p>
       <TitleBar window={config.window} />

@@ -7,6 +7,7 @@ import type {
   Service,
   SiteSettings,
   Skill,
+  Testimonial,
 } from '@/sanity/lib/types'
 
 /**
@@ -124,6 +125,17 @@ export async function getJourney(): Promise<JourneyEntry[]> {
 
   const { getJourneyEntries } = await import('@/sanity/lib/content')
   return getJourneyEntries()
+}
+
+/** Visible testimonials in display order. Optional: a failed load renders no section. */
+export async function getTestimonialList(): Promise<Testimonial[]> {
+  if (useFixtures) {
+    const { devTestimonials } = await import('@/fixtures')
+    return devTestimonials
+  }
+
+  const { getTestimonials } = await import('@/sanity/lib/content')
+  return getTestimonials()
 }
 
 export async function getSkillList(): Promise<Skill[]> {

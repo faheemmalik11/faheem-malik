@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react'
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
 import { HomeConnection, HomeJourney, HomeWriting } from '@/components/site/home-sections'
 import { SelectedWork, type FeaturedItem } from '@/components/site/selected-work'
+import { Testimonials, type TestimonialItem } from '@/components/site/testimonials'
 import { StructuredData, compact } from '@/components/site/structured-data'
 import { canAcceptMessages } from '@/lib/contact'
 import { buildMetadata } from '@/lib/seo'
@@ -16,6 +17,7 @@ import {
   getFeaturedWritingItems,
   getIdentity,
   getJourney,
+  getTestimonialList,
   usingFixtures,
 } from '@/lib/dev-content'
 import { MarkdownText } from '@/components/site/markdown-text'
@@ -39,11 +41,12 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
-  const [identity, featured, writing, journey] = await Promise.all([
+  const [identity, featured, writing, journey, testimonials] = await Promise.all([
     getIdentity(),
     getFeaturedWork(),
     getFeaturedWritingItems(),
     getJourney(),
+    getTestimonialList(),
   ])
 
   // An unpublished singleton is a configuration state, not content. Say so plainly
@@ -87,6 +90,16 @@ export default async function HomePage() {
       project,
       coverUrl: urlForImage(project.coverImage)?.width(1800).url() ?? null,
       interactive: caseStudyInteractive(project.slug) ?? undefined,
+    }))
+  }
+
+  // Avatars are optional; the card falls back to initials. Same lazy import as above.
+  let testimonialItems: TestimonialItem[] = testimonials.map((testimonial) => ({ testimonial }))
+  if (testimonials.some((testimonial) => testimonial.authorAvatar)) {
+    const { urlForImage } = await import('@/sanity/lib/image')
+    testimonialItems = testimonials.map((testimonial) => ({
+      testimonial,
+      avatarUrl: urlForImage(testimonial.authorAvatar)?.width(96).height(96).url() ?? null,
     }))
   }
 
@@ -207,6 +220,7 @@ export default async function HomePage() {
         </Section>
 
         <SelectedWork items={items} />
+        <Testimonials items={testimonialItems} />
         <HomeWriting items={writing} />
         <HomeJourney identity={identity} entries={journey} />
         <HomeConnection identity={identity} canSendMessages={canAcceptMessages(identity.email)} />
