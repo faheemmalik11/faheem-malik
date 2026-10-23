@@ -225,7 +225,8 @@ export function SelectedWork({ items }: { items: FeaturedItem[] }) {
       tone="surface"
       spacing="compact"
       aria-labelledby="selected-work"
-      className="grain"
+      // Edge-to-edge previews on phones put the crop marks' outset past the viewport.
+      className="grain overflow-x-clip"
     >
       <Container width="wide">
         <ChapterHead index="02" label="Selected work" id="selected-work" href="/projects" action="All work" />

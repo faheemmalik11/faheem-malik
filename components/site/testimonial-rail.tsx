@@ -61,7 +61,9 @@ export function TestimonialRail({ count, children }: { count: number; children: 
         role="region"
         aria-label="Testimonials"
         tabIndex={overflows ? 0 : -1}
-        className="snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-offset-8 [&::-webkit-scrollbar]:hidden"
+        // `relative` so absolutely positioned children (sr-only text) in off-screen columns are
+        // clipped by this scroller instead of widening the page.
+        className="relative snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-offset-8 [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </div>
