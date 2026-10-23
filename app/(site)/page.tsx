@@ -22,6 +22,7 @@ import {
 } from '@/lib/dev-content'
 import { MarkdownText } from '@/components/site/markdown-text'
 import { HeroGrid } from '@/components/site/hero-grid'
+import { SectionNav } from '@/components/site/section-nav'
 
 const availabilityLabels: Record<string, string> = {
   open: 'Open to work',
@@ -118,6 +119,7 @@ export default async function HomePage() {
   return (
     <>
       <StructuredData data={personSchema} />
+      <SectionNav />
       <main id="main">
         {/*
           IDENTITY
@@ -133,7 +135,7 @@ export default async function HomePage() {
           <Container width="wide" className="relative">
             <div className="grid grid-cols-4 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-x-8">
               <div className="col-span-4 lg:col-span-8">
-                <p className="label enter">
+                <p id="home-identity" className="label enter">
                   <span aria-hidden className="mr-3 text-ink-subtle">01</span>
                   {identity.tagline}
                   {identity.location ? <span className="text-ink-subtle"> · {identity.location}</span> : null}

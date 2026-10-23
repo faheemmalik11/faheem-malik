@@ -174,7 +174,7 @@ export function HomeConnection({
 
         <div className="mt-10 grid grid-cols-4 gap-x-6 gap-y-14 lg:mt-14 lg:grid-cols-12 lg:gap-x-8">
           <div className="col-span-4 lg:col-span-5">
-            <p className="max-w-[18ch] text-display font-medium text-ink">Say hello.</p>
+            <p className="max-w-[18ch] text-display font-medium text-ink">Let&rsquo;s discuss your project.</p>
             {identity.email ? (
               <p className="mt-7">
                 <a

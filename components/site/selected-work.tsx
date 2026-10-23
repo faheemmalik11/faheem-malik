@@ -98,12 +98,12 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
       <div className={`settle min-w-0 lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}>
         {interactive ? (
           <>
-            <div className="crop-reveal">
+            <div className="crop-reveal [--crop-gap:4px]">
               <MediaStage>{interactive}</MediaStage>
             </div>
             <p className="label mt-4 flex items-center gap-2.5 text-ink-subtle">
               <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-              Live case study · choose a stage · double-click to open
+              Live case study · double-click to open
             </p>
           </>
         ) : (

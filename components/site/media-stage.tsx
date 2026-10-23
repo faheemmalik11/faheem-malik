@@ -2,63 +2,43 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-/** The width a live visual is laid out at before it is scaled to fit its frame. */
+/** The width a live visual is laid out at before it is scaled to fit its column. */
 const DESIGN_WIDTH = 1180
-/** Below this the frame is too narrow to shrink a window into without losing its text. */
+/** Below this a window shrunk to fit would be unreadable, so it is shown at full size. */
 const MIN_SCALED_WIDTH = 600
-const PAD = 16
 
 /**
- * A fixed landscape frame for a live visual. The visual keeps its own desktop layout and is
- * scaled uniformly to the frame's width (never stretched), so every project's frame has the
- * same proportions however tall its window naturally is. On narrow screens, where shrinking
- * would make the window unreadable, it is shown at full size instead.
+ * Fits a live visual to its column. The visual keeps its own desktop layout and is scaled
+ * uniformly (never stretched) to the column's width, so the box it occupies is exactly the
+ * window itself, with no frame or padding of its own. On narrow screens it flows at full size.
  */
 export function MediaStage({ children }: { children: ReactNode }) {
-  const frame = useRef<HTMLDivElement>(null)
+  const outer = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
-  const [fit, setFit] = useState<{ scale: number; top: number } | null>(null)
+  const [fit, setFit] = useState<{ scale: number; height: number } | null>(null)
 
   useEffect(() => {
-    const outer = frame.current
+    const box = outer.current
     const content = inner.current
-    if (!outer || !content) return
+    if (!box || !content) return
     const measure = () => {
-      const available = outer.clientWidth - PAD * 2
-      if (available < MIN_SCALED_WIDTH) return setFit({ scale: 0, top: 0 })
-      const scale = Math.min(1, available / DESIGN_WIDTH)
-      const height = content.offsetHeight * scale
-      setFit({ scale, top: Math.max(PAD, (outer.clientHeight - height) / 2) })
+      if (box.clientWidth < MIN_SCALED_WIDTH) return setFit(null)
+      const scale = Math.min(1, box.clientWidth / DESIGN_WIDTH)
+      setFit({ scale, height: content.offsetHeight * scale })
     }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(outer)
+    observer.observe(box)
     observer.observe(content)
     return () => observer.disconnect()
   }, [])
 
-  // Without a measurement yet (server render, narrow screens) the visual flows normally.
-  const scaled = fit !== null && fit.scale > 0
-
   return (
-    <div
-      ref={frame}
-      className={`relative overflow-hidden rounded-md border border-line bg-surface-strong/70 ${
-        scaled ? 'aspect-[4/3]' : 'p-0'
-      }`}
-    >
+    <div ref={outer} className="relative overflow-x-clip" style={fit ? { height: fit.height } : undefined}>
       <div
         ref={inner}
-        className={scaled ? 'absolute left-1/2 origin-top' : ''}
-        style={
-          scaled
-            ? {
-                width: DESIGN_WIDTH,
-                top: fit.top,
-                transform: `translateX(-50%) scale(${fit.scale})`,
-              }
-            : undefined
-        }
+        className={fit ? 'absolute top-0 left-0 origin-top-left' : undefined}
+        style={fit ? { width: DESIGN_WIDTH, transform: `scale(${fit.scale})` } : undefined}
       >
         {children}
       </div>
