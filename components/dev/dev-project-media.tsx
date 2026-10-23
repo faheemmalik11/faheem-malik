@@ -17,7 +17,7 @@ export function DevProjectMedia({ slug, label }: { slug: string; label: string }
     // DevMediaPlaceholder fills its container absolutely, so it needs a positioned box
     // with a real height — without one it collapses and paints over the page.
     return (
-      <div className="relative aspect-[16/10]">
+      <div className="relative aspect-[4/3]">
         <DevMediaPlaceholder label={label} />
       </div>
     )

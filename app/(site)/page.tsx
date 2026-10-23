@@ -214,9 +214,10 @@ export default async function HomePage() {
                 </dl>
               </div>
             </div>
-
-            <div aria-hidden className="ruler mt-(--space-section-compact)" />
           </Container>
+
+          {/* Full-bleed: a ruler that stopped at the container's edges read as a stray dash. */}
+          <div aria-hidden className="ruler mt-(--space-section-compact)" />
         </Section>
 
         <SelectedWork items={items} />
