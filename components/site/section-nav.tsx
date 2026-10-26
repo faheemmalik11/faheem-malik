@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Container } from '@/components/primitives/container'
 
 /** How long the page must hold still before the bar steps aside. */
-const REST_AFTER = 1600
+const REST_AFTER = 1200
 
 const sections = [
   { id: 'home-identity', index: '01', label: 'Identity' },
@@ -57,11 +57,12 @@ export function SectionNav() {
 
   // The bar is there while you are moving through the page and steps aside once you stop,
   // so it does not sit over the section you came for. Any scroll brings it straight back;
-  // it stays while the pointer or keyboard focus is on it.
+  // it stays only while a keyboard user is focused on a link, never because of a click or
+  // a resting pointer.
   useEffect(() => {
     let timer = 0
     const rest = () => {
-      if (bar.current?.matches(':hover, :focus-within')) {
+      if (bar.current?.querySelector(':focus-visible')) {
         timer = window.setTimeout(rest, REST_AFTER)
         return
       }
