@@ -7,14 +7,7 @@ import { Container } from '@/components/primitives/container'
 /** How long the page must hold still before the bar steps aside. */
 const REST_AFTER = 1200
 
-const sections = [
-  { id: 'home-identity', index: '01', label: 'Identity' },
-  { id: 'selected-work', index: '02', label: 'Selected Work' },
-  { id: 'home-testimonials', index: '03', label: 'Testimonials' },
-  { id: 'home-writing', index: '04', label: 'Writing' },
-  { id: 'home-journey', index: '05', label: 'Journey' },
-  { id: 'home-connection', index: '06', label: 'Connection' },
-]
+export type NavSection = { id: string; index: string; label: string }
 
 /** The chapter's marker row: the heading's parent carries the number and the divider line. */
 function markerOf(id: string) {
@@ -24,11 +17,11 @@ function markerOf(id: string) {
 
 /**
  * A compact bar that slides in once the page header has scrolled away, listing the
- * homepage's chapters. A chapter that is not on the page (no testimonials yet, say) is
+ * page's chapters. A chapter that is not on the page (no testimonials yet, say) is
  * left out. Choosing one scrolls its marker row to just under the bar, measured at click
  * time, so it lands in the same place whether the section is far away or already in view.
  */
-export function SectionNav() {
+export function SectionNav({ sections }: { sections: readonly NavSection[] }) {
   const bar = useRef<HTMLElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const [pastHeader, setPastHeader] = useState(false)
@@ -42,7 +35,7 @@ export function SectionNav() {
       setPresent(sections.filter((s) => document.getElementById(s.id)).map((s) => s.id)),
     )
     return () => cancelAnimationFrame(frame)
-  }, [])
+  }, [sections])
 
   // Shown once the site header is fully above the viewport.
   useEffect(() => {

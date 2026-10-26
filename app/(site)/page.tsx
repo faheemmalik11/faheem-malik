@@ -22,7 +22,7 @@ import {
 } from '@/lib/dev-content'
 import { MarkdownText } from '@/components/site/markdown-text'
 import { HeroGrid } from '@/components/site/hero-grid'
-import { SectionNav } from '@/components/site/section-nav'
+import { SectionNav, type NavSection } from '@/components/site/section-nav'
 
 const availabilityLabels: Record<string, string> = {
   open: 'Open to work',
@@ -40,6 +40,15 @@ export async function generateMetadata() {
   // exactly the homepage's own metadata.
   return buildMetadata({ path: '/' }, identity)
 }
+
+const homeSections: NavSection[] = [
+  { id: 'home-identity', index: '01', label: 'Identity' },
+  { id: 'selected-work', index: '02', label: 'Selected Work' },
+  { id: 'home-testimonials', index: '03', label: 'Testimonials' },
+  { id: 'home-writing', index: '04', label: 'Writing' },
+  { id: 'home-journey', index: '05', label: 'Journey' },
+  { id: 'home-connection', index: '06', label: 'Connection' },
+]
 
 export default async function HomePage() {
   const [identity, featured, writing, journey, testimonials] = await Promise.all([
@@ -119,7 +128,7 @@ export default async function HomePage() {
   return (
     <>
       <StructuredData data={personSchema} />
-      <SectionNav />
+      <SectionNav sections={homeSections} />
       <main id="main">
         {/*
           IDENTITY

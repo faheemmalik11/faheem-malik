@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { ChapterHead } from '@/components/site/chapter-head'
 import type { Service } from '@/sanity/lib/types'
 import { MarkdownText } from '@/components/site/markdown-text'
 
@@ -11,26 +12,30 @@ export type ServiceEntry = Service & { iconUrl: string | null }
  * The kinds of work I take on, in the order set in Sanity. A list with hairlines, like the
  * history above it, rather than a grid of sales cards: the descriptions carry it.
  */
-export function AboutServices({ services }: { services: ServiceEntry[] }) {
+export function AboutServices({ services, index }: { services: ServiceEntry[]; index: string }) {
   if (!services.length) return null
 
   return (
-    <Section spacing="default">
+    <Section spacing="default" className="grain" aria-labelledby="about-services">
       <Container width="wide">
-        <div className="grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
+        <ChapterHead index={index} label="Services" id="about-services" />
+        <div className="mt-10 grid grid-cols-4 gap-x-6 gap-y-10 lg:mt-14 lg:grid-cols-12 lg:gap-x-8">
           {/* Stays in view beside a long list, so the column never reads as empty space. */}
           <div className="col-span-4 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
-            <p className="label">Services</p>
-            <h2 className="mt-4 max-w-[14ch] text-h2 font-medium text-ink">What I can help build</h2>
+            <p className="max-w-[14ch] text-h1 font-medium text-ink">What I can help build</p>
           </div>
 
           <ul className="col-span-4 lg:col-span-7 lg:col-start-6">
-            {services.map((service) => (
+            {services.map((service, i) => (
               <li
                 key={service._id}
                 className="group grid grid-cols-[2.25rem_1fr] gap-x-5 border-t border-line py-7 first:border-t-0 first:pt-0 lg:first:border-t lg:first:pt-7"
               >
-                {service.iconUrl ? <ServiceIcon url={service.iconUrl} /> : <span aria-hidden />}
+                {service.iconUrl ? <ServiceIcon url={service.iconUrl} /> : (
+                  <span aria-hidden className="label pt-1.5 tabular-nums text-ink-subtle transition-colors duration-200 group-hover:text-accent">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                )}
                 <div>
                   <h3 className="text-h3 font-medium text-ink">{service.title}</h3>
                   {service.description ? (
