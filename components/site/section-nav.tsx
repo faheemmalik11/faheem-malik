@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Container } from '@/components/primitives/container'
 
+/** How long the page must hold still before the bar steps aside. */
+const REST_AFTER = 1600
+
 const sections = [
   { id: 'home-identity', index: '01', label: 'Identity' },
   { id: 'selected-work', index: '02', label: 'Selected Work' },
@@ -28,7 +31,8 @@ function markerOf(id: string) {
 export function SectionNav() {
   const bar = useRef<HTMLElement>(null)
   const list = useRef<HTMLUListElement>(null)
-  const [visible, setVisible] = useState(false)
+  const [pastHeader, setPastHeader] = useState(false)
+  const [resting, setResting] = useState(false)
   const [present, setPresent] = useState<string[]>([])
   const [active, setActive] = useState<string | null>(null)
 
@@ -45,11 +49,37 @@ export function SectionNav() {
     const header = document.querySelector('body header')
     if (!header) return
     const observer = new IntersectionObserver(([entry]) =>
-      setVisible(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0),
+      setPastHeader(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0),
     )
     observer.observe(header)
     return () => observer.disconnect()
   }, [])
+
+  // The bar is there while you are moving through the page and steps aside once you stop,
+  // so it does not sit over the section you came for. Any scroll brings it straight back;
+  // it stays while the pointer or keyboard focus is on it.
+  useEffect(() => {
+    let timer = 0
+    const rest = () => {
+      if (bar.current?.matches(':hover, :focus-within')) {
+        timer = window.setTimeout(rest, REST_AFTER)
+        return
+      }
+      setResting(true)
+    }
+    const onScroll = () => {
+      setResting(false)
+      window.clearTimeout(timer)
+      timer = window.setTimeout(rest, REST_AFTER)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
+  const visible = pastHeader && !resting
 
   // The current chapter is the last one whose marker has reached a line a third of the
   // way down the viewport; at the very bottom of the page it is the last chapter.
@@ -105,8 +135,8 @@ export function SectionNav() {
       aria-label="Sections"
       aria-hidden={!visible}
       inert={!visible}
-      className={`fixed inset-x-0 top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-md transition-[transform,opacity] duration-500 ease-(--ease-out) motion-reduce:transition-none ${
-        visible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
+      className={`fixed inset-x-0 top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-md transition-[transform,opacity] ease-(--ease-out) motion-reduce:transition-none ${
+        visible ? 'translate-y-0 opacity-100 duration-200' : '-translate-y-full opacity-0 duration-500'
       }`}
     >
       <Container width="wide">
