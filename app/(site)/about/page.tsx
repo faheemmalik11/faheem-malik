@@ -1,18 +1,19 @@
-import type { CSSProperties } from 'react'
-
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
-import { ReturnLink } from '@/components/site/return-link'
+import { ChapterHead } from '@/components/site/chapter-head'
+import { MarkdownText } from '@/components/site/markdown-text'
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
+import { ReturnLink } from '@/components/site/return-link'
 import { RichText } from '@/components/site/rich-text'
 import { AboutServices, type ServiceEntry } from '@/components/site/about-services'
-import { ChapterHead } from '@/components/site/chapter-head'
-import { HeroGrid } from '@/components/site/hero-grid'
+import { CareerTimeline, type CareerEntry } from '@/components/site/career-timeline'
 import { SectionNav } from '@/components/site/section-nav'
+import { SkillsExplorer } from '@/components/site/skills-explorer'
+import { pixelFont } from '@/components/site/pixel-font'
+import { pixel } from '@/components/site/writing-journal'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { getIdentity, getJourney, getServiceList, getSkillList, usingFixtures } from '@/lib/dev-content'
 import type { JourneyEntry } from '@/sanity/lib/types'
-import { MarkdownText } from '@/components/site/markdown-text'
 
 export async function generateMetadata() {
   const identity = await getIdentity()
@@ -48,11 +49,29 @@ const categoryLabels: Record<string, string> = {
   other: 'Other',
 }
 
+function year(date?: string) {
+  return date ? new Date(date).getUTCFullYear() : null
+}
+
+/** `2021 to 2023`, `2023 to Now`, or a single year. */
 function span(entry: JourneyEntry) {
-  const start = entry.startDate ? new Date(entry.startDate).getFullYear() : null
-  const end = entry.isCurrent ? 'Now' : entry.endDate ? new Date(entry.endDate).getFullYear() : null
-  if (start && end) return start === end ? `${start}` : `${start} to ${end}`
+  const start = year(entry.startDate)
+  const end = entry.isCurrent ? 'Now' : year(entry.endDate)
+  if (start && end) return start === end ? `${start}` : `${start} – ${end}`
   return String(start ?? end ?? '')
+}
+
+/** How long it lasted, when both ends are known: `2 yrs`, `8 mos`. */
+function length(entry: JourneyEntry) {
+  if (!entry.startDate) return undefined
+  const start = new Date(entry.startDate)
+  const end = entry.isCurrent ? new Date() : entry.endDate ? new Date(entry.endDate) : null
+  if (!end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return undefined
+  const months = (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + (end.getUTCMonth() - start.getUTCMonth())
+  if (months < 1) return undefined
+  if (months < 12) return `${months} mo${months === 1 ? '' : 's'}`
+  const years = Math.round((months / 12) * 2) / 2
+  return `${years} yr${years === 1 ? '' : 's'}`
 }
 
 /**
@@ -109,230 +128,147 @@ export default async function AboutPage() {
     ;(acc[skill.category] ??= []).push(skill.name)
     return acc
   }, {})
+  const skillGroups = Object.entries(grouped).map(([key, names]) => ({
+    key,
+    label: categoryLabels[key] ?? key,
+    names,
+  }))
 
-  // Chapters are numbered by what is actually on the page, so an unpublished one leaves no gap.
-  const hasStory = Boolean(identity.bio?.length)
-  const hasNow = Boolean(identity.currentFocus || identity.interests?.length)
-  const hasHistory = journey.length > 0
-  const hasToolkit = Object.keys(grouped).length > 0
+  const career: CareerEntry[] = journey.map((entry) => ({
+    id: entry._id,
+    title: entry.title,
+    place: [entry.institution, entry.location].filter(Boolean).join(' · ') || undefined,
+    dates: span(entry),
+    length: length(entry),
+    kind: typeLabels[entry.type] ?? entry.type,
+    current: Boolean(entry.isCurrent),
+    body: entry.description ? <MarkdownText text={entry.description} /> : undefined,
+    credentialUrl: entry.credentialUrl,
+  }))
+
+  const hasCareer = career.length > 0
+  const hasSkills = skillGroups.length > 0
   const hasServices = services.length > 0
   const chapters = [
-    { id: 'about-intro', label: 'Introduction', show: true },
-    { id: 'about-story', label: 'Story', show: hasStory },
-    { id: 'about-now', label: 'Right now', show: hasNow },
-    { id: 'about-history', label: 'History', show: hasHistory },
-    { id: 'about-toolkit', label: 'Toolkit', show: hasToolkit },
+    { id: 'about-intro', label: 'About', show: true },
+    { id: 'about-career', label: 'Career', show: hasCareer },
+    { id: 'about-skills', label: 'Skills', show: hasSkills },
     { id: 'about-services', label: 'Services', show: hasServices },
   ]
     .filter((chapter) => chapter.show)
     .map((chapter, i) => ({ ...chapter, index: String(i + 1).padStart(2, '0') }))
   const number = (id: string) => chapters.find((chapter) => chapter.id === id)?.index ?? ''
-  const [firstBlock, ...otherBlocks] = identity.bio ?? []
 
   return (
     <>
       <SectionNav sections={chapters} />
-      <main id="main">
+      <main id="main" className={pixelFont.variable}>
         {/*
-          INTRODUCTION
-          The name in the italic serif voice at full scale: this page is about the person, so
-          the person leads. The blueprint grid and ruler carry over from the homepage opening.
+          ABOUT
+          Who, where and what for, in one place: a portrait hung like a plate with its caption,
+          the name and the claim in two voices, the story, and a fact sheet for the rest.
+          Hairlines and cross marks frame it the way a drawing sheet is framed.
         */}
-        <Section spacing="none" as="header" className="grain relative overflow-hidden pt-(--space-section-compact)">
-          <HeroGrid className="inset-0" />
-          <Container width="wide" className="relative">
-            <div className="grid grid-cols-4 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-x-8">
-              <div className="col-span-4 lg:col-span-8">
-                <ReturnLink href="/" label="Home" />
-                <p id="about-intro" className="label enter mt-8">
-                  <span aria-hidden className="mr-3 text-ink-subtle">01</span>
-                  About
-                </p>
-                <h1 className="enter mt-6 font-serif text-hero font-light italic text-ink" style={{ '--i': 1 } as CSSProperties}>
-                  {identity.name}
-                </h1>
-                {identity.heroStatement ? (
-                  <p className="enter mt-8 max-w-reading text-lead text-ink-muted lg:mt-10" style={{ '--i': 2 } as CSSProperties}>
-                    <MarkdownText text={identity.heroStatement} />
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="enter col-span-4 lg:col-span-4 lg:col-start-9 lg:mt-12" style={{ '--i': 3 } as CSSProperties}>
+        <Section spacing="none" as="header" className="grain relative pt-10 pb-(--space-section-compact) lg:pt-12">
+          <Container width="wide">
+            <ReturnLink href="/" label="Home" />
+            <div className="mt-8 grid grid-cols-4 gap-x-6 gap-y-10 lg:mt-10 lg:grid-cols-12 lg:gap-x-10">
+              <figure className="col-span-4 sm:col-span-2 lg:col-span-4">
                 <div className="crop">
-                  <figure className="relative aspect-[3/2] overflow-hidden rounded-sm border border-line sm:aspect-[16/9] lg:aspect-[3/4]">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-line-strong bg-surface max-sm:aspect-[3/2]">
                     {avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={avatarUrl} alt={identity.name} className="size-full object-cover" />
+                      <img src={avatarUrl} alt={identity.name} className="size-full object-cover object-top" />
                     ) : (
                       <PortraitPlaceholder />
                     )}
-                  </figure>
+                  </div>
                 </div>
-                {identity.location ? (
-                  <dl className="mt-8 lg:rule-v lg:pl-6">
-                    <dt className="label">Based in</dt>
-                    <dd className="meta mt-1.5 text-ink">{identity.location}</dd>
-                  </dl>
+                <figcaption className={`${pixel} mt-5 flex items-center justify-between gap-4 text-ink-muted`}>
+                  <span>Fig. 01</span>
+                  {identity.location ? <span className="truncate text-ink">{identity.location}</span> : null}
+                </figcaption>
+              </figure>
+
+              <div className="col-span-4 lg:col-span-8">
+                <p id="about-intro" className="label flex items-center gap-3">
+                  <span aria-hidden className="tabular-nums text-ink-subtle">01</span>
+                  About
+                  <span aria-hidden className="h-px flex-1 bg-line-strong" />
+                </p>
+                <h1 className="mt-6 text-h1 font-medium text-ink">{identity.name}</h1>
+                {identity.heroStatement ? (
+                  <p className="mt-4 max-w-[26ch] font-serif text-display font-light italic text-ink">
+                    <MarkdownText text={identity.heroStatement} />
+                  </p>
                 ) : null}
+
+                <div className="mt-10 grid gap-x-10 gap-y-10 xl:grid-cols-[1fr_16rem]">
+                  {identity.bio?.length ? (
+                    <div className="max-w-[40rem] xl:border-r xl:border-line xl:pr-10">
+                      <RichText value={identity.bio} />
+                    </div>
+                  ) : (
+                    <span />
+                  )}
+
+                  <dl className="space-y-6 self-start">
+                    {identity.location ? (
+                      <div>
+                        <dt className={`${pixel} text-ink-subtle`}>Based in</dt>
+                        <dd className="meta mt-2 text-ink">{identity.location}</dd>
+                      </div>
+                    ) : null}
+                    {identity.currentFocus ? (
+                      <div>
+                        <dt className={`${pixel} flex items-center gap-2 text-ink-subtle`}>
+                          <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+                          Right now
+                        </dt>
+                        <dd className="mt-2 text-small text-ink-muted">
+                          <MarkdownText text={identity.currentFocus} />
+                        </dd>
+                      </div>
+                    ) : null}
+                    {identity.interests?.length ? (
+                      <div>
+                        <dt className={`${pixel} text-ink-subtle`}>Away from the keyboard</dt>
+                        <dd className="meta mt-2 text-ink">{identity.interests.join(' / ')}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                </div>
               </div>
             </div>
           </Container>
-          <div aria-hidden className="ruler mt-(--space-section-compact)" />
         </Section>
 
-        {/*
-          STORY
-          A change of tone and of pace: the opening line is set large as a statement, the rest
-          follows at reading size, offset to the right so the page has a hinge rather than a column.
-        */}
-        {hasStory ? (
-          <Section tone="surface" spacing="default" className="grain" aria-labelledby="about-story">
+        {/* CAREER: the one place a long vertical run is the point, so it gets a rail and folds. */}
+        {hasCareer ? (
+          <Section tone="surface" spacing="none" className="relative pt-0 pb-(--space-section-compact)" aria-labelledby="about-career">
             <Container width="wide">
-              <ChapterHead index={number('about-story')} label="Story" id="about-story" />
-              <div className="mt-12 grid grid-cols-4 gap-x-6 gap-y-10 lg:mt-16 lg:grid-cols-12 lg:gap-x-8">
-                <div className="col-span-4 lg:col-span-10 [&_p]:max-w-[36ch] [&_p]:text-h2 [&_p]:font-medium [&_p]:tracking-[-0.02em] [&_p]:text-ink">
-                  <RichText value={[firstBlock]} />
-                </div>
-                {otherBlocks.length ? (
-                  <div className="col-span-4 lg:col-span-6 lg:col-start-5 lg:rule-v lg:pl-10">
-                    <RichText value={otherBlocks} />
-                  </div>
-                ) : null}
+              <Break />
+              <div className="mt-10">
+                <ChapterHead index={number('about-career')} label="Career" id="about-career" />
+              </div>
+              <div className="mt-10 lg:mt-14">
+                <CareerTimeline entries={career} />
               </div>
             </Container>
           </Section>
         ) : null}
 
-        {/*
-          RIGHT NOW
-          Back to paper, and to the serif voice: what is occupying me, said plainly and large,
-          with the things I do away from the keyboard indexed beside it.
-        */}
-        {hasNow ? (
-          <Section spacing="default" aria-labelledby="about-now">
+        {/* SKILLS: reference material, so it is set as a working window rather than prose. */}
+        {hasSkills ? (
+          <Section tone="strong" spacing="none" className="grain relative pt-0 pb-(--space-section-compact)" aria-labelledby="about-skills">
             <Container width="wide">
-              <ChapterHead index={number('about-now')} label="Right now" id="about-now" />
-              <div className="mt-12 grid grid-cols-4 gap-x-6 gap-y-12 lg:mt-16 lg:grid-cols-12 lg:gap-x-8">
-                {identity.currentFocus ? (
-                  <p className="col-span-4 max-w-[28ch] font-serif text-display font-light italic text-ink lg:col-span-8">
-                    <MarkdownText text={identity.currentFocus} />
-                  </p>
-                ) : null}
-                {identity.interests?.length ? (
-                  <div className="col-span-4 lg:col-span-3 lg:col-start-10">
-                    <p className="label">Away from the keyboard</p>
-                    <ol className="mt-4 border-t border-line">
-                      {identity.interests.map((interest, i) => (
-                        <li key={interest} className="grid grid-cols-[2rem_1fr] items-baseline border-b border-line py-3">
-                          <span aria-hidden className="label tabular-nums text-ink-subtle">
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
-                          <span className="meta text-ink">{interest}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                ) : null}
+              <Break />
+              <div className="mt-10">
+                <ChapterHead index={number('about-skills')} label="Skills" id="about-skills" />
               </div>
-            </Container>
-          </Section>
-        ) : null}
-
-        {/*
-          HISTORY
-          A timeline with a rail, years hung at the left: time is the structure here, so it is
-          the one place on the page where a long vertical run is the point.
-        */}
-        {hasHistory ? (
-          <Section tone="surface" spacing="default" className="grain" aria-labelledby="about-history">
-            <Container width="wide">
-              <ChapterHead index={number('about-history')} label="History" id="about-history" />
-              <ul className="mt-10 lg:mt-14">
-                {journey.map((entry, i) => (
-                  <li
-                    key={entry._id}
-                    className="grid grid-cols-[5.5rem_9px_1fr] gap-x-5 sm:grid-cols-[8rem_9px_1fr] lg:grid-cols-[13rem_9px_1fr_8rem] lg:gap-x-8"
-                  >
-                    <span className="meta pt-[1.65rem] tabular-nums text-ink lg:pt-9">{span(entry)}</span>
-                    <span className="relative">
-                      <span
-                        aria-hidden
-                        className={`absolute top-[2.1rem] left-0 size-[9px] rounded-full border lg:top-[2.6rem] ${
-                          entry.isCurrent
-                            ? 'border-accent bg-accent shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_15%,transparent)]'
-                            : 'border-ink-subtle bg-surface'
-                        }`}
-                      />
-                      {i < journey.length - 1 ? (
-                        <span
-                          aria-hidden
-                          className="absolute top-[calc(2.1rem+9px)] -bottom-px left-1/2 w-px -translate-x-1/2 bg-line-strong lg:top-[calc(2.6rem+9px)]"
-                        />
-                      ) : null}
-                    </span>
-                    <div className="pt-6 pb-8 lg:pt-8 lg:pb-12">
-                      <h3 className="text-h2 font-medium text-ink">{entry.title}</h3>
-                      {entry.institution ? (
-                        <p className="meta mt-1.5">
-                          {entry.institution}
-                          {entry.location ? ` · ${entry.location}` : ''}
-                        </p>
-                      ) : null}
-                      {entry.description ? (
-                        <p className="mt-4 max-w-reading text-body text-ink-muted">
-                          <MarkdownText text={entry.description} />
-                        </p>
-                      ) : null}
-                      {entry.credentialUrl ? (
-                        <p className="mt-4">
-                          <a
-                            href={entry.credentialUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="meta underline decoration-line decoration-1 underline-offset-[0.22em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
-                          >
-                            Credential
-                          </a>
-                        </p>
-                      ) : null}
-                    </div>
-                    <span className="label hidden pt-9 text-right lg:block">{typeLabels[entry.type] ?? entry.type}</span>
-                  </li>
-                ))}
-              </ul>
-            </Container>
-          </Section>
-        ) : null}
-
-        {/*
-          TOOLKIT
-          The densest, most reference-like part, so it is set as a ledger: a large count per
-          discipline, then the names. Columns divided by hairlines instead of boxed.
-        */}
-        {hasToolkit ? (
-          <Section tone="strong" spacing="default" className="grain" aria-labelledby="about-toolkit">
-            <Container width="wide">
-              <ChapterHead index={number('about-toolkit')} label="Toolkit" id="about-toolkit" />
-              <dl className="mt-10 grid grid-cols-2 gap-y-12 lg:mt-14 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
-                {Object.entries(grouped).map(([category, names]) => (
-                  <div
-                    key={category}
-                    className="group border-l border-line pl-5 transition-colors duration-200 hover:border-accent lg:pl-8"
-                  >
-                    <dt>
-                      <span
-                        aria-hidden
-                        className="block font-serif text-display font-light italic leading-none text-ink-subtle transition-colors duration-200 group-hover:text-accent"
-                      >
-                        {String(names.length).padStart(2, '0')}
-                      </span>
-                      <span className="label mt-5 block text-ink">{categoryLabels[category] ?? category}</span>
-                    </dt>
-                    <dd className="meta mt-3 leading-relaxed">{names.join(' · ')}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="mt-10 lg:mt-14">
+                <SkillsExplorer groups={skillGroups} />
+              </div>
             </Container>
           </Section>
         ) : null}
@@ -340,5 +276,17 @@ export default async function AboutPage() {
         <AboutServices services={services} index={number('about-services')} />
       </main>
     </>
+  )
+}
+
+/** A hairline across the page with a cross mark at each end, where one chapter hands over to the next. */
+function Break() {
+  const cross =
+    'size-[11px] bg-[linear-gradient(var(--color-ink-subtle),var(--color-ink-subtle))_center/1px_100%_no-repeat,linear-gradient(var(--color-ink-subtle),var(--color-ink-subtle))_center/100%_1px_no-repeat]'
+  return (
+    <div aria-hidden className="relative h-px bg-line-strong">
+      <span className={`absolute -top-[5px] -left-[5px] ${cross}`} />
+      <span className={`absolute -top-[5px] -right-[5px] ${cross}`} />
+    </div>
   )
 }
