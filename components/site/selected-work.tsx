@@ -7,6 +7,7 @@ import { Arrow } from '@/components/primitives/arrow'
 import { ChapterHead } from '@/components/site/chapter-head'
 import { MediaStage } from '@/components/site/media-stage'
 import { CoverImage, Plate } from '@/components/site/project-media'
+import { ProjectFacts } from '@/components/site/project-facts'
 import type { ProjectCard } from '@/sanity/lib/types'
 
 /**
@@ -22,26 +23,6 @@ export type FeaturedItem = {
   visual?: ReactNode
   /** A live visual. Takes the place of the linked media, since its clicks belong to it. */
   interactive?: ReactNode
-}
-
-function year(date?: string) {
-  if (!date) return null
-  const parsed = new Date(date)
-  return Number.isNaN(parsed.getTime()) ? null : String(parsed.getFullYear())
-}
-
-/** Only the facts this project actually carries. Absent fields produce no row. */
-function projectFacts(project: ProjectCard) {
-  const facts: Array<{ label: string; value: string }> = []
-  const completed = year(project.completedAt)
-  if (completed) facts.push({ label: 'Year', value: completed })
-  if (project.isClientWork !== undefined) {
-    facts.push({ label: 'Engagement', value: project.isClientWork ? 'Client' : 'Personal' })
-  }
-  if (project.techStack?.length) {
-    facts.push({ label: 'Built with', value: project.techStack.join(' · ') })
-  }
-  return facts
 }
 
 /** The title as the project's one announced link; an arrow slides in when it is the target. */
@@ -66,7 +47,6 @@ function ProjectTitleLink({ project, decoration }: { project: ProjectCard; decor
 function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
   const { project, coverUrl, visual, interactive } = item
   const mediaFirst = index % 2 === 1
-  const facts = projectFacts(project)
 
   return (
     <li className="group grid grid-cols-1 gap-x-10 gap-y-8 border-t border-line pt-10 first:border-t-0 first:pt-0 lg:grid-cols-12 lg:gap-x-12 lg:pt-14 lg:first:pt-0">
@@ -83,16 +63,7 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
         {project.tagline ? (
           <p className="mt-5 max-w-reading text-body text-ink-muted">{project.tagline}</p>
         ) : null}
-        {facts.length ? (
-          <dl className="mt-8 border-t border-line">
-            {facts.map((fact) => (
-              <div key={fact.label} className="grid grid-cols-[7rem_1fr] gap-x-4 border-b border-line py-2.5">
-                <dt className="label self-center">{fact.label}</dt>
-                <dd className="meta text-ink">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
+        <ProjectFacts project={project} />
       </div>
 
       <div className={`settle min-w-0 lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}>

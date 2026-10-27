@@ -38,6 +38,7 @@ const PROJECT_CARD_FIELDS = /* groq */ `
   isFeatured,
   isClientWork,
   completedAt,
+  role,
   "noIndex": seo.noIndex == true
 `
 
@@ -111,7 +112,6 @@ export const projectsQuery = defineQuery(/* groq */ `
 export const projectBySlugQuery = defineQuery(/* groq */ `
   *[_type == "project" && ${VISIBLE} && slug.current == $slug][0] {
     ${PROJECT_CARD_FIELDS},
-    role,
     tags,
     liveUrl,
     repoUrl,

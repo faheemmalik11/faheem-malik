@@ -65,6 +65,7 @@ export type ProjectCard = {
   isFeatured?: boolean
   isClientWork?: boolean
   completedAt?: string
+  role?: string
   noIndex?: boolean
 }
 
@@ -95,7 +96,6 @@ export type ProjectTestimonial = {
 }
 
 export type Project = ProjectCard & {
-  role?: string
   tags?: string[]
   liveUrl?: string
   repoUrl?: string

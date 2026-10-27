@@ -14,6 +14,7 @@ import { buildMetadata } from '@/lib/seo'
 import { getAllWork, getIdentity, usingFixtures } from '@/lib/dev-content'
 import type { ProjectCard } from '@/sanity/lib/types'
 import { MarkdownText } from '@/components/site/markdown-text'
+import { ProjectFacts } from '@/components/site/project-facts'
 
 export async function generateMetadata() {
   const identity = await getIdentity()
@@ -41,18 +42,6 @@ const yearOf = (project: ProjectCard) => {
   return Number.isNaN(year) ? null : year
 }
 
-/** Only the facts a project actually carries. Absent fields produce no row. */
-function facts(project: ProjectCard) {
-  const out: Array<{ label: string; value: string }> = []
-  const year = yearOf(project)
-  if (year) out.push({ label: 'Year', value: String(year) })
-  if (project.isClientWork !== undefined) {
-    out.push({ label: 'Engagement', value: project.isClientWork ? 'Client' : 'Personal' })
-  }
-  if (project.techStack?.length) out.push({ label: 'Built with', value: project.techStack.join(' · ') })
-  return out
-}
-
 const two = (n: number) => String(n).padStart(2, '0')
 
 /**
@@ -63,7 +52,6 @@ const two = (n: number) => String(n).padStart(2, '0')
 function Entry({ entry, index, total }: { entry: Entry; index: number; total: number }) {
   const { project, coverUrl, visual, interactive } = entry
   const mediaFirst = index % 2 === 1
-  const list = facts(project)
   const year = yearOf(project)
   const href = `/projects/${project.slug}`
 
@@ -97,16 +85,7 @@ function Entry({ entry, index, total }: { entry: Entry; index: number; total: nu
                 <MarkdownText text={project.tagline} />
               </p>
             ) : null}
-            {list.length ? (
-              <dl className="mt-8 border-t border-line">
-                {list.map((fact) => (
-                  <div key={fact.label} className="grid grid-cols-[7rem_1fr] gap-x-4 border-b border-line py-2.5">
-                    <dt className="label self-center">{fact.label}</dt>
-                    <dd className="meta text-ink">{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
+            <ProjectFacts project={project} />
             <p className="mt-7">
               <Link href={href} className="btn btn-quiet">
                 Open the case study

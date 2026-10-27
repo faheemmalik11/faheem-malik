@@ -203,7 +203,7 @@ export const devProjectsBySlug: Record<string, Project> = Object.fromEntries(
 
 /** Collection/card view, matching what the list queries project. */
 export const devProjectCards: ProjectCard[] = devProjects.map(
-  ({ _id, title, slug, tagline, coverImage, techStack, isFeatured, isClientWork, completedAt }) => ({
+  ({ _id, title, slug, tagline, coverImage, techStack, isFeatured, isClientWork, completedAt, role }) => ({
     _id,
     title,
     slug,
@@ -213,6 +213,7 @@ export const devProjectCards: ProjectCard[] = devProjects.map(
     isFeatured,
     isClientWork,
     completedAt,
+    role,
   }),
 )
 

@@ -20,7 +20,7 @@ const COMPACT_BELOW = 768
  * the colours of meaning and the accent are untouched. Inline because Tailwind drops a
  * stylesheet rule that only redeclares its own theme variables.
  */
-const legibleTokens = {
+export const legibleTokens = {
   '--color-ink-muted': '#3d3a35',
   '--color-ink-subtle': '#4f4b45',
   '--color-line': '#d8d1c5',

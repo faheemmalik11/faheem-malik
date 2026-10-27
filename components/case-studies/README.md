@@ -29,3 +29,5 @@ keep using the Sanity cover.
 
 Build `view` and `detail` from `showcase/primitives.tsx` (`DetailList`, `Checks`, `Meter`,
 `Stats`, `Bars`, `Note`) before writing anything new.
+
+A project that is not a staged flow can supply its own component instead of a config. MBE does: a deal board with an automation chain, built on the same frame and primitives.
