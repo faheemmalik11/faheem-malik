@@ -46,6 +46,42 @@ export function resolveVideoSource(video: VideoMedia | undefined): VideoSource |
   return null
 }
 
+/** The 16:9 player on its own, with no caption, for pages that compose their own around it. */
+export function VideoFrame({
+  source,
+  label,
+  posterUrl,
+}: {
+  source: VideoSource
+  label: string
+  posterUrl?: string | null
+}) {
+  return (
+    <div className="relative aspect-[16/9] overflow-hidden rounded-md border border-line-strong bg-ink">
+      {source.kind === 'embed' ? (
+        <iframe
+          src={source.src}
+          title={label}
+          loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          className="absolute inset-0 size-full"
+        />
+      ) : (
+        <video
+          controls
+          preload="metadata"
+          poster={posterUrl ?? undefined}
+          aria-label={label}
+          className="absolute inset-0 size-full object-contain"
+        >
+          <source src={source.src} />
+        </video>
+      )}
+    </div>
+  )
+}
+
 /**
  * A project's video: an uploaded file in the native player, or a YouTube/Vimeo embed.
  * Nothing autoplays, so motion only starts when the visitor chooses it.
@@ -65,28 +101,7 @@ export function ProjectVideo({
 
   return (
     <figure>
-      <div className="relative aspect-[16/9] overflow-hidden rounded-md border border-line-strong bg-ink">
-        {source.kind === 'embed' ? (
-          <iframe
-            src={source.src}
-            title={label}
-            loading="lazy"
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            className="absolute inset-0 size-full"
-          />
-        ) : (
-          <video
-            controls
-            preload="metadata"
-            poster={posterUrl ?? undefined}
-            aria-label={label}
-            className="absolute inset-0 size-full object-contain"
-          >
-            <source src={source.src} />
-          </video>
-        )}
-      </div>
+      <VideoFrame source={source} label={label} posterUrl={posterUrl} />
       {caption ? <figcaption className="meta mt-3">{caption}</figcaption> : null}
     </figure>
   )
