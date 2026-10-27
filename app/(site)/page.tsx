@@ -113,6 +113,17 @@ export default async function HomePage() {
     }))
   }
 
+  // Thumbnails for video entries in the Writing section. Fixture images are fictional
+  // references, so development shows the plain frame instead.
+  const writingThumbs: Record<string, string> = {}
+  if (!usingFixtures && writing.some((item) => item.thumbnail)) {
+    const { urlForImage } = await import('@/sanity/lib/image')
+    for (const item of writing) {
+      const url = item.thumbnail ? urlForImage(item.thumbnail)?.width(800).url() : null
+      if (url) writingThumbs[item.id] = url
+    }
+  }
+
   const personSchema = compact({
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -233,7 +244,7 @@ export default async function HomePage() {
 
         <SelectedWork items={items} />
         <Testimonials items={testimonialItems} />
-        <HomeWriting items={writing} />
+        <HomeWriting items={writing} thumbs={writingThumbs} />
         <HomeJourney identity={identity} entries={journey} />
         <HomeConnection identity={identity} canSendMessages={canAcceptMessages(identity.email)} />
       </main>

@@ -1,25 +1,115 @@
+import Image from 'next/image'
+import Link from 'next/link'
+
 import { Arrow } from '@/components/primitives/arrow'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ChapterHead } from '@/components/site/chapter-head'
 import { ContactForm } from '@/components/site/contact-form'
 import { RichText } from '@/components/site/rich-text'
-import { WritingList } from '@/components/site/writing-list'
+import { formatWritingDate, writingHref } from '@/components/site/writing-list'
+import { MarkdownText } from '@/components/site/markdown-text'
 import { socialLinkLabel } from '@/lib/social'
 import type { WritingItem } from '@/lib/writing'
 import type { JourneyEntry, SiteSettings } from '@/sanity/lib/types'
 
-/** A short reading index. The full publication lives at /writing. */
-export function HomeWriting({ items }: { items: WritingItem[] }) {
+const sourceNames: Record<string, string> = { native: 'the essay', medium: 'Medium', linkedin: 'LinkedIn' }
+
+/**
+ * A short reading index with the work shown, not just named: each entry leads with its
+ * video thumbnail, then the date, title and the first lines of what it covers, and ends in a
+ * plain link saying what you will get. The whole entry is the link. The full publication
+ * lives at /writing.
+ */
+export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thumbs?: Record<string, string> }) {
   if (!items.length) return null
 
   return (
     <Section tone="strong" spacing="compact" className="grain" aria-labelledby="home-writing">
       <Container width="wide">
         <ChapterHead index="04" label="Writing" id="home-writing" href="/writing" action="All writing" />
-        <div className="mt-6 lg:mt-8">
-          <WritingList items={items} showExcerpt />
-        </div>
+        <ul className="mt-6 border-b border-line-strong lg:mt-8">
+          {items.map((item) => {
+            const href = writingHref(item)
+            const external = Boolean(href && !href.startsWith('/'))
+            const showThumb = Boolean(item.hasVideo || thumbs[item.id])
+            const action = item.hasVideo
+              ? 'Watch the video'
+              : external
+                ? `Read on ${sourceNames[item.source] ?? 'the original site'}`
+                : 'Read the essay'
+
+            return (
+              <li
+                key={item.id}
+                className="group relative isolate border-t border-line-strong py-6 outline-offset-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent lg:py-8"
+              >
+                <span
+                  aria-hidden
+                  className="absolute inset-y-0 -inset-x-4 -z-10 origin-left scale-x-0 bg-surface transition-transform duration-500 ease-(--ease-out) group-hover:scale-x-100 group-has-[a:focus-visible]:scale-x-100 sm:-inset-x-6"
+                />
+                <div className="grid gap-x-10 gap-y-5 lg:grid-cols-12 lg:items-center">
+                  {showThumb ? (
+                    <div className="lg:col-span-4">
+                      <div className="relative aspect-video overflow-hidden border border-line-strong bg-surface">
+                        {thumbs[item.id] ? (
+                          <Image
+                            src={thumbs[item.id]}
+                            alt=""
+                            fill
+                            sizes="(min-width: 1024px) 28rem, 100vw"
+                            className="object-cover transition-transform duration-500 ease-(--ease-out) group-hover:scale-[1.03]"
+                          />
+                        ) : null}
+                        {item.hasVideo ? (
+                          <span aria-hidden className="absolute bottom-0 left-0 grid size-11 place-items-center bg-ink text-paper">
+                            <svg width="12" height="14" viewBox="0 0 8 9">
+                              <path d="M0 0l8 4.5L0 9z" fill="currentColor" />
+                            </svg>
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className={showThumb ? 'lg:col-span-8' : 'lg:col-span-12'}>
+                    <p className="meta flex items-center gap-4">
+                      <span className="transition-colors duration-200 group-hover:text-ink">{formatWritingDate(item.publishedAt)}</span>
+                      <span className="label text-accent">{item.hasVideo ? 'Video' : item.source === 'native' ? 'Essay' : (sourceNames[item.source] ?? item.source)}</span>
+                    </p>
+                    <h3 className="mt-3 max-w-[30ch] text-h3 font-medium text-ink lg:text-[1.75rem] lg:leading-[1.2]">
+                      {href ? (
+                        <Link
+                          href={href}
+                          className="underline decoration-transparent decoration-1 underline-offset-[0.18em] transition-colors duration-200 after:absolute after:inset-0 group-hover:decoration-accent focus-visible:outline-none"
+                          {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                        >
+                          {item.title}
+                          {external ? <span className="sr-only"> (opens on {sourceNames[item.source]})</span> : null}
+                        </Link>
+                      ) : (
+                        item.title
+                      )}
+                    </h3>
+                    {item.excerpt ? (
+                      <p className="mt-3 line-clamp-2 max-w-[56ch] text-body text-ink-muted">
+                        <MarkdownText text={item.excerpt} />
+                      </p>
+                    ) : null}
+                    {href ? (
+                      <p className="label mt-5 inline-flex items-center gap-3 text-ink">
+                        <span className="underline decoration-line-strong decoration-1 underline-offset-[0.3em] transition-colors duration-200 group-hover:decoration-accent">
+                          {action}
+                        </span>
+                        <Arrow direction={external ? 'up-right' : 'right'} className="group-arrow text-accent" />
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
       </Container>
     </Section>
   )
