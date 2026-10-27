@@ -120,10 +120,16 @@ export type PostCard = {
   publishedAt: string
   isFeatured?: boolean
   noIndex?: boolean
+  /** True when the post has a playable video, so lists can mark it. */
+  hasVideo?: boolean
+  /** The video's own thumbnail, shown beside the post in lists. */
+  videoThumbnail?: SanityImage
 }
 
 export type Post = PostCard & {
   body?: PortableTextBlock[]
+  video?: VideoMedia
+  transcript?: string
   seo?: SeoMeta
 }
 

@@ -57,6 +57,8 @@ const POST_CARD_FIELDS = /* groq */ `
   tags,
   publishedAt,
   isFeatured,
+  "hasVideo": defined(video.embedUrl) || defined(video.videoFile.asset),
+  "videoThumbnail": video.thumbnail,
   "noIndex": seo.noIndex == true
 `
 
@@ -161,7 +163,20 @@ export const writingQuery = defineQuery(/* groq */ `
 export const nativePostBySlugQuery = defineQuery(/* groq */ `
   *[_type == "post" && ${VISIBLE} && source == "native" && slug.current == $slug][0] {
     ${POST_CARD_FIELDS},
-    body,
+    // A video block's uploaded file is a reference; resolve it to a URL here so the page
+    // does not need a second query.
+    body[] {
+      ...,
+      _type == "videoMedia" => { "fileUrl": videoFile.asset->url }
+    },
+    video {
+      videoType,
+      "fileUrl": videoFile.asset->url,
+      embedUrl,
+      thumbnail,
+      caption
+    },
+    transcript,
     ${SEO_FIELDS}
   }
 `)

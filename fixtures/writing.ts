@@ -1,7 +1,7 @@
 import type { WritingItem } from '@/lib/writing'
 import type { Post, PostCard } from '@/sanity/lib/types'
 
-import { devImage, paragraph } from './helpers'
+import { devImage, paragraph, videoBlock } from './helpers'
 
 // Writing stored in Sanity: native posts plus hand-recorded external articles.
 // Medium cross-posts use source 'medium'; LinkedIn-origin writing uses 'linkedin'.
@@ -26,6 +26,7 @@ const nativeLongForm: Post = {
       'mg1',
       'Every migration I regret has the same shape: it was reversible in theory, and the rollback was never tested against a table with real volume in it.',
     ),
+    videoBlock('mgvid', 'https://youtu.be/j4WS-OG8YRc', 'A walkthrough of the rollback timing described above.'),
     paragraph(
       'mg2',
       'What I do now is boring. I write the rollback first, run it against a restored copy of production, and time it. If the rollback takes longer than the deploy window, it is not a rollback.',
@@ -36,6 +37,37 @@ const nativeLongForm: Post = {
     metaDescription:
       'Four schema changes that were not as reversible as they looked, and the checks that came out of them.',
   },
+}
+
+/** Video-first: a player under the title, short commentary in the body, a transcript. */
+const nativeVideo: Post = {
+  _id: 'dev-post-video',
+  title: 'Transcoding video without blocking the request',
+  slug: 'transcoding-video-without-blocking-the-request',
+  source: 'native',
+  excerpt:
+    'A short walkthrough of moving FFmpeg work onto a queue, and the three failure modes that made the queue worth it.',
+  video: {
+    videoType: 'embed',
+    embedUrl: 'https://youtu.be/j4WS-OG8YRc',
+    thumbnail: devImage('videothumb'),
+    caption: 'Walkthrough, about eight minutes.',
+  },
+  transcript:
+    'Uploading a video sounds simple until you have to deal with everything that happens after the upload.\n\nThe file needs to reach storage, the backend needs to know it exists, and the video needs to be processed into something browsers can stream.\n\nThe queue is what lets the request return immediately while the work continues somewhere else.',
+  body: [
+    paragraph(
+      'vd1',
+      'The video walks through the pipeline end to end. The part worth reading before you watch it: the request never waits for the transcode, and a failed job is retried without anyone noticing.',
+    ),
+    paragraph(
+      'vd2',
+      'Three things went wrong before it worked: jobs that outlived their worker, progress that was only ever approximate, and retries that duplicated output.',
+    ),
+  ],
+  tags: ['video', 'queues'],
+  publishedAt: '2025-08-20T10:00:00.000Z',
+  isFeatured: false,
 }
 
 /** Native short piece. Not featured, and deliberately has no cover image. */
@@ -81,7 +113,7 @@ const linkedInNote: Post = {
   isFeatured: false,
 }
 
-export const devPosts: Post[] = [nativeLongForm, nativeShort, mediumRecorded, linkedInNote]
+export const devPosts: Post[] = [nativeVideo, nativeLongForm, nativeShort, mediumRecorded, linkedInNote]
 
 export const devPostsBySlug: Record<string, Post> = Object.fromEntries(
   devPosts
@@ -128,6 +160,18 @@ const mediumFromFeed: WritingItem = {
  * featured states; one item has no image and one has no tags.
  */
 export const devWritingFeed: WritingItem[] = [
+  {
+    id: nativeVideo._id,
+    title: nativeVideo.title,
+    excerpt: nativeVideo.excerpt,
+    publishedAt: nativeVideo.publishedAt,
+    source: 'native',
+    slug: nativeVideo.slug,
+    tags: nativeVideo.tags,
+    isFeatured: false,
+    hasVideo: true,
+    thumbnail: nativeVideo.video?.thumbnail,
+  },
   {
     id: nativeLongForm._id,
     title: nativeLongForm.title,

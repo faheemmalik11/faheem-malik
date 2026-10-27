@@ -58,12 +58,21 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'video',
+      title: 'Video',
+      type: 'videoMedia',
+      description:
+        'Optional. For a video-first post: the player sits under the title and the body below becomes the commentary. YouTube and Vimeo links play on the site. The thumbnail is shown beside the post on the Writing page.',
+    }),
+    defineField({
       name: 'body',
       title: 'Body',
       type: 'array',
       of: [
         { type: 'block' },
         { type: 'code' },
+        // A video placed between paragraphs, for an article that needs one mid-text.
+        { type: 'videoMedia' },
         {
           type: 'image',
           options: { hotspot: true },
@@ -80,6 +89,13 @@ export default defineType({
       components: { input: MarkdownPasteInput },
       description:
         'Full content for native posts. For LinkedIn cross-posts, paste the text here too. Pasted markdown keeps its headings, lists, inline code and code blocks.',
+    }),
+    defineField({
+      name: 'transcript',
+      title: 'Transcript',
+      type: 'text',
+      rows: 12,
+      description: 'Optional. Shown collapsed under the article. Separate paragraphs with a blank line.',
     }),
     defineField({
       name: 'coverImage',

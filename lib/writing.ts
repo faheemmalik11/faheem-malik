@@ -36,6 +36,10 @@ export type WritingItem = {
   image?: WritingImage
   tags?: string[]
   isFeatured: boolean
+  /** The post has a video, so lists mark it. */
+  hasVideo?: boolean
+  /** Shown beside a video post in lists: its own thumbnail, else its cover image. */
+  thumbnail?: SanityImage
   /** Set for native posts their author has kept out of search results. */
   noIndex?: boolean
 }
@@ -52,6 +56,8 @@ export function normalizeSanityPost(post: PostCard): WritingItem {
     image: post.coverImage ? { kind: 'sanity', image: post.coverImage } : undefined,
     tags: post.tags,
     isFeatured: post.isFeatured ?? false,
+    hasVideo: post.hasVideo ? true : undefined,
+    thumbnail: post.hasVideo ? (post.videoThumbnail ?? post.coverImage) : undefined,
     noIndex: post.noIndex,
   }
 }

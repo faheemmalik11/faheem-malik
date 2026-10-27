@@ -1,4 +1,6 @@
+import Image from 'next/image'
 import type { PortableTextBlock } from 'next-sanity'
+import type { ReactNode } from 'react'
 
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
@@ -12,7 +14,8 @@ import {
   pixel,
 } from '@/components/site/writing-journal'
 import { buildMetadata } from '@/lib/seo'
-import { getIdentity, getNativePost, getWritingItems } from '@/lib/dev-content'
+import { getIdentity, getNativePost, getWritingItems, usingFixtures } from '@/lib/dev-content'
+import type { WritingItem } from '@/lib/writing'
 
 export async function generateMetadata() {
   const identity = await getIdentity()
@@ -54,8 +57,30 @@ function opening(paragraphs: string[]) {
   return picked
 }
 
+/** Thumbnails for video posts, drawn from the post's own thumbnail or cover image. */
+async function thumbnailsFor(items: WritingItem[]) {
+  const thumbs = new Map<string, ReactNode>()
+  const withVideo = items.filter((item) => item.hasVideo)
+  if (!withVideo.length) return thumbs
+
+  if (usingFixtures) {
+    // Fixture images are fictional references, so development shows the placeholder.
+    const { DevMediaPlaceholder } = await import('@/components/dev/dev-media-placeholder')
+    for (const item of withVideo) thumbs.set(item.id, <DevMediaPlaceholder label="Fixture" />)
+    return thumbs
+  }
+
+  const { urlForImage } = await import('@/sanity/lib/image')
+  for (const item of withVideo) {
+    const url = item.thumbnail ? urlForImage(item.thumbnail)?.width(800).url() : null
+    if (url) thumbs.set(item.id, <Image src={url} alt="" fill sizes="(min-width: 1024px) 28rem, 100vw" className="object-cover" />)
+  }
+  return thumbs
+}
+
 export default async function WritingPage() {
   const items = await getWritingItems()
+  const thumbs = await thumbnailsFor(items)
   const [lead, ...earlier] = items
   const total = items.length
   // Entries are numbered in the order they were written, so the newest carries the highest number.
@@ -121,7 +146,7 @@ export default async function WritingPage() {
               <RuleLabel>01 / Latest entry</RuleLabel>
             </div>
             <div className="pt-8 lg:pt-10">
-              <JournalLead item={lead} number={numberOf(0)} opening={leadOpening} minutes={minutes} />
+              <JournalLead item={lead} number={numberOf(0)} opening={leadOpening} minutes={minutes} thumb={thumbs.get(lead.id)} />
             </div>
           </Container>
         </Section>
@@ -141,7 +166,7 @@ export default async function WritingPage() {
             </div>
             <ul className="pt-8 lg:pt-10">
               {earlier.map((item, i) => (
-                <JournalRow key={item.id} item={item} number={numberOf(i + 1)} />
+                <JournalRow key={item.id} item={item} number={numberOf(i + 1)} thumb={thumbs.get(item.id)} />
               ))}
             </ul>
           </Container>

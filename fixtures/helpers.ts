@@ -35,3 +35,8 @@ export function devImage(label: string, dimensions = '1600x900'): SanityImage {
     asset: { _type: 'reference', _ref: `image-${id}-${dimensions}-png` },
   }
 }
+
+/** A video placed between paragraphs, shaped like the `videoMedia` block the post body accepts. */
+export function videoBlock(key: string, embedUrl: string, caption?: string): PortableTextBlock {
+  return { _type: 'videoMedia', _key: key, videoType: 'embed', embedUrl, caption } as unknown as PortableTextBlock
+}

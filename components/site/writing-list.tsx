@@ -98,7 +98,16 @@ export function WritingList({ items, showExcerpt = false }: { items: WritingItem
                 ) : null}
               </div>
               <span className="label col-span-2 flex items-center gap-3 lg:col-span-3 lg:justify-end">
-                {sourceLabels[item.source] ?? item.source}
+                {item.hasVideo ? (
+                  <>
+                    <svg aria-hidden width="8" height="9" viewBox="0 0 8 9" className="text-accent">
+                      <path d="M0 0l8 4.5L0 9z" fill="currentColor" />
+                    </svg>
+                    Video
+                  </>
+                ) : (
+                  (sourceLabels[item.source] ?? item.source)
+                )}
                 {href ? (
                   <Arrow
                     direction={external ? 'up-right' : 'right'}

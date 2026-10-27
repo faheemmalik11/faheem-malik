@@ -49,13 +49,24 @@ export function Margin({ item, number, minutes }: { item: WritingItem; number: n
           <time dateTime={isoDate(item.publishedAt)}>{isoDate(item.publishedAt)}</time>
         </dd>
       </div>
-      <div>
-        <dt className="sr-only">Source</dt>
-        <dd>
-          <span aria-hidden className="mr-2 inline-block size-[0.4em] bg-accent align-[0.1em]" />
-          {sourceLabels[item.source] ?? item.source}
-        </dd>
-      </div>
+      {item.hasVideo && item.source === 'native' ? null : (
+        <div>
+          <dt className="sr-only">Source</dt>
+          <dd>
+            <span aria-hidden className="mr-2 inline-block size-[0.4em] bg-accent align-[0.1em]" />
+            {sourceLabels[item.source] ?? item.source}
+          </dd>
+        </div>
+      )}
+      {item.hasVideo ? (
+        <div>
+          <dt className="sr-only">Format</dt>
+          <dd className="text-accent">
+            <span aria-hidden className="mr-2">&#9654;</span>
+            Video
+          </dd>
+        </div>
+      ) : null}
       {minutes ? (
         <div>
           <dt className="sr-only">Reading time</dt>
@@ -80,6 +91,22 @@ export function Margin({ item, number, minutes }: { item: WritingItem; number: n
         className="absolute top-0 bottom-0 left-full w-[5px] bg-[repeating-linear-gradient(to_bottom,var(--color-line-strong)_0_1px,transparent_1px_8px)] max-lg:hidden"
       />
     </dl>
+  )
+}
+
+/**
+ * A video post's thumbnail at a modest 16:9, with a small VIDEO tab on its corner. It sits
+ * after the words it belongs to and is capped in width, so it leads into the entry without
+ * outweighing it.
+ */
+function Thumb({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`relative aspect-video w-full overflow-hidden border border-line-strong bg-surface ${className}`}>
+      <div className="absolute inset-0 transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.03]">{children}</div>
+      <span aria-hidden className={`${pixel} absolute bottom-0 left-0 bg-ink px-2.5 py-1.5 text-paper`}>
+        &#9654; Video
+      </span>
+    </div>
   )
 }
 
@@ -119,11 +146,13 @@ export function JournalLead({
   number,
   opening,
   minutes,
+  thumb,
 }: {
   item: WritingItem
   number: number
   opening: string[]
   minutes: number | null
+  thumb?: ReactNode
 }) {
   const href = writingHref(item)
   const external = Boolean(href && !href.startsWith('/'))
@@ -150,11 +179,16 @@ export function JournalLead({
             </p>
           ) : null}
 
-          {opening.length ? (
-            <div className="mt-6 max-h-[10.5rem] max-w-[62ch] space-y-4 overflow-hidden border-l-2 border-line-strong pl-5 text-body text-ink [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
-              {opening.map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
-              ))}
+          {thumb || opening.length ? (
+            <div className={`mt-6 grid gap-6 ${thumb && opening.length ? 'xl:grid-cols-[minmax(0,22rem)_1fr] xl:items-start' : ''}`}>
+              {thumb ? <Thumb className="max-w-[28rem]">{thumb}</Thumb> : null}
+              {opening.length ? (
+                <div className="max-h-[10.5rem] max-w-[62ch] space-y-4 overflow-hidden border-l-2 border-line-strong pl-5 text-body text-ink [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+                  {opening.map((paragraph, i) => (
+                    <p key={i}>{paragraph}</p>
+                  ))}
+                </div>
+              ) : null}
             </div>
           ) : null}
 
@@ -171,7 +205,7 @@ export function JournalLead({
 }
 
 /** An earlier entry: the same margin, a smaller title and two lines of its standfirst. */
-export function JournalRow({ item, number }: { item: WritingItem; number: number }) {
+export function JournalRow({ item, number, thumb }: { item: WritingItem; number: number; thumb?: ReactNode }) {
   const href = writingHref(item)
   const external = Boolean(href && !href.startsWith('/'))
 
@@ -195,7 +229,9 @@ export function JournalRow({ item, number }: { item: WritingItem; number: number
             </p>
           ) : null}
         </div>
-        {href ? (
+        {thumb ? (
+          <Thumb className="max-w-[16rem] lg:w-44">{thumb}</Thumb>
+        ) : href ? (
           <Arrow
             direction={external ? 'up-right' : 'right'}
             className="group-arrow self-start text-ink-subtle transition-[color,transform] group-hover:text-accent max-lg:hidden"

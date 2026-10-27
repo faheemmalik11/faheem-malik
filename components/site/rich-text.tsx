@@ -4,6 +4,8 @@ import type { PortableTextBlock } from 'next-sanity'
 
 import { Prose } from '@/components/primitives/prose'
 import { CodeBlock } from '@/components/site/code-block'
+import { ProjectVideo, resolveVideoSource } from '@/components/site/project-video'
+import type { VideoMedia } from '@/sanity/lib/types'
 
 type InlineImage = { asset?: { _ref?: string }; alt?: string }
 
@@ -41,12 +43,34 @@ async function RichTextImage({ value }: { value: InlineImage }) {
   )
 }
 
+/**
+ * A video placed between paragraphs. YouTube and Vimeo links play in the page; an invalid or
+ * empty one renders nothing rather than a broken frame.
+ */
+async function RichTextVideo({ value }: { value: VideoMedia }) {
+  const source = resolveVideoSource(value)
+  if (!source) return null
+
+  let posterUrl: string | null = null
+  if (source.kind === 'file' && value.thumbnail) {
+    const { urlForImage } = await import('@/sanity/lib/image')
+    posterUrl = urlForImage(value.thumbnail)?.width(1400).url() ?? null
+  }
+
+  return (
+    <div className="my-10">
+      <ProjectVideo source={source} caption={value.caption} projectTitle="Embedded" posterUrl={posterUrl} />
+    </div>
+  )
+}
+
 // Authored content only needs the marks the editor can actually produce; everything
 // else inherits the reading treatment from the Prose primitive.
 const components: PortableTextComponents = {
   types: {
     image: RichTextImage,
     code: CodeBlock,
+    videoMedia: RichTextVideo,
   },
   block: {
     // The page title is the only h1, so a pasted top-level heading steps down a level.
