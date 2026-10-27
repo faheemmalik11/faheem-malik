@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { ImmonetzStayShowcase } from './immonetz-stay/showcase'
+import { MbeShowcase } from './mbe/showcase'
 import { OpenOnDoubleClick } from './open-on-double-click'
 import { ProFootballAcademyShowcase } from './pro-football-academy/showcase'
 import { ShowcaseFrame } from './showcase/showcase'
@@ -9,6 +10,7 @@ import { ShowcaseFrame } from './showcase/showcase'
 // Sanity cover still serves share images, and any project not listed keeps its cover.
 const showcases: Record<string, () => ReactNode> = {
   'immonetz-stay': () => <ImmonetzStayShowcase />,
+  'mbe-salestech-platform': () => <MbeShowcase />,
   'pro-football-academy': () => <ProFootballAcademyShowcase />,
 }
 
