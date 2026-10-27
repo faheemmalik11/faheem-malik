@@ -336,8 +336,8 @@ export function MbeShowcase() {
                 position > 0 ? '@3xl:border-l' : ''
               } border-b px-3 pb-3 pt-2.5`}
             >
-              <header className="mb-2.5 flex items-baseline justify-between gap-2">
-                <h3 className="font-mono text-[11px] font-normal uppercase tracking-[0.07em] text-ink-muted">
+              <header className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                <h3 className="whitespace-nowrap font-mono text-[11px] font-normal uppercase tracking-[0.07em] text-ink-muted">
                   <span className="mr-1.5 text-ink-subtle">0{position + 1}</span>
                   {lane.label}
                 </h3>
