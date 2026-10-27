@@ -83,7 +83,7 @@ export function WritingList({ items, showExcerpt = false }: { items: WritingItem
                 {formatWritingDate(item.publishedAt)}
               </span>
               <div className="col-span-4 lg:col-span-7">
-                <h3 className="max-w-[34ch] text-h3 font-medium text-ink">
+                <h3 className="max-w-[34ch] text-h3 font-medium text-ink lg:text-[1.75rem] lg:leading-[1.2]">
                   {/* The shift lives on an inner span: a transform on any ancestor of the
                       link would shrink its stretched hit area to that ancestor. Block, not
                       inline-block, so the row still aligns on the title's first line. */}
@@ -94,10 +94,10 @@ export function WritingList({ items, showExcerpt = false }: { items: WritingItem
                   </WritingLink>
                 </h3>
                 {showExcerpt && item.excerpt ? (
-                  <p className="mt-3 max-w-reading text-body text-ink-muted"><MarkdownText text={item.excerpt} /></p>
+                  <p className="mt-3 line-clamp-2 max-w-[56ch] text-body text-ink-muted"><MarkdownText text={item.excerpt} /></p>
                 ) : null}
               </div>
-              <span className="label col-span-2 flex items-center gap-3 lg:col-span-3 lg:justify-end">
+              <span className="label col-span-2 mt-3 flex items-center gap-3 lg:col-span-3 lg:mt-0 lg:justify-end">
                 {item.hasVideo ? (
                   <>
                     <svg aria-hidden width="8" height="9" viewBox="0 0 8 9" className="text-accent">

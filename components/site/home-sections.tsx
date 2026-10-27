@@ -14,11 +14,11 @@ export function HomeWriting({ items }: { items: WritingItem[] }) {
   if (!items.length) return null
 
   return (
-    <Section spacing="compact" className="grain" aria-labelledby="home-writing">
+    <Section tone="strong" spacing="compact" className="grain" aria-labelledby="home-writing">
       <Container width="wide">
         <ChapterHead index="04" label="Writing" id="home-writing" href="/writing" action="All writing" />
         <div className="mt-6 lg:mt-8">
-          <WritingList items={items} />
+          <WritingList items={items} showExcerpt />
         </div>
       </Container>
     </Section>
