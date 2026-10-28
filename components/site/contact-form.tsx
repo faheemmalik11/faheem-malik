@@ -24,24 +24,26 @@ function Field({
   name,
   label,
   error,
+  grow = false,
   children,
 }: {
   id: string
   name: string
   label: string
   error?: string
+  grow?: boolean
   children: (props: { id: string; name: string; describedBy?: string; invalid: boolean }) => React.ReactNode
 }) {
   const errorId = `${id}-error`
   return (
-    <p className="group/field block">
+    <p className={`group/field ${grow ? 'flex flex-1 flex-col' : 'block'}`}>
       <label
         htmlFor={id}
         className="label block transition-colors duration-150 group-focus-within/field:text-accent-strong"
       >
         {label}
       </label>
-      <span className="mt-2 block">
+      <span className={`mt-2 ${grow ? 'flex flex-1 flex-col' : 'block'}`}>
         {children({ id, name, describedBy: error ? errorId : undefined, invalid: Boolean(error) })}
       </span>
       {error ? (
@@ -68,7 +70,7 @@ const inputClass =
  * repeated, identical error is not re-read by most screen readers, and a region that
  * mounts with its content (the success panel) often is not read at all.
  */
-export function ContactForm() {
+export function ContactForm({ children }: { children?: React.ReactNode }) {
   const [state, formAction] = useActionState(submitContact, initialState)
   const base = useId()
   const errors = state.status === 'error' ? state.fieldErrors : undefined
@@ -108,7 +110,7 @@ export function ContactForm() {
   }
 
   return (
-    <form ref={formRef} action={formAction} noValidate className="max-w-reading">
+    <form ref={formRef} action={formAction} noValidate className="flex flex-1 flex-col">
       {/* Honeypot, hidden from sight and from assistive technology. Its name and label must
           not look like a profile field: browser autofill fills hidden inputs it recognises
           (it filled "company"), which silently discarded real messages. */}
@@ -117,7 +119,7 @@ export function ContactForm() {
         <input id={`${base}-hp`} name="hp_check" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div className="space-y-6">
+      <div className="flex flex-1 flex-col gap-6">
         <Field id={`${base}-name`} name="name" label="Name" error={errors?.name}>
           {({ id, name, describedBy, invalid }) => (
             <input
@@ -150,7 +152,7 @@ export function ContactForm() {
           )}
         </Field>
 
-        <Field id={`${base}-message`} name="message" label="Message" error={errors?.message}>
+        <Field id={`${base}-message`} name="message" label="Message" error={errors?.message} grow>
           {({ id, name, describedBy, invalid }) => (
             <textarea
               id={id}
@@ -160,22 +162,23 @@ export function ContactForm() {
               maxLength={LIMITS.message}
               aria-invalid={invalid}
               aria-describedby={describedBy}
-              className={`${inputClass} resize-y`}
+              className={`${inputClass} min-h-40 flex-1 resize-y`}
             />
           )}
         </Field>
       </div>
 
-      <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <SubmitButton />
+      <div className="mt-7 flex flex-wrap items-center justify-end gap-x-4 gap-y-3">
         <p
           ref={messageRef}
           role="status"
           tabIndex={-1}
-          className="meta text-accent-strong"
+          className="meta mr-auto text-accent-strong"
         >
           {state.status === 'error' ? state.message : ''}
         </p>
+        {children}
+        <SubmitButton />
       </div>
     </form>
   )

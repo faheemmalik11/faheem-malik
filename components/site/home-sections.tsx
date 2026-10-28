@@ -8,6 +8,7 @@ import { ChapterHead } from '@/components/site/chapter-head'
 import { CalendlyButton } from '@/components/site/calendly-button'
 import { ContactForm } from '@/components/site/contact-form'
 import { RichText } from '@/components/site/rich-text'
+import { PlatformIcon } from '@/components/site/platform-icon'
 import { PlayInPlace } from '@/components/site/play-in-place'
 import { resolveVideoSource } from '@/components/site/project-video'
 import { formatWritingDate, writingHref } from '@/components/site/writing-list'
@@ -227,12 +228,12 @@ export function HomeConnection({
 
   // Profiles and the résumé share one treatment: rows that leave the site.
   const elsewhere = [
-    ...links.map((link) => ({ href: link.url, label: socialLinkLabel(link) })),
-    ...(identity.resumeUrl ? [{ href: identity.resumeUrl, label: 'Résumé (PDF)' }] : []),
+    ...links.map((link) => ({ href: link.url, label: socialLinkLabel(link), platform: link.platform })),
+    ...(identity.resumeUrl ? [{ href: identity.resumeUrl, label: 'Résumé (PDF)', platform: 'resume' }] : []),
   ]
 
   const elsewhereList = elsewhere.length ? (
-    <div>
+    <div className="lg:mt-auto">
       <p className="label">Elsewhere</p>
       <ul className="mt-4 border-t border-line">
         {elsewhere.map((link) => (
@@ -245,9 +246,10 @@ export function HomeConnection({
               href={link.href}
               target="_blank"
               rel="noreferrer"
-              className="relative flex items-center justify-between gap-4 py-3 text-body text-ink-muted transition-colors duration-200 hover:text-ink focus-visible:outline-offset-0 sm:px-1"
+              className="relative flex items-center gap-4 py-3 text-body text-ink-muted transition-colors duration-200 hover:text-ink focus-visible:outline-offset-0 sm:px-1"
             >
-              {link.label}
+              <PlatformIcon platform={link.platform} className="size-5 shrink-0 text-ink" />
+              <span className="flex-1">{link.label}</span>
               <span className="sr-only"> (opens in a new tab)</span>
               <Arrow direction="up-right" className="group-arrow text-ink-muted transition-[color,transform] group-hover:text-accent" />
             </a>
@@ -257,13 +259,23 @@ export function HomeConnection({
     </div>
   ) : null
 
+  // Scheduling is secondary to a direct message, and only offered when a link is
+  // actually configured, so there is never a dead booking button.
+  const bookCall = calendlyUrl ? (
+    <CalendlyButton url={calendlyUrl} className="btn btn-quiet" cue>
+      Book a short call
+      <span className="sr-only"> (opens the scheduling page)</span>
+      <Arrow direction="up-right" />
+    </CalendlyButton>
+  ) : null
+
   return (
     <Section spacing="default" as="section" id="contact" className="grain" aria-labelledby="home-connection">
       <Container width="wide">
         <ChapterHead label="Contact" id="home-connection" />
 
         <div className="mt-10 grid grid-cols-4 gap-x-6 gap-y-14 lg:mt-14 lg:grid-cols-12 lg:gap-x-8">
-          <div className="col-span-4 lg:col-span-5">
+          <div className="col-span-4 flex flex-col lg:col-span-5">
             <p className="max-w-[18ch] text-display font-medium text-ink">Let&rsquo;s discuss your project.</p>
             {identity.email ? (
               <p className="mt-7">
@@ -283,29 +295,19 @@ export function HomeConnection({
               </p>
             ) : null}
 
-            {/* Scheduling is secondary to a direct message, and only offered when a link
-                is actually configured, so there is never a dead booking button. */}
-            {calendlyUrl ? (
-              <p className="mt-7">
-                <CalendlyButton url={calendlyUrl} className="btn btn-quiet" cue>
-                  Or book a short call
-                  <span className="sr-only"> (opens the scheduling page)</span>
-                  <Arrow direction="up-right" />
-                </CalendlyButton>
-              </p>
-            ) : null}
+            {!canSendMessages ? <div className="mt-7">{bookCall}</div> : null}
 
-            {canSendMessages && elsewhereList ? <div className="mt-12">{elsewhereList}</div> : null}
+            {canSendMessages && elsewhereList ? <div className="mt-12 lg:mt-auto lg:pt-12">{elsewhereList}</div> : null}
           </div>
 
           {/* The form is only offered when a message can actually be delivered; the
               address above remains the fallback either way. Without it, the profiles
               take the second column instead of leaving it empty. */}
           {canSendMessages ? (
-            <div className="col-span-4 lg:col-span-6 lg:col-start-7">
+            <div className="col-span-4 flex flex-col lg:col-span-6 lg:col-start-7">
               <p className="label">Send a message</p>
-              <div className="mt-5">
-                <ContactForm />
+              <div className="mt-5 flex flex-1 flex-col">
+                <ContactForm>{bookCall}</ContactForm>
               </div>
             </div>
           ) : elsewhereList ? (
