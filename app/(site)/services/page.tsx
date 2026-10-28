@@ -1,15 +1,13 @@
-import Link from 'next/link'
-
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
 import { ServiceCta } from '@/components/site/service-cta'
-import { ServiceIcon } from '@/components/site/service-icon'
-import { MarkdownText } from '@/components/site/markdown-text'
-import { Arrow } from '@/components/primitives/arrow'
+import { ServiceSection } from '@/components/site/service-section'
+import { StructuredData, compact } from '@/components/site/structured-data'
 import { getIdentity } from '@/lib/dev-content'
 import { buildMetadata } from '@/lib/seo'
 import { getServiceEntries } from '@/lib/services'
+import { absoluteUrl } from '@/lib/site-config'
 
 export async function generateMetadata() {
   const identity = await getIdentity()
@@ -24,11 +22,24 @@ export async function generateMetadata() {
 }
 
 export default async function ServicesPage() {
-  const services = await getServiceEntries()
+  const [services, identity] = await Promise.all([getServiceEntries(), getIdentity()])
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': services.map((service) =>
+      compact({
+        '@type': 'Service',
+        name: service.title,
+        description: service.description,
+        url: absoluteUrl(`/services#service-${service.slug}`),
+        provider: identity?.name ? { '@type': 'Person', name: identity.name } : undefined,
+      }),
+    ),
+  }
 
   return (
     <main id="main">
-      <Section spacing="none" as="header" className="pt-8 pb-8 lg:pt-8 lg:pb-9">
+      <StructuredData data={schema} />
+      <Section spacing="none" as="header" className="pt-8 pb-10 lg:pb-12">
         <Container width="wide">
           <ReturnLink href="/" label="Home" />
           <div className="mt-7 lg:max-w-[calc(10/12*100%)]">
@@ -37,50 +48,44 @@ export default async function ServicesPage() {
               <span className="font-serif font-light italic">help your business.</span>
             </h1>
             <p className="mt-4 max-w-reading text-lead text-ink-muted">
-              Pick the kind of work you need. Each page explains the problems I solve and how I fix them.
+              Here is the work I do, the problems I fix, and what can go wrong if they are left alone.
             </p>
           </div>
         </Container>
       </Section>
 
-      <Section tone="surface" spacing="none" className="py-(--space-section-compact)">
-        <Container width="wide">
-          {services.length ? (
-            <ul className="grid border-t border-l border-line-strong sm:grid-cols-2 lg:grid-cols-3">
+      {services.length > 1 ? (
+        <nav aria-label="Services on this page" className="pb-10">
+          <Container width="wide">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 border-t border-line-strong pt-5">
               {services.map((service) => (
-                <li key={service.slug} className="border-r border-b border-line-strong">
-                  <Link
-                    href={`/services/${service.slug}`}
-                    className="group relative isolate flex h-full flex-col p-6 focus-visible:-outline-offset-4 sm:p-7"
+                <li key={service.slug}>
+                  <a
+                    href={`#service-${service.slug}`}
+                    className="text-small text-ink-muted underline decoration-line-strong decoration-1 underline-offset-[0.25em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
                   >
-                    <span
-                      aria-hidden
-                      className="absolute inset-0 -z-10 bg-paper opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-                    />
-                    <ServiceIcon url={service.iconUrl} />
-                    <h2 className={`${service.iconUrl ? 'mt-8' : ''} text-h3 font-medium text-ink`}>{service.title}</h2>
-                    {service.description ? (
-                      <p className="mt-3 line-clamp-3 text-small text-ink-muted">
-                        <MarkdownText text={service.description} />
-                      </p>
-                    ) : null}
-                    <span className="label mt-auto flex items-center gap-3 pt-6 text-ink">
-                      <span className="underline decoration-line-strong decoration-1 underline-offset-[0.3em] transition-colors duration-200 group-hover:decoration-accent">
-                        See how I can help
-                      </span>
-                      <Arrow className="group-arrow text-accent" />
-                    </span>
-                  </Link>
+                    {service.title}
+                  </a>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="py-12 text-lead text-ink-muted">Services will be listed here soon.</p>
-          )}
-        </Container>
-      </Section>
+          </Container>
+        </nav>
+      ) : null}
 
-      <ServiceCta tone="paper" />
+      {services.length ? (
+        services.map((service, index) => (
+          <ServiceSection key={service.slug} service={service} tone={index % 2 === 0 ? 'surface' : 'paper'} />
+        ))
+      ) : (
+        <Section tone="surface" spacing="compact">
+          <Container width="wide">
+            <p className="text-lead text-ink-muted">Services will be listed here soon.</p>
+          </Container>
+        </Section>
+      )}
+
+      <ServiceCta tone={services.length % 2 === 0 ? 'surface' : 'paper'} />
     </main>
   )
 }
