@@ -14,9 +14,6 @@ export type MoreProject = {
   coverAlt: string
 }
 
-const cardWidths = ['w-full max-w-xl', 'w-[86%] sm:w-1/2']
-const defaultCardWidth = 'w-[86%] sm:w-1/2 lg:w-1/3'
-
 export function MoreProjects({ projects, tone }: { projects: MoreProject[]; tone: 'paper' | 'surface' | 'strong' }) {
   if (!projects.length) return null
 
@@ -28,25 +25,25 @@ export function MoreProjects({ projects, tone }: { projects: MoreProject[]; tone
           <CardRail count={projects.length} label="More projects" itemName="project">
             <ul className="flex">
               {projects.map((project) => (
-                <li key={project.slug} className={`shrink-0 snap-start pr-6 ${cardWidths[projects.length - 1] ?? defaultCardWidth}`}>
+                <li key={project.slug} className="w-64 shrink-0 snap-start pr-5 sm:w-72">
                   <Link href={`/projects/${project.slug}`} className="group block">
                     <Plate>
                       {project.coverUrl ? (
                         <CoverImage
                           url={project.coverUrl}
                           alt={project.coverAlt}
-                          sizes="(min-width: 1024px) 28rem, 86vw"
+                          sizes="18rem"
                           ratio="aspect-[16/10]"
                         />
                       ) : (
                         <MediaFallback ratio="aspect-[16/10]" />
                       )}
                     </Plate>
-                    <h3 className="mt-5 text-title font-medium text-ink underline decoration-transparent decoration-1 underline-offset-[0.18em] transition-colors duration-200 group-hover:decoration-accent">
+                    <h3 className="mt-4 text-h3 font-medium text-ink underline decoration-transparent decoration-1 underline-offset-[0.18em] transition-colors duration-200 group-hover:decoration-accent">
                       {project.title}
                     </h3>
                     {project.tagline ? (
-                      <p className="mt-2 line-clamp-2 text-body text-ink-muted">{project.tagline}</p>
+                      <p className="mt-1.5 line-clamp-2 text-small text-ink-muted">{project.tagline}</p>
                     ) : null}
                   </Link>
                 </li>

@@ -102,7 +102,6 @@ export default async function ProjectPage({ params }: Params) {
 
   const hasStory = techStack.length > 0 || !!project.role || externalLinks.length > 0 || !!project.storySections?.length
   const hasMedia = !!videoSource || gallery.length > 0
-  const hasTestimonials = !!project.testimonials?.length
   // Sections after the head alternate tone, counting only those that render.
   let shown = 0
   const nextTone = () => (shown++ % 2 === 0 ? 'surface' : 'paper')
@@ -242,29 +241,6 @@ export default async function ProjectPage({ params }: Params) {
                 ))}
               </ul>
             ) : null}
-          </Container>
-        </Section>
-      ) : null}
-
-      {hasTestimonials ? (
-        <Section tone={nextTone()} spacing="default">
-          <Container width="wide">
-            <ul className="grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
-              {project.testimonials?.map((quote) => (
-                <li key={quote._id} className="col-span-4 lg:col-span-6 lg:col-start-4">
-                  <blockquote className="border-l border-line-strong pl-6">
-                    <p className="max-w-reading text-lead text-ink">
-                      <MarkdownText text={quote.content} />
-                    </p>
-                    <footer className="meta mt-4">
-                      {quote.authorName}
-                      {quote.authorTitle ? ` · ${quote.authorTitle}` : ''}
-                      {quote.company ? ` · ${quote.company}` : ''}
-                    </footer>
-                  </blockquote>
-                </li>
-              ))}
-            </ul>
           </Container>
         </Section>
       ) : null}
