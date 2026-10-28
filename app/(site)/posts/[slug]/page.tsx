@@ -56,11 +56,6 @@ export default async function PostPage({ params }: Params) {
     const { urlForImage } = await import('@/sanity/lib/image')
     posterUrl = urlForImage(post.video.thumbnail)?.width(1800).url() ?? null
   }
-  const transcript = post.transcript
-    ?.split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean)
-
   const bodyLength = bodyWords(post.body)
   const minutes = bodyLength >= 120 ? readingMinutes(bodyLength) : null
 
@@ -122,26 +117,6 @@ export default async function PostPage({ params }: Params) {
               <div className="mt-10">
                 <RichText value={post.body} className="max-w-none! text-ink!" />
               </div>
-            ) : null}
-
-            {transcript?.length ? (
-              <details className="group/transcript mt-12 border-y border-line-strong">
-                <summary className="flex items-center justify-between gap-4 py-4 text-body font-medium text-ink focus-visible:outline-offset-4 [&::-webkit-details-marker]:hidden">
-                  Read the video transcript
-                  <span
-                    aria-hidden
-                    className="relative grid size-8 shrink-0 place-items-center border border-line-strong bg-paper"
-                  >
-                    <span className="absolute h-px w-3 bg-current" />
-                    <span className="absolute h-3 w-px bg-current transition-transform duration-300 ease-(--ease-out) group-open/transcript:scale-y-0" />
-                  </span>
-                </summary>
-                <div className="space-y-4 pt-2 pb-8 text-body text-ink">
-                  {transcript.map((paragraph, i) => (
-                    <p key={i}>{paragraph}</p>
-                  ))}
-                </div>
-              </details>
             ) : null}
 
             {post.tags?.length ? (
