@@ -19,7 +19,7 @@ export function NavLinks() {
   const pathname = usePathname()
 
   return (
-    <ul className="flex items-baseline gap-5 sm:gap-7">
+    <ul className="flex items-baseline gap-4 sm:gap-7">
       {links.map((link) => {
         const current = link.match.some((path) => pathname === path || pathname.startsWith(`${path}/`))
         return (

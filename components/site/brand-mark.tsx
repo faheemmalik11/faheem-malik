@@ -15,7 +15,7 @@ export function BrandMark({ name }: { name: string }) {
           <path d="M6 .8 11.4 10.8H.6z" fill="currentColor" />
         </svg>
       </span>
-      <span className="brand-name">{name}</span>
+      <span className="brand-name max-[440px]:sr-only">{name}</span>
     </span>
   )
 }

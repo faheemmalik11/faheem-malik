@@ -2,7 +2,8 @@ import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
 import { ServiceCta } from '@/components/site/service-cta'
-import { ServiceSection } from '@/components/site/service-section'
+import { ServiceIndex } from '@/components/site/service-index'
+import { ServiceSection, groupId, serviceGroups } from '@/components/site/service-section'
 import { StructuredData, compact } from '@/components/site/structured-data'
 import { getIdentity } from '@/lib/dev-content'
 import { buildMetadata } from '@/lib/seo'
@@ -39,7 +40,7 @@ export default async function ServicesPage() {
   return (
     <main id="main">
       <StructuredData data={schema} />
-      <Section spacing="none" as="header" className="pt-8 pb-10 lg:pb-12">
+      <Section spacing="none" as="header" className="pt-8 pb-10 lg:pb-14">
         <Container width="wide">
           <ReturnLink href="/" label="Home" />
           <div className="mt-7 lg:max-w-[calc(10/12*100%)]">
@@ -54,38 +55,32 @@ export default async function ServicesPage() {
         </Container>
       </Section>
 
-      {services.length > 1 ? (
-        <nav aria-label="Services on this page" className="pb-10">
-          <Container width="wide">
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 border-t border-line-strong pt-5">
-              {services.map((service) => (
-                <li key={service.slug}>
-                  <a
-                    href={`#service-${service.slug}`}
-                    className="text-small text-ink-muted underline decoration-line-strong decoration-1 underline-offset-[0.25em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
-                  >
-                    {service.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </nav>
-      ) : null}
-
-      {services.length ? (
-        services.map((service, index) => (
-          <ServiceSection key={service.slug} service={service} tone={index % 2 === 0 ? 'surface' : 'paper'} />
-        ))
-      ) : (
-        <Section tone="surface" spacing="compact">
-          <Container width="wide">
+      <Section spacing="none" className="pb-(--space-section-compact)">
+        <Container width="wide">
+          {services.length ? (
+            <div className="grid gap-x-16 lg:grid-cols-[15rem_minmax(0,1fr)]">
+              <ServiceIndex
+                items={services.map((service) => ({
+                  slug: service.slug,
+                  title: service.title,
+                  groups: serviceGroups
+                    .filter((group) => service[group.key]?.length)
+                    .map((group) => ({ id: groupId(service.slug, group.key), label: group.heading })),
+                }))}
+              />
+              <div className="min-w-0 max-lg:pt-8">
+                {services.map((service) => (
+                  <ServiceSection key={service.slug} service={service} />
+                ))}
+              </div>
+            </div>
+          ) : (
             <p className="text-lead text-ink-muted">Services will be listed here soon.</p>
-          </Container>
-        </Section>
-      )}
+          )}
+        </Container>
+      </Section>
 
-      <ServiceCta tone={services.length % 2 === 0 ? 'surface' : 'paper'} />
+      <ServiceCta tone="surface" />
     </main>
   )
 }
