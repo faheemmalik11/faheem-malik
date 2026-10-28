@@ -48,6 +48,8 @@ export type SiteSettings = {
   calLink?: string
   resumeUrl?: string
   interests?: string[]
+  projectsDelivered?: number
+  clientsServed?: number
   currentFocus?: string
   personalMedia?: CaptionedImage[]
   socialLinks?: SocialLink[]

@@ -7,7 +7,6 @@ import { Arrow } from '@/components/primitives/arrow'
 import { MediaStage } from '@/components/site/media-stage'
 import { CaseFileStrip } from '@/components/site/case-file-strip'
 import { pixelFont } from '@/components/site/pixel-font'
-import { pixel } from '@/components/site/writing-journal'
 import { ReturnLink } from '@/components/site/return-link'
 import { caseStudyInteractive } from '@/components/case-studies/lead-visual'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
@@ -43,7 +42,6 @@ const yearOf = (project: ProjectCard) => {
   return Number.isNaN(year) ? null : year
 }
 
-const two = (n: number) => String(n).padStart(2, '0')
 
 /**
  * One project, treated as its own case file: a full-width band that changes tone with its
@@ -132,15 +130,6 @@ function Entry({ entry, index, total }: { entry: Entry; index: number; total: nu
   )
 }
 
-/** The years the set spans, for the dimension line under the introduction. */
-function spanOf(projects: ProjectCard[]) {
-  const years = projects.map(yearOf).filter((y): y is number => y !== null)
-  if (!years.length) return null
-  const first = Math.min(...years)
-  const last = Math.max(...years)
-  return first === last ? `${first}` : `${first} – ${last}`
-}
-
 export default async function ProjectsPage() {
   const projects = await getAllWork()
 
@@ -161,7 +150,6 @@ export default async function ProjectsPage() {
   }
 
   const total = projects.length
-  const range = spanOf(projects)
 
   return (
     <main id="main" className={pixelFont.variable}>
@@ -185,20 +173,6 @@ export default async function ProjectsPage() {
               </p>
             </div>
           </div>
-
-          {/* A dimension line: the whole set, measured. */}
-          {total ? (
-            <div aria-hidden className="mt-8 flex items-center gap-3 text-ink-subtle">
-              <span className="h-3 w-px bg-current" />
-              <span className="h-px flex-1 bg-line-strong" />
-              <span className={`${pixel} text-ink-muted`}>
-                {two(total)} {total === 1 ? 'project' : 'projects'}
-                {range ? ` · ${range}` : ''}
-              </span>
-              <span className="h-px flex-1 bg-line-strong" />
-              <span className="h-3 w-px bg-current" />
-            </div>
-          ) : null}
         </Container>
       </Section>
 

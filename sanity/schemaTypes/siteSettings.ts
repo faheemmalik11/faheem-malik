@@ -151,6 +151,20 @@ export default defineType({
       description: 'Genuine interests/obsessions that make you memorable.',
     }),
     defineField({
+      name: 'projectsDelivered',
+      title: 'Projects Delivered',
+      type: 'number',
+      description: 'Shown as a figure in the homepage hero. Leave blank to hide it.',
+      validation: (Rule) => Rule.integer().min(0),
+    }),
+    defineField({
+      name: 'clientsServed',
+      title: 'Clients Served',
+      type: 'number',
+      description: 'Shown as a figure in the homepage hero. Leave blank to hide it.',
+      validation: (Rule) => Rule.integer().min(0),
+    }),
+    defineField({
       name: 'currentFocus',
       title: 'Current Focus',
       type: 'text',

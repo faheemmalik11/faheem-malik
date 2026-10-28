@@ -118,6 +118,13 @@ export default async function HomePage() {
     }
   }
 
+  const certifications = journey.filter((entry) => entry.type === 'certification').length
+  const stats = [
+    { value: identity.projectsDelivered ?? 0, one: 'Project delivered', many: 'Projects delivered' },
+    { value: identity.clientsServed ?? 0, one: 'Client served', many: 'Clients served' },
+    { value: certifications, one: 'Certification', many: 'Certifications' },
+  ].filter((stat) => stat.value > 0)
+
   const heroActions = (
     <>
       <a href="#contact" className="btn min-w-40 justify-center">
@@ -179,7 +186,21 @@ export default async function HomePage() {
                   {statement}
                 </h1>
 
-                {identity.currentFocus ? (
+                {stats.length ? (
+                  <dl
+                    className="enter mt-8 grid max-w-xl grid-cols-3 divide-x divide-line border-t border-line pt-6 lg:mt-10"
+                    style={stagger(3)}
+                  >
+                    {stats.map((stat) => (
+                      <div key={stat.one} className="min-w-0 px-3 first:pl-0 sm:px-6">
+                        <dd className="font-serif text-[2.25rem] leading-none font-light text-ink italic tabular-nums sm:text-[3rem]">
+                          {stat.value}
+                        </dd>
+                        <dt className="label mt-2.5 max-sm:text-[0.6875rem] max-sm:tracking-[0.04em]">{stat.value === 1 ? stat.one : stat.many}</dt>
+                      </div>
+                    ))}
+                  </dl>
+                ) : identity.currentFocus ? (
                   <p className="enter mt-8 max-w-reading text-lead text-ink-muted lg:mt-10" style={stagger(3)}>
                     <MarkdownText text={identity.currentFocus} />
                   </p>

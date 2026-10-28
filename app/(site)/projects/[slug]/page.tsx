@@ -110,7 +110,7 @@ export default async function ProjectPage({ params }: Params) {
           <ReturnLink href="/projects" label="All projects" />
           {index >= 0 ? (
             <div className="mt-7">
-              <CaseFileStrip index={index} total={all.length} year={year} ruled={false} />
+              <CaseFileStrip index={index} total={all.length} year={year} />
             </div>
           ) : null}
           <h1 className="mt-6 max-w-[20ch] text-display font-medium text-ink">{project.title}</h1>

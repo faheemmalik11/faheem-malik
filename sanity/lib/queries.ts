@@ -80,6 +80,8 @@ export const siteSettingsQuery = defineQuery(/* groq */ `
     calLink,
     "resumeUrl": resumeFile.asset->url,
     interests,
+    projectsDelivered,
+    clientsServed,
     currentFocus,
     personalMedia,
     socialLinks[isVisible == true] {
