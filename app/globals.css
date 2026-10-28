@@ -503,8 +503,8 @@
   }
 
   .hero-grid {
-    --grid-line: color-mix(in oklab, var(--color-ink) 13%, transparent);
-    mask-image: radial-gradient(ellipse 85% 80% at 35% 40%, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0.4) 65%, transparent 100%);
+    --grid-line: color-mix(in oklab, var(--color-ink) 19%, transparent);
+    mask-image: radial-gradient(ellipse 90% 85% at 35% 40%, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0.55) 65%, transparent 100%);
   }
 
   .hero-grid-lit {

@@ -51,11 +51,7 @@ export default async function ProjectPage({ params }: Params) {
   if (!project) notFound()
 
   const year = yearOf(project)
-  const factLine = [
-    year ? String(year) : null,
-    project.isClientWork === undefined ? null : project.isClientWork ? 'Client' : 'Personal',
-    project.role ?? null,
-  ].filter((fact): fact is string => fact !== null)
+  const engagement = project.isClientWork === undefined ? null : project.isClientWork ? 'Client project' : 'Personal project'
   const techStack = project.techStack ?? []
 
   // The next project to look at, so a story ends with somewhere to go.
@@ -89,7 +85,7 @@ export default async function ProjectPage({ params }: Params) {
     project.repoUrl ? { href: project.repoUrl, label: 'Source repository' } : null,
   ].filter((link): link is { href: string; label: string } => link !== null)
 
-  const hasStory = techStack.length > 0 || externalLinks.length > 0 || !!project.storySections?.length
+  const hasStory = techStack.length > 0 || !!project.role || externalLinks.length > 0 || !!project.storySections?.length
   const hasMedia = !!videoSource || gallery.length > 0
   const hasTestimonials = !!project.testimonials?.length
   // Sections after the head alternate tone, counting only those that render.
@@ -114,7 +110,7 @@ export default async function ProjectPage({ params }: Params) {
           <ReturnLink href="/projects" label="All projects" />
           {index >= 0 ? (
             <div className="mt-7">
-              <CaseFileStrip index={index} total={all.length} year={year} />
+              <CaseFileStrip index={index} total={all.length} year={year} ruled={false} />
             </div>
           ) : null}
           <h1 className="mt-6 max-w-[20ch] text-display font-medium text-ink">{project.title}</h1>
@@ -123,7 +119,7 @@ export default async function ProjectPage({ params }: Params) {
               <MarkdownText text={project.tagline} />
             </p>
           ) : null}
-          {factLine.length ? <p className={`${pixel} mt-6 text-ink-muted`}>{factLine.join(' · ')}</p> : null}
+          {engagement ? <p className={`${pixel} mt-6 text-ink-muted`}>{engagement}</p> : null}
         </Container>
       </Section>
 
@@ -157,16 +153,22 @@ export default async function ProjectPage({ params }: Params) {
           <Container width="wide">
             <ChapterHead index="01" label="Case study" />
             <div className="mt-10 grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
-              {techStack.length || externalLinks.length ? (
+              {techStack.length || externalLinks.length || project.role ? (
                 <dl className="col-span-4 space-y-5 lg:col-span-3">
-                  {techStack.length ? (
+                  {project.role ? (
                     <div>
+                      <dt className="label">My role</dt>
+                      <dd className="mt-1.5 max-w-[34ch] text-small text-ink">{project.role}</dd>
+                    </div>
+                  ) : null}
+                  {techStack.length ? (
+                    <div className={project.role ? 'border-t border-line pt-5' : ''}>
                       <dt className="label">Built with</dt>
                       <dd className="meta mt-1.5 max-w-[30ch] text-ink">{techStack.join(' · ')}</dd>
                     </div>
                   ) : null}
                   {externalLinks.length ? (
-                    <div className={techStack.length ? 'border-t border-line pt-5' : ''}>
+                    <div className={techStack.length || project.role ? 'border-t border-line pt-5' : ''}>
                       <dt className="label">Links</dt>
                       <dd className="mt-2 space-y-1.5">
                         {externalLinks.map((link) => (

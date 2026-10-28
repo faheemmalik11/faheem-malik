@@ -355,7 +355,7 @@ function Trace({ title, events }: { title: string; events: TraceEvent[] }) {
 /** The page-level frame: the window on the page itself, with a grid that fades out behind it. */
 export function ShowcaseFrame({ children }: { children: ReactNode }) {
   return (
-    <figure className="relative isolate px-(--gutter) py-6 lg:px-0 lg:py-10">
+    <figure className="relative isolate px-(--gutter) py-3 lg:px-0 lg:py-1.5">
       <div
         aria-hidden
         className="pointer-events-none absolute -inset-x-16 -inset-y-10 -z-10 opacity-80 max-lg:hidden"
