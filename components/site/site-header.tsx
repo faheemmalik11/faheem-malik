@@ -15,8 +15,7 @@ export function SiteHeader({ name }: { name: string }) {
             href="/"
             className="group text-[15px] font-medium tracking-tight text-ink transition-colors duration-150 hover:text-accent lg:text-base"
           >
-            <BrandMark />
-            {name}
+            <BrandMark name={name} />
           </Link>
 
           <NavLinks />
