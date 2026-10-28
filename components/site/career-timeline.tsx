@@ -16,7 +16,6 @@ export type CareerEntry = {
   credentialUrl?: string
 }
 
-const pixel = 'font-[family-name:var(--font-pixel)] text-[1.25rem] leading-none tracking-[0.06em] uppercase'
 
 /**
  * A rail of roles and qualifications, newest first, read top to bottom as time running back.
@@ -27,7 +26,7 @@ const pixel = 'font-[family-name:var(--font-pixel)] text-[1.25rem] leading-none 
 export function CareerTimeline({ entries }: { entries: CareerEntry[] }) {
   return (
     <div className="max-w-[64rem] min-[120rem]:max-w-[80rem]">
-      <p aria-hidden className={`${pixel} flex items-center gap-3 text-accent`}>
+      <p aria-hidden className={`label flex items-center gap-3 text-accent`}>
         <span className="relative flex size-2.5 items-center justify-center">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent/50 motion-reduce:hidden" />
           <span className="relative size-1.5 rounded-full bg-accent" />
@@ -39,7 +38,7 @@ export function CareerTimeline({ entries }: { entries: CareerEntry[] }) {
           <Row key={entry.id} entry={entry} last={i === entries.length - 1} />
         ))}
       </ol>
-      <p aria-hidden className={`${pixel} mt-2 text-ink-subtle`}>
+      <p aria-hidden className={`label mt-2 text-ink-muted`}>
         Start
       </p>
     </div>
@@ -81,9 +80,9 @@ function Row({ entry, last }: { entry: CareerEntry; last: boolean }) {
       ) : null}
 
       {/* When, set where the eye starts, and for how long. */}
-      <p className={`${pixel} col-start-2 row-start-1 pt-6 text-ink lg:col-start-1 lg:pt-8 lg:text-right`}>
+      <p className={`label col-start-2 row-start-1 pt-6 text-ink lg:col-start-1 lg:pt-8 lg:text-right`}>
         {entry.dates}
-        {entry.length ? <span className="mt-2 block text-ink-subtle">{entry.length}</span> : null}
+        {entry.length ? <span className="mt-2 block text-ink-muted">{entry.length}</span> : null}
       </p>
 
       {/* The rail: a node per entry, the line between them warming towards the present. */}

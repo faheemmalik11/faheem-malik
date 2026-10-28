@@ -9,8 +9,6 @@ import { AboutServices, type ServiceEntry } from '@/components/site/about-servic
 import { CareerTimeline, type CareerEntry } from '@/components/site/career-timeline'
 import { SectionNav } from '@/components/site/section-nav'
 import { SkillsExplorer } from '@/components/site/skills-explorer'
-import { pixelFont } from '@/components/site/pixel-font'
-import { pixel } from '@/components/site/writing-journal'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { getIdentity, getJourney, getServiceList, getSkillList, usingFixtures } from '@/lib/dev-content'
 import type { JourneyEntry } from '@/sanity/lib/types'
@@ -162,7 +160,7 @@ export default async function AboutPage() {
   return (
     <>
       <SectionNav sections={chapters} />
-      <main id="main" className={pixelFont.variable}>
+      <main id="main">
         {/*
           ABOUT
           Who, where and what for, in one place: a portrait hung like a plate with its caption,
@@ -184,7 +182,7 @@ export default async function AboutPage() {
                     )}
                   </div>
                 </div>
-                <figcaption className={`${pixel} mt-5 flex items-center justify-between gap-4 text-ink-muted`}>
+                <figcaption className={`label mt-5 flex items-center justify-between gap-4 text-ink-muted`}>
                   <span>Fig. 01</span>
                   {identity.location ? <span className="truncate text-ink">{identity.location}</span> : null}
                 </figcaption>
@@ -192,7 +190,7 @@ export default async function AboutPage() {
 
               <div className="col-span-4 lg:col-span-8">
                 <p id="about-intro" className="label flex items-center gap-3">
-                  <span aria-hidden className="tabular-nums text-ink-subtle">01</span>
+                  <span aria-hidden className="tabular-nums text-ink-muted">01</span>
                   About
                   <span aria-hidden className="h-px flex-1 bg-line-strong" />
                 </p>
@@ -215,13 +213,13 @@ export default async function AboutPage() {
                   <dl className="space-y-6 self-start">
                     {identity.location ? (
                       <div>
-                        <dt className={`${pixel} text-ink-subtle`}>Based in</dt>
+                        <dt className={`label text-ink-muted`}>Based in</dt>
                         <dd className="meta mt-2 text-ink">{identity.location}</dd>
                       </div>
                     ) : null}
                     {identity.currentFocus ? (
                       <div>
-                        <dt className={`${pixel} flex items-center gap-2 text-ink-subtle`}>
+                        <dt className={`label flex items-center gap-2 text-ink-muted`}>
                           <span aria-hidden className="size-1.5 rounded-full bg-accent" />
                           Right now
                         </dt>
@@ -232,7 +230,7 @@ export default async function AboutPage() {
                     ) : null}
                     {identity.interests?.length ? (
                       <div>
-                        <dt className={`${pixel} text-ink-subtle`}>Away from the keyboard</dt>
+                        <dt className={`label text-ink-muted`}>Away from the keyboard</dt>
                         <dd className="meta mt-2 text-ink">{identity.interests.join(' / ')}</dd>
                       </div>
                     ) : null}

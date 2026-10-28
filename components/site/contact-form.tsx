@@ -58,7 +58,7 @@ function Field({
 // keeps the site's outline and adds a soft accent wash; an invalid field keeps a firm
 // edge in the error tone until it is corrected.
 const inputClass =
-  'w-full rounded-[2px] border border-line-strong bg-white px-3.5 py-3 text-body text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-ink-subtle hover:border-ink-subtle focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_10%,transparent)] focus-visible:outline-offset-1 aria-[invalid=true]:border-accent-strong'
+  'w-full rounded-[2px] border border-line-strong bg-white px-3.5 py-3 text-body text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-ink-muted hover:border-ink-subtle focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_10%,transparent)] focus-visible:outline-offset-1 aria-[invalid=true]:border-accent-strong'
 
 /**
  * The contact form. Progressive by construction: a plain form posting to a server

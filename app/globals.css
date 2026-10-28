@@ -14,9 +14,10 @@
   --color-surface: #f3f1ec;
   --color-surface-strong: #e9e5dc;
 
-  /* Text. All three pass WCAG AA on paper and on surface. */
+  /* Text. Only two tones exist: full ink, and a dark secondary that passes WCAG AAA. */
   --color-ink: #1a1917;
-  --color-ink-muted: #5c5952;
+  --color-ink-muted: #3d3a35;
+  /* Decorative marks only (dots, crop marks, borders). Never for text. */
   --color-ink-subtle: #716c63;
 
   /* Hairlines, deliberately quiet. */
@@ -26,6 +27,10 @@
   /* A single accent, used for links and emphasis — not for decoration. */
   --color-accent: #15605c;
   --color-accent-strong: #0e4542;
+
+  --color-positive: #1d6b4c;
+  --color-warning: #8a5d12;
+  --color-danger: #9f3a2c;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -65,9 +70,17 @@
   --text-small: 0.9375rem;
   --text-small--line-height: 1.6;
 
-  --text-label: 0.8125rem;
-  --text-label--line-height: 1.3;
-  --text-label--letter-spacing: 0.07em;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.5;
+
+  --text-title: clamp(1.25rem, 2vw, 1.75rem);
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.01em;
+
+  --text-stat: clamp(2.25rem, 4vw, 3rem);
+  --text-stat--line-height: 1;
+
+  --tracking-label: 0.07em;
 
   /* Content widths. `reading` is a measure for long-form text; `wide` is for visual
      moments that should break out of the reading column. Named `reading` rather than
@@ -79,6 +92,10 @@
 }
 
 :root {
+  /* Every size is in rem, so scaling the root scales type, spacing and containers
+     together. Up to 1536px nothing changes; beyond it the whole page grows smoothly. */
+  font-size: clamp(1rem, 1rem + (100vw - 96rem) * 0.006, 1.375rem);
+
   /* Page gutters. Mobile keeps a 16px edge; larger screens get real margin. */
   --gutter: 1rem;
 
@@ -187,8 +204,8 @@
  */
 @utility meta {
   font-family: var(--font-mono);
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-muted);
 }
@@ -196,9 +213,9 @@
 /* Metadata and eyebrow labels. */
 @utility label {
   font-family: var(--font-mono);
-  font-size: var(--text-label);
-  line-height: var(--text-label--line-height);
-  letter-spacing: var(--text-label--letter-spacing);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--color-ink-muted);
 }
@@ -264,10 +281,10 @@
 
   & .code-block-label {
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
+    font-size: var(--text-caption);
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--color-ink-subtle);
+    color: var(--color-ink-muted);
     padding: 0.5rem 1rem;
     border-block-end: 1px solid var(--color-line);
   }
@@ -276,7 +293,7 @@
     /* Shiki sets its theme background inline; the block keeps the site's surface. */
     background-color: transparent !important;
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     line-height: 1.7;
     color: var(--color-ink);
     padding: 1rem;
@@ -375,7 +392,7 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    font-size: var(--text-small);
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
@@ -463,7 +480,7 @@
     background-color: transparent;
     color: var(--color-ink-muted);
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     font-weight: 400;
   }
 
@@ -472,7 +489,7 @@
     cursor: not-allowed;
     border-color: var(--color-line-strong);
     background-color: var(--color-surface);
-    color: var(--color-ink-subtle);
+    color: var(--color-ink-muted);
   }
 
   .btn:disabled::before {

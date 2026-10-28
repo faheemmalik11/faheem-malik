@@ -22,7 +22,7 @@ export function ChapterHead({
 }) {
   return (
     <div className="flex items-center gap-3 sm:gap-4">
-      <span aria-hidden className="label tabular-nums text-ink-subtle">
+      <span aria-hidden className="label tabular-nums text-ink-muted">
         {index}
       </span>
       <h2 id={id} className="label text-ink">

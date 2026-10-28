@@ -235,8 +235,8 @@ function ProgressView({ selection }: { selection: Selection }) {
   }
   return (
     <div className="flex flex-1 flex-col gap-4 px-4 py-3.5 @xl:px-5">
-      <p className="text-[13px] font-medium text-ink">
-        {player.name} <span className="font-normal text-ink-subtle">· {player.group}</span>
+      <p className="text-caption font-medium text-ink">
+        {player.name} <span className="font-normal text-ink-muted">· {player.group}</span>
       </p>
       <Stats
         items={[
@@ -251,10 +251,10 @@ function ProgressView({ selection }: { selection: Selection }) {
         caption={`Sessions per week for ${player.name}, last eight weeks`}
       />
       <div className="mt-auto">
-        <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-subtle">Matches · Highlightly</p>
+        <p className="font-mono text-caption uppercase tracking-label text-ink-muted">Matches · Highlightly</p>
         <ul className="mt-1.5 space-y-1">
           {record.results.map((result) => (
-            <li key={result.opponent} className="flex items-baseline justify-between gap-3 text-[12px]">
+            <li key={result.opponent} className="flex items-baseline justify-between gap-3 text-caption">
               <span className="truncate text-ink-muted">{result.opponent}</span>
               <span className="shrink-0 font-mono tabular-nums text-ink">
                 {result.score}{' '}

@@ -26,7 +26,7 @@ export function NavLinks() {
             <Link
               href={link.href}
               aria-current={current ? 'page' : undefined}
-              className="group relative inline-block py-1 text-[14px] text-ink-muted transition-colors duration-150 hover:text-ink active:text-accent aria-[current=page]:text-ink lg:text-[15px]"
+              className="group relative inline-block py-1 text-small text-ink-muted transition-colors duration-150 hover:text-ink active:text-accent aria-[current=page]:text-ink lg:text-small"
             >
               {link.label}
               {/*

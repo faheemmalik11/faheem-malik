@@ -189,7 +189,7 @@ function Extraction({ invoice }: { invoice: Invoice }) {
 
   return (
     <div className="flex flex-1 flex-col gap-4 px-4 py-3.5 @xl:px-5">
-      <p className="flex items-center gap-2 font-mono text-[11px] text-ink-subtle">
+      <p className="flex items-center gap-2 font-mono text-caption text-ink-muted">
         <span className={toneText.positive}>✓ parsed</span>
         <span aria-hidden>·</span>
         {flagged.length ? (
@@ -228,10 +228,10 @@ function FieldRow({ field, active, onHover }: { field: Field; active: boolean; o
         active ? 'bg-paper' : ''
       }`}
     >
-      <dt className="text-[12px] text-ink-subtle">{field.label}</dt>
-      <dd className={`truncate text-[13px] font-medium ${low ? toneText.warning : 'text-ink'}`}>{field.value}</dd>
+      <dt className="text-caption text-ink-muted">{field.label}</dt>
+      <dd className={`truncate text-caption font-medium ${low ? toneText.warning : 'text-ink'}`}>{field.value}</dd>
       <dd
-        className={`font-mono text-[11px] tabular-nums ${low ? toneText.warning : 'text-ink-subtle'}`}
+        className={`font-mono text-caption tabular-nums ${low ? toneText.warning : 'text-ink-muted'}`}
         aria-label={`confidence ${Math.round(field.confidence * 100)} percent`}
       >
         {field.confidence.toFixed(2)}
@@ -249,7 +249,7 @@ function DocumentSketch({ invoice, highlight }: { invoice: Invoice; highlight: F
   return (
     <div
       aria-hidden
-      className="mt-auto rounded-[3px] border border-line bg-paper/70 p-3 font-mono text-[9px] leading-none text-ink-subtle"
+      className="mt-auto rounded-[3px] border border-line bg-paper/70 p-3 font-mono text-caption leading-none text-ink-muted"
     >
       <div className="flex justify-between gap-3">
         <div className={`space-y-1 p-1 ${box('vendor')}`}>
@@ -267,7 +267,7 @@ function DocumentSketch({ invoice, highlight }: { invoice: Invoice; highlight: F
         <div className="h-1 w-3/5 rounded-full bg-ink/10" />
       </div>
       <div className="mt-3 flex justify-end">
-        <span className={`p-1 text-[10px] text-ink ${box('total')}`}>{invoice.total.value}</span>
+        <span className={`p-1 text-caption text-ink ${box('total')}`}>{invoice.total.value}</span>
       </div>
     </div>
   )

@@ -6,7 +6,6 @@ import { Section } from '@/components/primitives/section'
 import { Arrow } from '@/components/primitives/arrow'
 import { MediaStage } from '@/components/site/media-stage'
 import { CaseFileStrip } from '@/components/site/case-file-strip'
-import { pixelFont } from '@/components/site/pixel-font'
 import { ReturnLink } from '@/components/site/return-link'
 import { caseStudyInteractive } from '@/components/case-studies/lead-visual'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
@@ -92,7 +91,7 @@ function Entry({ entry, index, total }: { entry: Entry; index: number; total: nu
                 <div className="crop-reveal [--crop-gap:4px]">
                   <MediaStage>{interactive}</MediaStage>
                 </div>
-                <p className="label mt-4 flex items-center gap-2.5 text-ink-subtle">
+                <p className="label mt-4 flex items-center gap-2.5 text-ink-muted">
                   <span aria-hidden className="size-1.5 rounded-full bg-accent" />
                   Live case study · double-click to open
                 </p>
@@ -152,7 +151,7 @@ export default async function ProjectsPage() {
   const total = projects.length
 
   return (
-    <main id="main" className={pixelFont.variable}>
+    <main id="main">
       {/*
         INTRODUCTION
         Set like the title block of a drawing sheet: the claim, and a dimension line under it

@@ -87,14 +87,14 @@ function Author({ item }: { item: TestimonialItem }) {
         {avatarUrl ? (
           <Image src={avatarUrl} alt="" fill sizes="40px" className="object-cover" />
         ) : (
-          <span aria-hidden className="font-mono text-[12px] tracking-[0.04em] text-ink-muted">
+          <span aria-hidden className="font-mono text-caption tracking-label text-ink-muted">
             {initials(testimonial.authorName)}
           </span>
         )}
       </span>
       <span className="min-w-0">
         <span className="block text-small font-medium text-ink">{testimonial.authorName}</span>
-        {role ? <span className="meta block text-[13px]">{role}</span> : null}
+        {role ? <span className="meta block text-caption">{role}</span> : null}
       </span>
     </div>
   )
@@ -111,7 +111,7 @@ function TestimonialCard({ item, count }: { item: TestimonialItem; count: number
   return (
     <figure className="flex h-full flex-col">
       <div className="flex items-start justify-between gap-4">
-        <span aria-hidden className="-mt-2 h-9 font-serif text-[4rem] leading-none text-accent italic">
+        <span aria-hidden className="-mt-2 h-9 font-serif text-display leading-none text-accent italic">
           &ldquo;
         </span>
         {typeof testimonial.rating === 'number' ? <Rating value={testimonial.rating} /> : null}
@@ -145,7 +145,7 @@ function TestimonialCard({ item, count }: { item: TestimonialItem; count: number
               )
             ) : null}
             {source && date ? <span aria-hidden className="text-line-strong">·</span> : null}
-            {date ? <span className="text-ink-subtle">{date}</span> : null}
+            {date ? <span className="text-ink-muted">{date}</span> : null}
           </p>
         ) : null}
       </figcaption>

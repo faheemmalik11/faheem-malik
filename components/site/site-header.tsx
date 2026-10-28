@@ -13,7 +13,7 @@ export function SiteHeader({ name }: { name: string }) {
         <nav aria-label="Primary" className="flex items-center justify-between gap-6">
           <Link
             href="/"
-            className="group text-[15px] font-medium tracking-tight text-ink transition-colors duration-150 hover:text-accent lg:text-base"
+            className="group text-small font-medium tracking-tight text-ink transition-colors duration-150 hover:text-accent lg:text-body"
           >
             <BrandMark name={name} />
           </Link>

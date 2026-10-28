@@ -58,7 +58,7 @@ export function TestimonialQuote({
       >
         <div className="p-6 sm:p-10">
           <div className="flex items-start justify-between gap-6">
-            <span aria-hidden className="-mt-2 h-9 font-serif text-[4rem] leading-none text-accent italic">
+            <span aria-hidden className="-mt-2 h-9 font-serif text-display leading-none text-accent italic">
               &ldquo;
             </span>
             <button type="button" className="btn btn-quiet" onClick={() => dialog.current?.close()}>

@@ -78,7 +78,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
                       <span className="transition-colors duration-200 group-hover:text-ink">{formatWritingDate(item.publishedAt)}</span>
                       <span className="label text-accent">{item.hasVideo ? 'Video' : item.source === 'native' ? 'Essay' : (sourceNames[item.source] ?? item.source)}</span>
                     </p>
-                    <h3 className="mt-3 max-w-[30ch] text-h3 font-medium text-ink lg:text-[1.75rem] lg:leading-[1.2]">
+                    <h3 className="mt-3 max-w-[30ch] text-h3 font-medium text-ink lg:text-title">
                       {href ? (
                         <Link
                           href={href}
@@ -251,7 +251,7 @@ export function HomeConnection({
             >
               {link.label}
               <span className="sr-only"> (opens in a new tab)</span>
-              <Arrow direction="up-right" className="group-arrow text-ink-subtle transition-[color,transform] group-hover:text-accent" />
+              <Arrow direction="up-right" className="group-arrow text-ink-muted transition-[color,transform] group-hover:text-accent" />
             </a>
           </li>
         ))}

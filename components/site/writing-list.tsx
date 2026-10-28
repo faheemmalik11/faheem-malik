@@ -83,7 +83,7 @@ export function WritingList({ items, showExcerpt = false }: { items: WritingItem
                 {formatWritingDate(item.publishedAt)}
               </span>
               <div className="col-span-4 lg:col-span-7">
-                <h3 className="max-w-[34ch] text-h3 font-medium text-ink lg:text-[1.75rem] lg:leading-[1.2]">
+                <h3 className="max-w-[34ch] text-h3 font-medium text-ink lg:text-title">
                   {/* The shift lives on an inner span: a transform on any ancestor of the
                       link would shrink its stretched hit area to that ancestor. Block, not
                       inline-block, so the row still aligns on the title's first line. */}
@@ -111,7 +111,7 @@ export function WritingList({ items, showExcerpt = false }: { items: WritingItem
                 {href ? (
                   <Arrow
                     direction={external ? 'up-right' : 'right'}
-                    className="group-arrow text-ink-subtle transition-[color,transform] group-hover:text-accent"
+                    className="group-arrow text-ink-muted transition-[color,transform] group-hover:text-accent"
                   />
                 ) : null}
               </span>

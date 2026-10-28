@@ -6,8 +6,7 @@ import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, Plate } from '@/components/site/project-media'
 import { RichText } from '@/components/site/rich-text'
 import { VideoFrame, resolveVideoSource } from '@/components/site/project-video'
-import { pixelFont } from '@/components/site/pixel-font'
-import { isoDate, pixel } from '@/components/site/writing-journal'
+import { isoDate } from '@/components/site/writing-journal'
 import { StructuredData, compact } from '@/components/site/structured-data'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site-config'
@@ -95,7 +94,7 @@ export default async function PostPage({ params }: Params) {
           <dt className="sr-only">Tags</dt>
           <dd className="space-y-1.5">
             {post.tags.map((tag) => (
-              <span key={tag} className="block text-ink-subtle">
+              <span key={tag} className="block text-ink-muted">
                 #{tag}
               </span>
             ))}
@@ -106,7 +105,7 @@ export default async function PostPage({ params }: Params) {
   )
 
   return (
-    <main id="main" className={pixelFont.variable}>
+    <main id="main">
       <StructuredData data={schema} />
       <Section spacing="none" as="div" className="pt-8 pb-14 lg:pt-8 lg:pb-20">
         <Container width="wide">
@@ -115,7 +114,7 @@ export default async function PostPage({ params }: Params) {
           <article className="mt-8 grid gap-x-10 gap-y-6 lg:mt-10 lg:grid-cols-[11rem_minmax(0,1fr)] xl:gap-x-14">
             {/* The notebook margin: facts about the piece, held in view beside a long read. */}
             <aside className="relative lg:border-r lg:border-line-strong lg:pr-6">
-              <dl className={`${pixel} flex flex-wrap gap-x-5 gap-y-2 text-ink-muted lg:sticky lg:top-24 lg:block lg:space-y-3`}>
+              <dl className={`label flex flex-wrap gap-x-5 gap-y-2 text-ink-muted lg:sticky lg:top-24 lg:block lg:space-y-3`}>
                 {facts}
               </dl>
               <span
@@ -138,7 +137,7 @@ export default async function PostPage({ params }: Params) {
                   <VideoFrame source={video} label={post.video?.caption ?? `${post.title} video`} posterUrl={posterUrl} />
                   {post.video?.caption ? (
                     <figcaption className="mt-3 flex items-baseline gap-4 border-t border-line pt-3">
-                      <span className={`${pixel} shrink-0 text-accent`}>&#9654; Fig. 01</span>
+                      <span className={`label shrink-0 text-accent`}>&#9654; Fig. 01</span>
                       <span className="meta">{post.video.caption}</span>
                     </figcaption>
                   ) : null}
@@ -154,7 +153,7 @@ export default async function PostPage({ params }: Params) {
               {post.body?.length ? (
                 <div className={video ? 'mt-12 lg:mt-14' : 'mt-10 lg:mt-12'}>
                   {video ? (
-                    <p className={`${pixel} mb-8 flex items-center gap-4 text-ink-muted`}>
+                    <p className={`label mb-8 flex items-center gap-4 text-ink-muted`}>
                       Commentary
                       <span aria-hidden className="h-px flex-1 bg-line-strong" />
                     </p>
@@ -170,7 +169,7 @@ export default async function PostPage({ params }: Params) {
                       aria-hidden
                       className="absolute inset-y-0 -inset-x-4 -z-10 opacity-0 bg-surface transition-opacity duration-150 group-hover/s:opacity-100 group-focus-visible/s:opacity-100"
                     />
-                    <span className={`${pixel} text-ink-subtle transition-colors duration-200 group-hover/s:text-accent`}>Appendix</span>
+                    <span className={`label text-ink-muted transition-colors duration-200 group-hover/s:text-accent`}>Appendix</span>
                     <span className="label text-ink">Transcript</span>
                     <span className="meta ml-auto">{transcriptWords.toLocaleString('en-GB')} words</span>
                     <span
@@ -191,7 +190,7 @@ export default async function PostPage({ params }: Params) {
 
               {/* Tags live in the margin on wide screens; on narrow ones they close the piece. */}
               {post.tags?.length ? (
-                <ul className={`${pixel} mt-10 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-5 text-ink-subtle lg:hidden`}>
+                <ul className={`label mt-10 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-5 text-ink-muted lg:hidden`}>
                   {post.tags.map((tag) => (
                     <li key={tag}>#{tag}</li>
                   ))}
@@ -204,7 +203,7 @@ export default async function PostPage({ params }: Params) {
 
       <Section tone="surface" spacing="none" className="border-t border-line-strong py-7">
         <Container width="wide">
-          <p className={`${pixel} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-ink-subtle`}>
+          <p className={`label flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-ink-muted`}>
             <span>End of entry</span>
             <ReturnLink href="/writing" label="All writing" />
           </p>

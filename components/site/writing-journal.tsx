@@ -12,8 +12,6 @@ const sourceLabels: Record<string, string> = {
   linkedin: 'LinkedIn',
 }
 
-/** Bitmap-flavoured small caps for dates and notes. Needs `pixelFont.variable` on an ancestor. */
-export const pixel = 'font-[family-name:var(--font-pixel)] text-[1.25rem] leading-none tracking-[0.06em] uppercase'
 
 /** `2025-06-12`: calendar dates are read and printed in UTC so a time zone cannot move them. */
 export function isoDate(iso: string) {
@@ -30,7 +28,7 @@ export const entryNumber = (n: number) => `No. ${String(n).padStart(2, '0')}`
 export function RuleLabel({ children }: { children: ReactNode }) {
   return (
     <div className="border-t border-line-strong pt-4">
-      <p className={`${pixel} text-ink-muted`}>{children}</p>
+      <p className={`label text-ink-muted`}>{children}</p>
     </div>
   )
 }
@@ -39,7 +37,7 @@ export function RuleLabel({ children }: { children: ReactNode }) {
 function Meta({ item, number, minutes }: { item: WritingItem; number: number; minutes?: number | null }) {
   const showSource = !(item.hasVideo && item.source === 'native')
   return (
-    <p className={`${pixel} flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted`}>
+    <p className={`label flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted`}>
       <span className="text-ink transition-colors duration-200 group-hover:text-accent">{entryNumber(number)}</span>
       <time dateTime={isoDate(item.publishedAt)}>{isoDate(item.publishedAt)}</time>
       {showSource ? (
@@ -62,7 +60,7 @@ function Thumb({ children, className = '' }: { children: ReactNode; className?: 
     <div className={`crop-reveal [--crop-gap:6px] [--crop-size:8px] ${className}`}>
       <div className="relative aspect-video w-full overflow-hidden border border-line-strong bg-surface">
         <div className="absolute inset-0 transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.04]">{children}</div>
-        <span aria-hidden className={`${pixel} absolute bottom-0 left-0 bg-ink px-2.5 py-1.5 text-paper`}>
+        <span aria-hidden className={`label absolute bottom-0 left-0 bg-ink px-2.5 py-1.5 text-paper`}>
           &#9654; Video
         </span>
       </div>
@@ -172,7 +170,7 @@ export function JournalRow({ item, number, thumb }: { item: WritingItem; number:
         ) : href ? (
           <Arrow
             direction={external ? 'up-right' : 'right'}
-            className="group-arrow text-ink-subtle transition-[color,transform] group-hover:text-accent max-lg:hidden"
+            className="group-arrow text-ink-muted transition-[color,transform] group-hover:text-accent max-lg:hidden"
           />
         ) : null}
       </div>

@@ -5,12 +5,10 @@ import type { ReactNode } from 'react'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
-import { pixelFont } from '@/components/site/pixel-font'
 import {
   JournalLead,
   JournalRow,
   RuleLabel,
-  pixel,
 } from '@/components/site/writing-journal'
 import { buildMetadata } from '@/lib/seo'
 import { getIdentity, getNativePost, getWritingItems, usingFixtures } from '@/lib/dev-content'
@@ -79,7 +77,7 @@ export default async function WritingPage() {
   const minutes = words ? Math.max(1, Math.round(words / WORDS_PER_MINUTE)) : null
 
   return (
-    <main id="main" className={pixelFont.variable}>
+    <main id="main">
       {/* Same title block as the Work page. */}
       <Section spacing="none" as="header" className="pt-8 pb-8 lg:pt-8 lg:pb-9">
         <Container width="wide">
@@ -110,7 +108,7 @@ export default async function WritingPage() {
       ) : (
         <Section spacing="spacious" className="border-t border-line-strong">
           <Container width="wide">
-            <p className={`${pixel} text-ink-muted`}>Nothing has been published yet.</p>
+            <p className={`label text-ink-muted`}>Nothing has been published yet.</p>
           </Container>
         </Section>
       )}
@@ -133,7 +131,7 @@ export default async function WritingPage() {
       {total ? (
         <Section tone="surface" spacing="none" className="border-t border-line-strong py-8">
           <Container width="wide">
-            <p className={`${pixel} text-ink-subtle`}>
+            <p className={`label text-ink-muted`}>
               End of index · {total === 1 ? '1 entry' : `${total} entries`}
             </p>
           </Container>

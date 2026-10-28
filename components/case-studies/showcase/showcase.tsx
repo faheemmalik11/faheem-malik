@@ -14,15 +14,7 @@ import type { Panel as PanelSpec, Row, Selection, ShowcaseConfig, Stage, TraceEv
 /** Matches Tailwind's `@3xl` (48rem): below it the window shows one stage at a time. */
 const COMPACT_BELOW = 768
 
-/*
- * The window sets most of its detail in 11–12px labels, where the page's muted greys read
- * as washed out on white. Inside the window the same tokens resolve a step darker; layout,
- * the colours of meaning and the accent are untouched. Inline because Tailwind drops a
- * stylesheet rule that only redeclares its own theme variables.
- */
-export const legibleTokens = {
-  '--color-ink-muted': '#3d3a35',
-  '--color-ink-subtle': '#4f4b45',
+export const windowTokens = {
   '--color-line': '#d8d1c5',
 }
 
@@ -55,7 +47,7 @@ export function Showcase({ config }: { config: ShowcaseConfig }) {
     <div
       ref={root}
       className="@container relative overflow-hidden rounded-md border border-line-strong bg-white text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
-      style={{ '--sc-accent': config.theme.accent, ...legibleTokens } as CSSProperties}
+      style={{ '--sc-accent': config.theme.accent, ...windowTokens } as CSSProperties}
     >
       <p className="sr-only">{config.description}</p>
       <TitleBar window={config.window} />
@@ -75,9 +67,9 @@ export function Showcase({ config }: { config: ShowcaseConfig }) {
 
       <p
         aria-live="polite"
-        className="flex min-h-[4.25rem] items-start gap-3 border-b border-line bg-paper/60 px-4 py-3 text-[13px] leading-relaxed text-ink-muted @xl:min-h-[3.25rem] @xl:px-6"
+        className="flex min-h-[4.25rem] items-start gap-3 border-b border-line bg-paper/60 px-4 py-3 text-caption leading-relaxed text-ink-muted @xl:min-h-[3.25rem] @xl:px-6"
       >
-        <span className="mt-[3px] shrink-0 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-subtle">
+        <span className="mt-[3px] shrink-0 font-mono text-caption uppercase tracking-label text-ink-muted">
           {described ? described.command : 'flow'}
         </span>
         <span>{described ? described.detail : config.intro}</span>
@@ -111,20 +103,20 @@ function TitleBar({ window }: { window: ShowcaseConfig['window'] }) {
         <span className="size-[9px] rounded-full bg-line-strong" />
         <span className="size-[9px] rounded-full bg-line-strong" />
       </span>
-      <span className="font-mono text-[13px] text-ink">{window.title}</span>
+      <span className="font-mono text-caption text-ink">{window.title}</span>
       {window.context ? (
         <span className="ml-auto hidden items-center gap-2 @xl:flex">
-          <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-subtle">
+          <span className="font-mono text-caption uppercase tracking-label text-ink-muted">
             {window.context.label}
           </span>
-          <span className="rounded-[3px] border border-line px-2 py-0.5 font-mono text-[12px] text-ink">
+          <span className="rounded-[3px] border border-line px-2 py-0.5 font-mono text-caption text-ink">
             {window.context.value}
           </span>
         </span>
       ) : null}
       {window.status ? (
         <span
-          className={`ml-auto flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] ${
+          className={`ml-auto flex items-center gap-1.5 font-mono text-caption uppercase tracking-label ${
             window.context ? '@xl:ml-3' : ''
           } ${toneText[window.status.tone]}`}
         >
@@ -185,19 +177,19 @@ function StageRail({
             </span>
             <span className="min-w-0">
               <span
-                className={`block font-mono text-[13px] ${isActive ? 'text-(--sc-accent)' : 'text-ink'} ${
+                className={`block font-mono text-caption ${isActive ? 'text-(--sc-accent)' : 'text-ink'} ${
                   isShown ? '@max-3xl:text-(--sc-accent)' : ''
                 }`}
               >
                 {stage.command}
               </span>
-              <span className="mt-0.5 block text-[12px] leading-snug text-ink-subtle">{stage.summary}</span>
+              <span className="mt-0.5 block text-caption leading-snug text-ink-muted">{stage.summary}</span>
             </span>
             {index < stages.length - 1 ? (
               // The arrow between stages stays visible without motion: the order is the point.
               <span
                 aria-hidden
-                className="absolute right-0 top-1/2 z-10 hidden translate-x-1/2 -translate-y-1/2 bg-white px-0.5 font-mono text-[12px] text-ink-subtle @3xl:block"
+                className="absolute right-0 top-1/2 z-10 hidden translate-x-1/2 -translate-y-1/2 bg-white px-0.5 font-mono text-caption text-ink-muted @3xl:block"
               >
                 →
               </span>
@@ -237,17 +229,17 @@ function Panel({
         position % 2 === 1 ? '@3xl:border-l' : ''
       } ${lastRowOnLaptop ? '' : '@3xl:border-b @5xl:border-b-0'} ${position > 0 ? '@5xl:border-l' : ''} ${
         hiddenOnMobile ? '@max-3xl:hidden' : ''
-      } ${dimmed ? '@3xl:opacity-45 @3xl:hover:opacity-100 @3xl:focus-within:opacity-100' : ''}`}
+      } ${dimmed ? '@3xl:opacity-70 @3xl:hover:opacity-100 @3xl:focus-within:opacity-100' : ''}`}
     >
       <header
         className={`flex items-center justify-between gap-2 border-b border-line px-4 py-2.5 transition-colors duration-150 @xl:px-5 ${
           previewed ? accentWash : ''
         }`}
       >
-        <h3 id={headingId} className="font-mono text-[11px] font-normal uppercase tracking-[0.07em] text-ink-muted">
+        <h3 id={headingId} className="font-mono text-caption font-normal uppercase tracking-label text-ink-muted">
           {panel.title}
         </h3>
-        <span className="flex items-center gap-2 font-mono text-[11px] tabular-nums text-ink-subtle">
+        <span className="flex items-center gap-2 font-mono text-caption tabular-nums text-ink-muted">
           {panel.tag ? (
             <span className={`rounded-[3px] px-1.5 py-px text-(--sc-accent) ${accentWash}`}>{panel.tag}</span>
           ) : null}
@@ -287,30 +279,30 @@ function RowList({ rows, selection }: { rows: Row[]; selection: Selection }) {
             >
               {row.mark ? <MarkIcon mark={row.mark} /> : null}
               {row.icon && !row.mark ? (
-                <span className={isFocus ? 'text-(--sc-accent)' : 'text-ink-subtle'}>
+                <span className={isFocus ? 'text-(--sc-accent)' : 'text-ink-muted'}>
                   <Icon name={row.icon} className="size-3.5" />
                 </span>
               ) : null}
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-3">
                   <span
-                    className={`truncate ${row.titleMono ? 'font-mono text-[12.5px]' : 'text-[13px] font-medium'} text-ink`}
+                    className={`truncate ${row.titleMono ? 'font-mono text-caption' : 'text-caption font-medium'} text-ink`}
                   >
                     {row.title}
                   </span>
                   {row.meta ? (
-                    <span className={`shrink-0 font-mono text-[11px] tabular-nums ${toneText[row.metaTone ?? 'muted']}`}>
+                    <span className={`shrink-0 font-mono text-caption tabular-nums ${toneText[row.metaTone ?? 'muted']}`}>
                       {row.meta}
                     </span>
                   ) : null}
                 </span>
                 {row.subtitle || row.status || (inThread && row.linkLabel) ? (
                   <span className="mt-0.5 flex items-center justify-between gap-3">
-                    <span className={`truncate text-[12px] ${row.status ? toneText[row.status.tone] : 'text-ink-muted'}`}>
+                    <span className={`truncate text-caption ${row.status ? toneText[row.status.tone] : 'text-ink-muted'}`}>
                       {row.status?.label ?? row.subtitle}
                     </span>
                     {inThread && row.linkLabel ? (
-                      <span className="shrink-0 font-mono text-[10px] text-(--sc-accent)">↔ {row.linkLabel}</span>
+                      <span className="shrink-0 font-mono text-caption text-(--sc-accent)">↔ {row.linkLabel}</span>
                     ) : null}
                   </span>
                 ) : null}
@@ -331,7 +323,7 @@ function RowList({ rows, selection }: { rows: Row[]; selection: Selection }) {
 function Trace({ title, events }: { title: string; events: TraceEvent[] }) {
   return (
     <div className="border-t border-line px-4 py-4 @xl:px-6">
-      <p className="font-mono text-[11px] uppercase tracking-[0.07em] text-ink-muted">{title}</p>
+      <p className="font-mono text-caption uppercase tracking-label text-ink-muted">{title}</p>
       <ol className="mt-3 grid gap-x-4 gap-y-3 @sm:grid-cols-2 @5xl:grid-cols-4">
         {events.map((event) => (
           <li key={event.name} className="flex min-w-0 gap-2.5">
@@ -342,8 +334,8 @@ function Trace({ title, events }: { title: string; events: TraceEvent[] }) {
               }`}
             />
             <span className="min-w-0">
-              <span className={`block truncate font-mono text-[12px] ${toneText[event.tone ?? 'ink']}`}>{event.name}</span>
-              <span className="block truncate font-mono text-[11px] text-ink-subtle">{event.note}</span>
+              <span className={`block truncate font-mono text-caption ${toneText[event.tone ?? 'ink']}`}>{event.name}</span>
+              <span className="block truncate font-mono text-caption text-ink-muted">{event.note}</span>
             </span>
           </li>
         ))}

@@ -45,7 +45,7 @@ export function ErrorContent({
             Home
           </Link>
         </p>
-        {error.digest ? <p className="meta mt-6 text-ink-subtle">Reference: {error.digest}</p> : null}
+        {error.digest ? <p className="meta mt-6 text-ink-muted">Reference: {error.digest}</p> : null}
       </div>
     </main>
   )

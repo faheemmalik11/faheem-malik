@@ -9,7 +9,6 @@ export type ServiceTile = {
   description: ReactNode | null
 }
 
-const pixel = 'font-[family-name:var(--font-pixel)] text-[1.25rem] leading-none tracking-[0.06em] uppercase'
 
 /** Drawn through a mask so an uploaded SVG takes the site's ink and accent instead of its own colours. */
 function Icon({ url }: { url: string }) {
@@ -54,7 +53,7 @@ export function ServiceGrid({ services }: { services: ServiceTile[] }) {
               />
               <span className="flex items-start justify-between gap-4">
                 {service.iconUrl ? <Icon url={service.iconUrl} /> : <span aria-hidden className="size-10" />}
-                <span aria-hidden className={`${pixel} text-ink-subtle transition-colors duration-200 group-hover:text-accent`}>
+                <span aria-hidden className={`label text-ink-muted transition-colors duration-200 group-hover:text-accent`}>
                   S-{String(i + 1).padStart(2, '0')}
                 </span>
               </span>
@@ -63,7 +62,7 @@ export function ServiceGrid({ services }: { services: ServiceTile[] }) {
                 <span className="mt-3 line-clamp-3 text-small text-ink-muted">{service.description}</span>
               ) : null}
               <span
-                className={`${pixel} mt-auto flex items-center gap-2 pt-6 text-ink-muted transition-colors duration-200 group-hover:text-accent`}
+                className={`label mt-auto flex items-center gap-2 pt-6 text-ink-muted transition-colors duration-200 group-hover:text-accent`}
               >
                 Read more
                 <span aria-hidden className="transition-colors duration-200 group-hover:text-accent">
@@ -88,7 +87,7 @@ export function ServiceGrid({ services }: { services: ServiceTile[] }) {
             <div className="flex items-start justify-between gap-6">
               <div className="flex items-center gap-4">
                 {opened.iconUrl ? <Icon url={opened.iconUrl} /> : null}
-                <span aria-hidden className={`${pixel} text-ink-subtle`}>
+                <span aria-hidden className={`label text-ink-muted`}>
                   S-{String(openedIndex + 1).padStart(2, '0')}
                 </span>
               </div>

@@ -53,7 +53,7 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
       <div className={`lg:col-span-4 lg:row-start-1 ${mediaFirst ? 'lg:col-start-9' : 'lg:col-start-1'}`}>
         <p
           aria-hidden
-          className="label tabular-nums text-ink-subtle transition-colors duration-200 group-hover:text-accent"
+          className="label tabular-nums text-ink-muted transition-colors duration-200 group-hover:text-accent"
         >
           {String(index + 1).padStart(2, '0')}
         </p>
@@ -72,7 +72,7 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
             <div className="crop-reveal [--crop-gap:4px]">
               <MediaStage>{interactive}</MediaStage>
             </div>
-            <p className="label mt-4 flex items-center gap-2.5 text-ink-subtle">
+            <p className="label mt-4 flex items-center gap-2.5 text-ink-muted">
               <span aria-hidden className="size-1.5 rounded-full bg-accent" />
               Live case study · double-click to open
             </p>

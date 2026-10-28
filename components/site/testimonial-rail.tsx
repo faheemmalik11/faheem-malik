@@ -73,7 +73,7 @@ export function TestimonialRail({ count, children }: { count: number; children: 
           <p className="label tabular-nums" aria-live="polite">
             {pad(position.first)}
             {position.last > position.first ? `–${pad(position.last)}` : ''}
-            <span className="text-ink-subtle"> / {pad(count)}</span>
+            <span className="text-ink-muted"> / {pad(count)}</span>
           </p>
           <div className="flex gap-3">
             <button

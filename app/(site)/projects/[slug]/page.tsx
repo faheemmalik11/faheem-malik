@@ -6,9 +6,7 @@ import { Section } from '@/components/primitives/section'
 import { caseStudyLeadVisual } from '@/components/case-studies/lead-visual'
 import { CaseFileStrip } from '@/components/site/case-file-strip'
 import { ChapterHead } from '@/components/site/chapter-head'
-import { pixelFont } from '@/components/site/pixel-font'
 import { ReturnLink } from '@/components/site/return-link'
-import { pixel } from '@/components/site/writing-journal'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { ProjectVideo, resolveVideoSource } from '@/components/site/project-video'
 import { RichText } from '@/components/site/rich-text'
@@ -103,7 +101,7 @@ export default async function ProjectPage({ params }: Params) {
   })
 
   return (
-    <main id="main" className={pixelFont.variable}>
+    <main id="main">
       <StructuredData data={schema} />
       <Section spacing="none" as="header" className="grain relative pt-8 pb-10 lg:pt-8 lg:pb-14">
         <Container width="wide">
@@ -119,7 +117,7 @@ export default async function ProjectPage({ params }: Params) {
               <MarkdownText text={project.tagline} />
             </p>
           ) : null}
-          {engagement ? <p className={`${pixel} mt-6 text-ink-muted`}>{engagement}</p> : null}
+          {engagement ? <p className={`label mt-6 text-ink-muted`}>{engagement}</p> : null}
         </Container>
       </Section>
 
@@ -143,7 +141,7 @@ export default async function ProjectPage({ params }: Params) {
           )}
         </div>
         <p className="mt-3 flex items-baseline gap-4 border-t border-line pt-3 max-lg:mx-4">
-          <span className={`${pixel} shrink-0 text-accent`}>Fig. 01</span>
+          <span className={`label shrink-0 text-accent`}>Fig. 01</span>
           <span className="meta">{project.coverImage?.alt ?? project.title}</span>
         </p>
       </Container>

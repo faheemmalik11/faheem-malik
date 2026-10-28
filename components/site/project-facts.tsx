@@ -27,12 +27,12 @@ function TechTokens({ items }: { items: string[] }) {
       {shown.map((tech) => (
         <li
           key={tech}
-          className="rounded-[3px] border border-line-strong px-2 py-0.5 font-mono text-[11.5px] leading-[1.4] text-ink"
+          className="rounded-[3px] border border-line-strong px-2 py-0.5 font-mono text-caption leading-[1.4] text-ink"
         >
           {tech}
         </li>
       ))}
-      {more > 0 ? <li className="font-mono text-[11.5px] text-ink-subtle">+{more} more</li> : null}
+      {more > 0 ? <li className="font-mono text-caption text-ink-muted">+{more} more</li> : null}
     </ul>
   )
 }

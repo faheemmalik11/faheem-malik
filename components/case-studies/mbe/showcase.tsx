@@ -4,7 +4,7 @@ import { useReducer, type CSSProperties, type ReactNode } from 'react'
 
 import { Icon, type IconName } from '../showcase/icons'
 import { Checks, toneFill, toneText } from '../showcase/primitives'
-import { legibleTokens } from '../showcase/showcase'
+import { windowTokens } from '../showcase/showcase'
 import {
   campaign,
   initialDeals,
@@ -110,7 +110,7 @@ function Initials({ id }: { id: string }) {
   return (
     <span
       aria-hidden
-      className="grid size-5 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--sc-accent)_12%,white)] font-mono text-[9.5px] text-(--sc-accent)"
+      className="grid size-5 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--sc-accent)_12%,white)] font-mono text-caption text-(--sc-accent)"
     >
       {name[0]}
     </span>
@@ -128,13 +128,13 @@ function DealCard({ deal, selected, dimmed, onSelect }: { deal: Deal; selected: 
           selected
             ? 'border-(--sc-accent) shadow-[0_0_0_3px_color-mix(in_oklab,var(--sc-accent)_14%,transparent)]'
             : 'border-line hover:border-line-strong'
-        } ${dimmed ? 'opacity-40' : ''}`}
+        } ${dimmed ? 'opacity-70' : ''}`}
       >
-        <span className="block truncate text-[13px] font-medium text-ink">{deal.customer}</span>
-        <span className="mt-0.5 block truncate text-[12px] text-ink-muted">{deal.subject}</span>
+        <span className="block truncate text-caption font-medium text-ink">{deal.customer}</span>
+        <span className="mt-0.5 block truncate text-caption text-ink-muted">{deal.subject}</span>
         <span className="mt-2 flex items-center justify-between gap-2">
-          <span className="font-mono text-[12px] tabular-nums text-ink">{money(deal.value)}</span>
-          <span className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
+          <span className="font-mono text-caption tabular-nums text-ink">{money(deal.value)}</span>
+          <span className="flex items-center gap-1.5 text-caption text-ink-muted">
             <Initials id={deal.salesperson} />
             {personName(deal.salesperson)}
           </span>
@@ -166,12 +166,12 @@ function Node({
           active ? 'border-(--sc-accent)/50 bg-[color-mix(in_oklab,var(--sc-accent)_5%,white)]' : 'border-dashed border-line-strong bg-white'
         }`}
       >
-        <p className={`flex items-center gap-2 font-mono text-[12px] ${active ? 'text-(--sc-accent)' : 'text-ink-muted'}`}>
+        <p className={`flex items-center gap-2 font-mono text-caption ${active ? 'text-(--sc-accent)' : 'text-ink-muted'}`}>
           <Icon name={icon} className="size-3.5" />
-          <span className="tabular-nums text-ink-subtle">0{index}</span>
+          <span className="tabular-nums text-ink-muted">0{index}</span>
           {command}
         </p>
-        <div className="mt-2.5 space-y-2 text-[12px] leading-snug text-ink-muted">{children}</div>
+        <div className="mt-2.5 space-y-2 text-caption leading-snug text-ink-muted">{children}</div>
       </div>
       {last ? null : (
         <span
@@ -208,7 +208,7 @@ function Chain({ deal, deals }: { deal: Deal; deals: Deal[] }) {
       <Node index={2} command="segment.match" icon="user" active={isWon(deal) && segment.member} last={false}>
         <ul className="flex flex-wrap gap-1">
           {[deal.product, deal.saleType, band(deal.value)].map((tag) => (
-            <li key={tag} className="rounded-[3px] border border-line px-1.5 py-px font-mono text-[11px] text-ink">
+            <li key={tag} className="rounded-[3px] border border-line px-1.5 py-px font-mono text-caption text-ink">
               {tag}
             </li>
           ))}
@@ -219,7 +219,7 @@ function Chain({ deal, deals }: { deal: Deal; deals: Deal[] }) {
           </span>{' '}
           {segment.reason}.
         </p>
-        <p className="font-mono text-[11px] text-ink-subtle">{campaign.name}</p>
+        <p className="font-mono text-caption text-ink-muted">{campaign.name}</p>
       </Node>
 
       <Node index={3} command="workflow.run" icon="mail" active={done > 0} last={false}>
@@ -241,8 +241,8 @@ function Chain({ deal, deals }: { deal: Deal; deals: Deal[] }) {
             const mine = item.person.id === deal.salesperson
             return (
               <li key={item.person.id}>
-                <span className="flex items-baseline justify-between font-mono text-[11px]">
-                  <span className={mine ? 'text-(--sc-accent)' : 'text-ink-subtle'}>
+                <span className="flex items-baseline justify-between font-mono text-caption">
+                  <span className={mine ? 'text-(--sc-accent)' : 'text-ink-muted'}>
                     {item.person.name}
                     {mine ? ' ←' : ''}
                   </span>
@@ -266,7 +266,7 @@ function Chain({ deal, deals }: { deal: Deal; deals: Deal[] }) {
 }
 
 const button =
-  'inline-flex min-h-9 items-center rounded-[3px] border px-3 font-mono text-[12px] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-9 items-center rounded-[3px] border px-3 font-mono text-caption transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 
 export function MbeShowcase() {
   const [state, dispatch] = useReducer(reduce, initialState)
@@ -278,7 +278,7 @@ export function MbeShowcase() {
   return (
     <div
       className="@container relative overflow-hidden rounded-md border border-line-strong bg-white text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
-      style={{ '--sc-accent': '#6a2fd8', ...legibleTokens } as CSSProperties}
+      style={{ '--sc-accent': '#6a2fd8', ...windowTokens } as CSSProperties}
     >
       <p className="sr-only">
         An interactive illustration of the MBE sales platform with fictional customers. Deals move through enquiry,
@@ -287,13 +287,13 @@ export function MbeShowcase() {
       </p>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 @xl:px-6">
-        <span className="text-[17px] font-bold leading-none tracking-tight text-(--sc-accent)">MBE</span>
-        <span className="text-[13px] text-ink-muted">Active deals</span>
+        <span className="text-body font-bold leading-none tracking-tight text-(--sc-accent)">MBE</span>
+        <span className="text-caption text-ink-muted">Active deals</span>
         <span className="ml-auto hidden items-center gap-2 @xl:flex">
-          <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-subtle">{tenant.label}</span>
-          <span className="rounded-[3px] border border-line px-2 py-0.5 font-mono text-[12px]">{tenant.value}</span>
+          <span className="font-mono text-caption uppercase tracking-label text-ink-muted">{tenant.label}</span>
+          <span className="rounded-[3px] border border-line px-2 py-0.5 font-mono text-caption">{tenant.value}</span>
         </span>
-        <span className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] ${toneText.positive}`}>
+        <span className={`flex items-center gap-1.5 font-mono text-caption uppercase tracking-label ${toneText.positive}`}>
           <span aria-hidden className={`size-1.5 rounded-full ${toneFill.positive}`} />
           Mailbox synced
         </span>
@@ -309,7 +309,7 @@ export function MbeShowcase() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => dispatch({ type: 'filter', person: person.id })}
-                className={`min-h-8 rounded-full border px-3 text-[12px] transition-colors duration-150 ${
+                className={`min-h-8 rounded-full border px-3 text-caption transition-colors duration-150 ${
                   active
                     ? 'border-(--sc-accent) bg-(--sc-accent) text-white'
                     : 'border-line text-ink-muted hover:border-line-strong hover:text-ink'
@@ -320,7 +320,7 @@ export function MbeShowcase() {
             )
           })}
         </div>
-        <p className="ml-auto font-mono text-[11px] tabular-nums text-ink-subtle">
+        <p className="ml-auto font-mono text-caption tabular-nums text-ink-muted">
           {open.length} open · {money(pipeline)} in pipeline
         </p>
       </div>
@@ -337,11 +337,11 @@ export function MbeShowcase() {
               } border-b px-3 pb-3 pt-2.5`}
             >
               <header className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                <h3 className="whitespace-nowrap font-mono text-[11px] font-normal uppercase tracking-[0.07em] text-ink-muted">
-                  <span className="mr-1.5 text-ink-subtle">0{position + 1}</span>
+                <h3 className="whitespace-nowrap font-mono text-caption font-normal uppercase tracking-label text-ink-muted">
+                  <span className="mr-1.5 text-ink-muted">0{position + 1}</span>
                   {lane.label}
                 </h3>
-                <span className="font-mono text-[11px] tabular-nums text-ink-subtle">
+                <span className="font-mono text-caption tabular-nums text-ink-muted">
                   {inLane.length} · {short(inLane.reduce((sum, item) => sum + item.value, 0))}
                 </span>
               </header>
@@ -362,10 +362,10 @@ export function MbeShowcase() {
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-paper/60 px-4 py-3 @xl:px-6">
-        <p className="min-w-0 text-[13px]">
-          <span className="mr-2 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-subtle">Following</span>
+        <p className="min-w-0 text-caption">
+          <span className="mr-2 font-mono text-caption uppercase tracking-label text-ink-muted">Following</span>
           <span className="font-medium text-ink">{deal.customer}</span>
-          <span className="text-ink-subtle"> · {laneLabel(deal.lane)}</span>
+          <span className="text-ink-muted"> · {laneLabel(deal.lane)}</span>
         </p>
         <div className="ml-auto flex gap-2">
           <button
@@ -389,11 +389,11 @@ export function MbeShowcase() {
       <Chain deal={deal} deals={state.deals} />
 
       <div role="log" aria-live="polite" className="border-t border-line px-4 py-3 @xl:px-6">
-        <p className="font-mono text-[11px] uppercase tracking-[0.07em] text-ink-muted">Automation log</p>
+        <p className="font-mono text-caption uppercase tracking-label text-ink-muted">Automation log</p>
         <ul className="mt-2 space-y-1">
           {state.log.map((entry) => (
-            <li key={`${entry.at}-${entry.text}`} className="flex gap-3 font-mono text-[11.5px]">
-              <span className="shrink-0 tabular-nums text-ink-subtle">{entry.at}</span>
+            <li key={`${entry.at}-${entry.text}`} className="flex gap-3 font-mono text-caption">
+              <span className="shrink-0 tabular-nums text-ink-muted">{entry.at}</span>
               <span className="min-w-0 truncate text-ink-muted">{entry.text}</span>
             </li>
           ))}

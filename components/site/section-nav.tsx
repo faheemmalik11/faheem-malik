@@ -152,7 +152,7 @@ export function SectionNav({ sections }: { sections: readonly NavSection[] }) {
                   >
                     <span
                       aria-hidden
-                      className="label tabular-nums text-ink-subtle transition-colors duration-200 group-hover:text-accent group-aria-[current=location]:text-accent"
+                      className="label tabular-nums text-ink-muted transition-colors duration-200 group-hover:text-accent group-aria-[current=location]:text-accent"
                     >
                       {s.index}
                     </span>

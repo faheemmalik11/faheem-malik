@@ -132,7 +132,7 @@ export default async function HomePage() {
       </a>
       <CalendlyButton
         url={process.env.NEXT_PUBLIC_CALENDLY_URL}
-        className="btn btn-quiet min-h-11 min-w-40 justify-center px-[1.125rem] font-sans text-[0.9375rem] font-medium text-ink"
+        className="btn btn-quiet min-h-11 min-w-40 justify-center px-[1.125rem] font-sans text-small font-medium text-ink"
       >
         Schedule a call
         <span className="sr-only"> (opens the scheduling widget)</span>
@@ -172,9 +172,9 @@ export default async function HomePage() {
             <div className="grid grid-cols-4 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-x-8">
               <div className="col-span-4 lg:col-span-8">
                 <p id="home-identity" className="label enter">
-                  <span aria-hidden className="mr-3 text-ink-subtle">01</span>
+                  <span aria-hidden className="mr-3 text-ink-muted">01</span>
                   {identity.tagline}
-                  {identity.location ? <span className="text-ink-subtle"> · {identity.location}</span> : null}
+                  {identity.location ? <span className="text-ink-muted"> · {identity.location}</span> : null}
                 </p>
 
                 {/* The warm voice. Smaller than the claim it introduces. */}
@@ -193,10 +193,10 @@ export default async function HomePage() {
                   >
                     {stats.map((stat) => (
                       <div key={stat.one} className="min-w-0 px-3 first:pl-0 sm:px-6">
-                        <dd className="font-serif text-[2.25rem] leading-none font-light text-ink italic tabular-nums sm:text-[3rem]">
+                        <dd className="font-serif text-stat leading-none font-light text-ink italic tabular-nums sm:text-stat">
                           {stat.value}
                         </dd>
-                        <dt className="label mt-2.5 max-sm:text-[0.6875rem] max-sm:tracking-[0.04em]">{stat.value === 1 ? stat.one : stat.many}</dt>
+                        <dt className="label mt-2.5 max-sm:text-caption max-sm:tracking-label">{stat.value === 1 ? stat.one : stat.many}</dt>
                       </div>
                     ))}
                   </dl>

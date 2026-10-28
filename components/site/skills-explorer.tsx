@@ -4,13 +4,12 @@ import { useId, useRef, useState } from 'react'
 
 export type SkillGroup = { key: string; label: string; names: string[] }
 
-const pixel = 'font-[family-name:var(--font-pixel)] text-[1.25rem] leading-none tracking-[0.06em] uppercase'
 const two = (n: number) => String(n).padStart(2, '0')
 
 /**
  * The skills as a small working window: pick a discipline, read what is in it. The names are
  * set in the site's own sans so they read as the technologies they are; only the chrome (tabs,
- * counts, the prompt line) is in the pixel face. "All" lays every discipline side by side for
+ * counts, the prompt line) uses the label style. "All" lays every discipline side by side for
  * anyone who wants the whole picture at once.
  */
 export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
@@ -39,8 +38,8 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
           <span className="size-2.5 rounded-full bg-line-strong" />
           <span className="size-2.5 rounded-full bg-line-strong" />
         </p>
-        <p className={`${pixel} truncate text-ink-muted`}>skills / {active}</p>
-        <p className={`${pixel} text-ink-subtle`}>{two(current ? current.names.length : total)} items</p>
+        <p className={`label truncate text-ink-muted`}>skills / {active}</p>
+        <p className={`label text-ink-muted`}>{two(current ? current.names.length : total)} items</p>
       </div>
 
       <div className="grid lg:grid-cols-[17rem_1fr]">
@@ -74,14 +73,14 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
                   className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-300 ease-(--ease-out) group-aria-selected:scale-x-100 lg:inset-y-0 lg:right-auto lg:h-auto lg:w-0.5 lg:scale-x-100 lg:scale-y-0 lg:origin-top lg:group-aria-selected:scale-y-100"
                 />
                 <span className="flex items-baseline gap-3">
-                  <span aria-hidden className={`${pixel} text-ink-subtle transition-colors group-aria-selected:text-accent`}>
+                  <span aria-hidden className={`label text-ink-muted transition-colors group-aria-selected:text-accent`}>
                     {two(i)}
                   </span>
                   <span className="whitespace-nowrap text-small font-medium text-ink-muted transition-colors group-hover:text-ink group-aria-selected:text-ink">
                     {item.label}
                   </span>
                 </span>
-                <span aria-hidden className={`${pixel} text-ink-subtle`}>
+                <span aria-hidden className={`label text-ink-muted`}>
                   {two(count)}
                 </span>
               </button>
@@ -96,7 +95,7 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
           tabIndex={0}
           className="min-h-72 p-5 sm:p-8"
         >
-          <p aria-hidden className={`${pixel} flex items-center gap-1 text-ink-muted`}>
+          <p aria-hidden className={`label flex items-center gap-1 text-ink-muted`}>
             <span className="text-accent">&gt;</span> ls ./{active}
             <span className="ml-1 inline-block h-[1em] w-[0.5em] bg-accent motion-safe:animate-pulse" />
           </p>
@@ -108,7 +107,7 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
                   key={name}
                   className="group flex items-baseline gap-3 border-t border-line py-3.5 transition-colors duration-200 hover:border-accent"
                 >
-                  <span aria-hidden className={`${pixel} text-ink-subtle transition-colors group-hover:text-accent`}>
+                  <span aria-hidden className={`label text-ink-muted transition-colors group-hover:text-accent`}>
                     {two(i + 1)}
                   </span>
                   <span className="text-h3 font-medium text-ink">{name}</span>
@@ -127,7 +126,7 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
                     >
                       {group.label}
                     </button>
-                    <span aria-hidden className={`${pixel} text-ink-subtle`}>
+                    <span aria-hidden className={`label text-ink-muted`}>
                       {two(group.names.length)}
                     </span>
                   </h3>

@@ -6,11 +6,11 @@ import type { Mark, Tone } from './types'
 // every case study and stay legible on white whatever the project colour is.
 export const toneText: Record<Tone, string> = {
   ink: 'text-ink',
-  muted: 'text-ink-subtle',
+  muted: 'text-ink-muted',
   accent: 'text-(--sc-accent)',
-  positive: 'text-[#1d6b4c]',
-  warning: 'text-[#8a5d12]',
-  danger: 'text-[#9f3a2c]',
+  positive: 'text-positive',
+  warning: 'text-warning',
+  danger: 'text-danger',
 }
 
 export const toneFill: Record<Tone, string> = {
@@ -33,12 +33,12 @@ export function DetailList({
   items: Array<{ label: string; value: ReactNode; tone?: Tone; mono?: boolean }>
 }) {
   return (
-    <dl className="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1 text-[12px]">
+    <dl className="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1 text-caption">
       {items.map((item) => (
         <div key={item.label} className="contents">
-          <dt className="text-ink-subtle">{item.label}</dt>
+          <dt className="text-ink-muted">{item.label}</dt>
           <dd
-            className={`truncate ${item.mono === false ? '' : 'font-mono text-[11.5px]'} ${
+            className={`truncate ${item.mono === false ? '' : 'font-mono text-caption'} ${
               toneText[item.tone ?? 'ink']
             }`}
           >
@@ -53,13 +53,13 @@ export function DetailList({
 /** The checks behind an outcome: passed, failed, or simply noted. */
 export function Checks({ items }: { items: Array<{ label: string; pass: boolean | null }> }) {
   return (
-    <ul className="space-y-0.5 font-mono text-[11px]">
+    <ul className="space-y-0.5 font-mono text-caption">
       {items.map((check) => (
         <li key={check.label} className="flex gap-2">
           <span
             aria-hidden
             className={
-              check.pass === true ? toneText.positive : check.pass === false ? toneText.warning : 'text-ink-subtle'
+              check.pass === true ? toneText.positive : check.pass === false ? toneText.warning : 'text-ink-muted'
             }
           >
             {check.pass === true ? '✓' : check.pass === false ? '✗' : '·'}
@@ -89,7 +89,7 @@ export function Meter({
   const low = threshold !== undefined && value < threshold
   return (
     <div>
-      <div className="flex items-baseline justify-between font-mono text-[11px] text-ink-subtle">
+      <div className="flex items-baseline justify-between font-mono text-caption text-ink-muted">
         <span>{label}</span>
         <span className={`tabular-nums ${low ? toneText.warning : 'text-ink'}`}>{display}</span>
       </div>
@@ -112,10 +112,10 @@ export function Stats({ items }: { items: Array<{ label: string; value: string; 
     <dl className="grid grid-cols-3 gap-2">
       {items.map((item) => (
         <div key={item.label} className="rounded-[3px] border border-line px-2.5 py-2">
-          <dd className={`text-[17px] font-medium tabular-nums leading-none ${toneText[item.tone ?? 'ink']}`}>
+          <dd className={`text-body font-medium tabular-nums leading-none ${toneText[item.tone ?? 'ink']}`}>
             {item.value}
           </dd>
-          <dt className="mt-1.5 text-[11px] leading-tight text-ink-subtle">{item.label}</dt>
+          <dt className="mt-1.5 text-caption leading-tight text-ink-muted">{item.label}</dt>
         </div>
       ))}
     </dl>
@@ -141,7 +141,7 @@ export function Bars({ values, labels, caption }: { values: number[]; labels: st
       </div>
       <div aria-hidden className="mt-1.5 flex gap-1.5">
         {labels.map((label) => (
-          <span key={label} className="flex-1 text-center font-mono text-[9.5px] text-ink-subtle">
+          <span key={label} className="flex-1 text-center font-mono text-caption text-ink-muted">
             {label}
           </span>
         ))}
@@ -188,7 +188,7 @@ export function MarkIcon({ mark }: { mark: Mark }) {
 /** Prose at a panel's foot: what the selection means. */
 export function Note({ lead, tone = 'ink', children }: { lead?: string; tone?: Tone; children: ReactNode }) {
   return (
-    <p className="text-[12px] leading-snug text-ink-muted">
+    <p className="text-caption leading-snug text-ink-muted">
       {lead ? <span className={`font-medium ${toneText[tone]}`}>{lead}</span> : null}
       {lead ? ' ' : null}
       {children}
