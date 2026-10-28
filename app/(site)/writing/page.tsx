@@ -29,7 +29,6 @@ export async function generateMetadata() {
 }
 
 const WORDS_PER_MINUTE = 220
-const OPENING_CHARS = 620
 
 /** Plain text of a post's ordinary paragraphs, in order. Headings, code and images are skipped. */
 function paragraphsOf(body: PortableTextBlock[] | undefined) {
@@ -42,18 +41,6 @@ function paragraphsOf(body: PortableTextBlock[] | undefined) {
         .trim(),
     )
     .filter(Boolean)
-}
-
-/** Whole paragraphs from the start, enough to establish the subject without printing the piece. */
-function opening(paragraphs: string[]) {
-  const picked: string[] = []
-  let length = 0
-  for (const paragraph of paragraphs) {
-    if (length >= OPENING_CHARS || picked.length === 3) break
-    picked.push(paragraph)
-    length += paragraph.length
-  }
-  return picked
 }
 
 /** Thumbnails for video posts, drawn from the post's own thumbnail or cover image. */
@@ -88,29 +75,23 @@ export default async function WritingPage() {
   // Opening text exists only for a piece that lives here; one published elsewhere has no body to quote.
   const post = lead?.source === 'native' && lead.slug ? await getNativePost(lead.slug) : null
   const paragraphs = paragraphsOf(post?.body)
-  const leadOpening = opening(paragraphs).filter((paragraph) => paragraph !== lead?.excerpt)
   const words = paragraphs.join(' ').split(/\s+/).filter(Boolean).length
   const minutes = words ? Math.max(1, Math.round(words / WORDS_PER_MINUTE)) : null
 
   return (
     <main id="main" className={pixelFont.variable}>
-      {/* Page heading: small on purpose, so the writing is what the screen is for. */}
-      <Section spacing="none" as="header" className="pt-8 pb-9 lg:pt-8 lg:pb-10">
+      {/* Same title block as the Work page. */}
+      <Section spacing="none" as="header" className="pt-8 pb-8 lg:pt-8 lg:pb-9">
         <Container width="wide">
-          <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[11rem_1fr] xl:gap-x-14">
-            <p className="max-lg:hidden">
-              <ReturnLink href="/" label="Home" />
+          <ReturnLink href="/" label="Home" />
+          <div className="mt-7 lg:max-w-[calc(10/12*100%)]">
+            <h1 className="max-w-[20ch] text-display font-medium text-ink">
+              Thinking out loud,{' '}
+              <span className="font-serif font-light italic">mostly about systems.</span>
+            </h1>
+            <p className="mt-4 max-w-reading text-lead text-ink-muted">
+              Essays written here, and pieces published elsewhere, which stay where they first appeared.
             </p>
-            <div>
-              <p className="lg:hidden">
-                <ReturnLink href="/" label="Home" />
-              </p>
-              <h1 className="mt-4 text-h1 font-medium text-ink lg:mt-0">Writing</h1>
-              <p className="mt-3 max-w-[52ch] text-lead min-[120rem]:max-w-[64ch] text-ink-muted">
-                Thinking out loud, mostly about systems. Essays written here, and pieces published
-                elsewhere, which stay where they first appeared.
-              </p>
-            </div>
           </div>
         </Container>
       </Section>
@@ -119,10 +100,10 @@ export default async function WritingPage() {
         <Section tone="surface" spacing="none" className="pt-0 pb-16 lg:pb-24">
           <Container width="wide">
             <div className="pt-0">
-              <RuleLabel>01 / Latest entry</RuleLabel>
+              <RuleLabel>Latest entry</RuleLabel>
             </div>
             <div className="pt-8 lg:pt-10">
-              <JournalLead item={lead} number={numberOf(0)} opening={leadOpening} minutes={minutes} thumb={thumbs.get(lead.id)} />
+              <JournalLead item={lead} number={numberOf(0)} minutes={minutes} thumb={thumbs.get(lead.id)} />
             </div>
           </Container>
         </Section>
@@ -138,7 +119,7 @@ export default async function WritingPage() {
         <Section spacing="none" className="pt-0 pb-16 lg:pb-24">
           <Container width="wide">
             <div className="pt-0">
-              <RuleLabel>02 / Earlier entries</RuleLabel>
+              <RuleLabel>Earlier entries</RuleLabel>
             </div>
             <ul className="pt-8 lg:pt-10">
               {earlier.map((item, i) => (

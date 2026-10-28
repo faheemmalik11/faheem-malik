@@ -175,11 +175,7 @@ export default async function ProjectsPage() {
           <ReturnLink href="/" label="Home" />
           <div className="mt-7 grid gap-x-12 gap-y-7 lg:grid-cols-12">
             <div className="lg:col-span-10">
-              <p className="label flex items-center gap-3">
-                <span aria-hidden className="tabular-nums text-ink-subtle">01</span>
-                Work
-              </p>
-              <h1 className="mt-4 max-w-[20ch] text-display font-medium text-ink">
+              <h1 className="max-w-[20ch] text-display font-medium text-ink">
                 Things worth{' '}
                 <span className="font-serif font-light italic">explaining properly.</span>
               </h1>

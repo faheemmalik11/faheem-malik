@@ -35,68 +35,37 @@ export function RuleLabel({ children }: { children: ReactNode }) {
   )
 }
 
-/** The notebook margin: small facts about an entry, set apart by a ruled edge with ticks. */
-export function Margin({ item, number, minutes }: { item: WritingItem; number: number; minutes?: number | null }) {
+/** One quiet line of facts above a title: entry number, date, source, reading time. */
+function Meta({ item, number, minutes }: { item: WritingItem; number: number; minutes?: number | null }) {
+  const showSource = !(item.hasVideo && item.source === 'native')
   return (
-    <dl className={`${pixel} relative flex flex-wrap gap-x-5 gap-y-2 text-ink-muted lg:block lg:space-y-3 lg:border-r lg:border-line-strong lg:pr-6`}>
-      <div className="text-ink">
-        <dt className="sr-only">Entry</dt>
-        <dd className="transition-colors duration-200 group-hover:text-accent">{entryNumber(number)}</dd>
-      </div>
-      <div>
-        <dt className="sr-only">Published</dt>
-        <dd>
-          <time dateTime={isoDate(item.publishedAt)}>{isoDate(item.publishedAt)}</time>
-        </dd>
-      </div>
-      {item.hasVideo && item.source === 'native' ? null : (
-        <div>
-          <dt className="sr-only">Source</dt>
-          <dd>
-            <span aria-hidden className="mr-2 inline-block size-[0.4em] bg-accent align-[0.1em]" />
-            {sourceLabels[item.source] ?? item.source}
-          </dd>
-        </div>
-      )}
-      {minutes ? (
-        <div>
-          <dt className="sr-only">Reading time</dt>
-          <dd>{minutes} min read</dd>
-        </div>
+    <p className={`${pixel} flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted`}>
+      <span className="text-ink transition-colors duration-200 group-hover:text-accent">{entryNumber(number)}</span>
+      <time dateTime={isoDate(item.publishedAt)}>{isoDate(item.publishedAt)}</time>
+      {showSource ? (
+        <span>
+          <span aria-hidden className="mr-2 inline-block size-[0.4em] bg-accent align-[0.1em]" />
+          {sourceLabels[item.source] ?? item.source}
+        </span>
       ) : null}
-      {item.tags?.length ? (
-        <div className="max-lg:hidden">
-          <dt className="sr-only">Tags</dt>
-          <dd className="space-y-1.5">
-            {item.tags.slice(0, 3).map((tag) => (
-              <span key={tag} className="block text-ink-subtle">
-                #{tag}
-              </span>
-            ))}
-          </dd>
-        </div>
-      ) : null}
-      {/* Ruler ticks leaving the margin's edge. */}
-      <span
-        aria-hidden
-        className="absolute top-0 bottom-0 left-full w-[5px] bg-[repeating-linear-gradient(to_bottom,var(--color-line-strong)_0_1px,transparent_1px_8px)] max-lg:hidden"
-      />
-    </dl>
+      {minutes ? <span>{minutes} min read</span> : null}
+    </p>
   )
 }
 
 /**
- * A video post's thumbnail at a modest 16:9, with a small VIDEO tab on its corner. It sits
- * after the words it belongs to and is capped in width, so it leads into the entry without
- * outweighing it.
+ * A video post's thumbnail at 16:9. Crop marks close in around it and the image eases up
+ * when the entry is hovered or focused; the whole entry is the link.
  */
 function Thumb({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`relative aspect-video w-full overflow-hidden border border-line-strong bg-surface ${className}`}>
-      <div className="absolute inset-0 transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.03]">{children}</div>
-      <span aria-hidden className={`${pixel} absolute bottom-0 left-0 bg-ink px-2.5 py-1.5 text-paper`}>
-        &#9654; Video
-      </span>
+    <div className={`crop-reveal [--crop-gap:6px] [--crop-size:8px] ${className}`}>
+      <div className="relative aspect-video w-full overflow-hidden border border-line-strong bg-surface">
+        <div className="absolute inset-0 transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.04]">{children}</div>
+        <span aria-hidden className={`${pixel} absolute bottom-0 left-0 bg-ink px-2.5 py-1.5 text-paper`}>
+          &#9654; Video
+        </span>
+      </div>
     </div>
   )
 }
@@ -128,20 +97,15 @@ function Tint({ tone }: { tone: 'bg-paper' | 'bg-surface' }) {
   )
 }
 
-/**
- * The newest entry, given the page: title, its standfirst and the opening of the piece,
- * fading out where the reading continues. The whole entry is the link.
- */
+/** The newest entry, given the page: its thumbnail beside the title and standfirst. */
 export function JournalLead({
   item,
   number,
-  opening,
   minutes,
   thumb,
 }: {
   item: WritingItem
   number: number
-  opening: string[]
   minutes: number | null
   thumb?: ReactNode
 }) {
@@ -149,64 +113,47 @@ export function JournalLead({
   const external = Boolean(href && !href.startsWith('/'))
 
   return (
-    <article className="group relative isolate outline-offset-[1.25rem] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent">
+    <article className="group settle relative isolate outline-offset-[1.25rem] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent">
       <Tint tone="bg-paper" />
-      <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[11rem_1fr] xl:gap-x-14">
-        <Margin item={item} number={number} minutes={minutes} />
-
-        <div className="min-w-0">
-          <h2 className="max-w-[26ch] min-[120rem]:max-w-[32ch] text-h1 font-medium text-ink">
+      <div className={`grid items-center gap-x-12 gap-y-6 ${thumb ? 'lg:grid-cols-12' : ''}`}>
+        <div className={`min-w-0 ${thumb ? 'lg:col-span-6 lg:col-start-1 lg:row-start-1' : ''}`}>
+          <Meta item={item} number={number} minutes={minutes} />
+          <h2 className="mt-4 max-w-[24ch] text-h1 font-medium text-ink">
             <EntryLink
               item={item}
-              className="underline decoration-line-strong decoration-1 underline-offset-[0.16em] transition-colors duration-200 group-hover:decoration-accent"
+              className="underline decoration-transparent decoration-1 underline-offset-[0.16em] transition-colors duration-200 group-hover:decoration-accent"
             >
               {item.title}
             </EntryLink>
           </h2>
-
           {item.excerpt ? (
-            <p className="mt-5 max-w-[60ch] min-[120rem]:max-w-[72ch] text-lead text-ink-muted">
+            <p className="mt-5 max-w-[56ch] text-lead text-ink-muted">
               <MarkdownText text={item.excerpt} />
             </p>
           ) : null}
-
-          {thumb || opening.length ? (
-            <div className={`mt-6 grid gap-6 ${thumb && opening.length ? 'xl:grid-cols-[minmax(0,22rem)_1fr] xl:items-start' : ''}`}>
-              {thumb ? <Thumb className="max-w-[28rem]">{thumb}</Thumb> : null}
-              {opening.length ? (
-                <div className="max-h-[10.5rem] max-w-[62ch] min-[120rem]:max-w-[72ch] space-y-4 overflow-hidden border-l-2 border-line-strong pl-5 text-body text-ink [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
-                  {opening.map((paragraph, i) => (
-                    <p key={i}>{paragraph}</p>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
           <p className="label mt-7 inline-flex items-center gap-3 text-ink">
-            <span className="underline decoration-line-strong decoration-1 underline-offset-[0.3em] transition-colors duration-200 group-hover:decoration-accent">
-              {external ? `Read on ${sourceLabels[item.source] ?? 'the original site'}` : 'Continue reading'}
-            </span>
+            <span>{external ? `Read on ${sourceLabels[item.source] ?? 'the original site'}` : item.hasVideo ? 'Watch and read' : 'Continue reading'}</span>
             <Arrow direction={external ? 'up-right' : 'right'} className="group-arrow text-accent" />
           </p>
         </div>
+        {thumb ? <Thumb className="lg:col-span-6 lg:col-start-7 lg:row-start-1">{thumb}</Thumb> : null}
       </div>
     </article>
   )
 }
 
-/** An earlier entry: the same margin, a smaller title and two lines of its standfirst. */
+/** An earlier entry: facts, title and two lines of its standfirst, with its thumbnail beside it. */
 export function JournalRow({ item, number, thumb }: { item: WritingItem; number: number; thumb?: ReactNode }) {
   const href = writingHref(item)
   const external = Boolean(href && !href.startsWith('/'))
 
   return (
-    <li className="group relative isolate border-t border-line py-7 first:border-t-0 first:pt-0 outline-offset-[0.75rem] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent">
+    <li className="group settle relative isolate border-t border-line py-8 first:border-t-0 first:pt-0 outline-offset-[0.75rem] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent">
       <Tint tone="bg-surface" />
-      <div className="grid gap-x-10 gap-y-3 lg:grid-cols-[11rem_1fr_auto] xl:gap-x-14">
-        <Margin item={{ ...item, tags: undefined }} number={number} />
+      <div className="grid items-center gap-x-10 gap-y-4 lg:grid-cols-[1fr_auto]">
         <div className="min-w-0">
-          <h3 className="max-w-[34ch] min-[120rem]:max-w-[44ch] text-h2 font-medium text-ink">
+          <Meta item={item} number={number} />
+          <h3 className="mt-3 max-w-[34ch] text-h2 font-medium text-ink">
             <EntryLink
               item={item}
               className="block underline decoration-transparent decoration-1 underline-offset-[0.16em] transition-[translate,text-decoration-color] duration-300 ease-(--ease-out) group-hover:translate-x-1 group-hover:decoration-accent"
@@ -215,17 +162,17 @@ export function JournalRow({ item, number, thumb }: { item: WritingItem; number:
             </EntryLink>
           </h3>
           {item.excerpt ? (
-            <p className="mt-2 line-clamp-2 max-w-[60ch] min-[120rem]:max-w-[76ch] text-body text-ink-muted">
+            <p className="mt-3 line-clamp-2 max-w-[60ch] text-body text-ink-muted">
               <MarkdownText text={item.excerpt} />
             </p>
           ) : null}
         </div>
         {thumb ? (
-          <Thumb className="max-w-[16rem] lg:w-44">{thumb}</Thumb>
+          <Thumb className="max-w-[18rem] lg:w-64">{thumb}</Thumb>
         ) : href ? (
           <Arrow
             direction={external ? 'up-right' : 'right'}
-            className="group-arrow self-start text-ink-subtle transition-[color,transform] group-hover:text-accent max-lg:hidden"
+            className="group-arrow text-ink-subtle transition-[color,transform] group-hover:text-accent max-lg:hidden"
           />
         ) : null}
       </div>
