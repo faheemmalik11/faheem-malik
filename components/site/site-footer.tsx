@@ -1,6 +1,9 @@
 import Link from 'next/link'
 
+import { Arrow } from '@/components/primitives/arrow'
 import { Container } from '@/components/primitives/container'
+import { CalendlyButton } from '@/components/site/calendly-button'
+import { PlatformIcon } from '@/components/site/platform-icon'
 import { socialLinkLabel } from '@/lib/social'
 import type { SiteSettings } from '@/sanity/lib/types'
 
@@ -12,6 +15,7 @@ const pages = [
 
 export function SiteFooter({ identity }: { identity: SiteSettings }) {
   const links = identity.socialLinks ?? []
+  const calendlyUrl = process.env.NEXT_PUBLIC_CALENDLY_URL
 
   return (
     <footer className="border-t border-line bg-surface py-12 lg:py-16">
@@ -24,6 +28,15 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
                 <a className="link text-body" href={`mailto:${identity.email}`}>
                   {identity.email}
                 </a>
+              </p>
+            ) : null}
+            {calendlyUrl ? (
+              <p className="mt-6">
+                <CalendlyButton url={calendlyUrl} className="btn btn-quiet" cue>
+                  Schedule a call
+                  <span className="sr-only"> (opens the scheduling page)</span>
+                  <Arrow direction="up-right" />
+                </CalendlyButton>
               </p>
             ) : null}
           </div>
@@ -54,9 +67,11 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
                       href={link.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-small text-ink-muted transition-colors duration-150 hover:text-ink"
+                      className="inline-flex items-center gap-3 text-small text-ink-muted transition-colors duration-150 hover:text-ink"
                     >
+                      <PlatformIcon platform={link.platform} className="size-4 shrink-0 text-ink" />
                       {socialLinkLabel(link)}
+                      <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   </li>
                 ))}
