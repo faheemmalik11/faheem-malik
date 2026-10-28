@@ -16,8 +16,16 @@ export function ScrollCue() {
       },
       { threshold: 1, rootMargin: '0px 0px -15% 0px' },
     )
-    document.querySelectorAll('[data-cue]').forEach((element) => observer.observe(element))
-    return () => observer.disconnect()
+    const observeAll = () => document.querySelectorAll('[data-cue]').forEach((element) => observer.observe(element))
+
+    observeAll()
+    const watchLateButtons = new MutationObserver(observeAll)
+    watchLateButtons.observe(document.body, { childList: true, subtree: true })
+
+    return () => {
+      observer.disconnect()
+      watchLateButtons.disconnect()
+    }
   }, [pathname])
 
   return null

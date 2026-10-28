@@ -127,11 +127,12 @@ export default async function HomePage() {
 
   const heroActions = (
     <>
-      <a href="#contact" className="btn min-w-40 justify-center">
+      <a href="#contact" className="btn min-w-40 justify-center" data-cue>
         Get in touch
       </a>
       <CalendlyButton
         url={process.env.NEXT_PUBLIC_CALENDLY_URL}
+        cue
         className="btn btn-quiet min-h-11 min-w-40 justify-center px-[1.125rem] font-sans text-small font-medium text-ink"
       >
         Schedule a call
