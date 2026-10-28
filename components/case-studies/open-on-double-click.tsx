@@ -10,7 +10,7 @@ import type { ReactNode } from 'react'
 export function OpenOnDoubleClick({ href, children }: { href: string; children: ReactNode }) {
   const router = useRouter()
   return (
-    <div onDoubleClick={() => router.push(href)} title="Double-click to open the case study">
+    <div className="cursor-pointer" onDoubleClick={() => router.push(href)} title="Double-click to open the case study">
       {children}
     </div>
   )

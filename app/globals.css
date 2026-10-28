@@ -173,6 +173,25 @@
   p {
     text-wrap: pretty;
   }
+
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'],
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='submit'] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'],
+  input:disabled {
+    cursor: not-allowed;
+  }
 }
 
 /* One visible, consistent keyboard focus treatment across the whole site. */
