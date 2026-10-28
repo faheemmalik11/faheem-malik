@@ -12,6 +12,13 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'slug',
+      title: 'Page address',
+      type: 'slug',
+      description: 'Used in the address of this service page. Leave empty to use the title.',
+      options: { source: 'title', maxLength: 96 },
+    }),
+    defineField({
       name: 'category',
       title: 'Category',
       type: 'string',
@@ -37,6 +44,27 @@ export default defineType({
       title: 'Description',
       type: 'text',
       rows: 3,
+    }),
+    defineField({
+      name: 'painPoints',
+      title: 'Problems clients come with',
+      description: 'What is going wrong for the client. One short title and one or two plain sentences each.',
+      type: 'array',
+      of: [{ type: 'servicePoint' }],
+    }),
+    defineField({
+      name: 'fixes',
+      title: 'What I fix',
+      description: 'How you solve each problem, written as what the client gets.',
+      type: 'array',
+      of: [{ type: 'servicePoint' }],
+    }),
+    defineField({
+      name: 'risks',
+      title: 'Issues you may face if you wait',
+      description: 'What can go wrong if the problem is left alone.',
+      type: 'array',
+      of: [{ type: 'servicePoint' }],
     }),
     defineField({
       name: 'order',

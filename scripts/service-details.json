@@ -1,0 +1,266 @@
+{
+  "Full-Stack Web Applications & SaaS": {
+    "painPoints": [
+      {
+        "title": "The first version takes too long",
+        "text": "Your team has an idea but needs a working product. Waiting months for a first version costs you customers and money."
+      },
+      {
+        "title": "It works for one customer only",
+        "text": "Many products are built for one company first. Adding a second customer then means rewriting large parts of the system."
+      },
+      {
+        "title": "Nobody owns the whole product",
+        "text": "Screens, servers and deployment are handled by different people, and things fall between them."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "One person who understands the whole product",
+        "text": "I design and build the screens, the server, the database and the deployment, so there are no gaps between them."
+      },
+      {
+        "title": "A first version you can show customers",
+        "text": "We start with the smallest version that is useful, release it, and add features based on real use."
+      },
+      {
+        "title": "Built for many customers from day one",
+        "text": "I set up accounts, roles and separate data early, so adding a new customer is a setting and not a rewrite."
+      }
+    ],
+    "risks": [
+      {
+        "title": "A rewrite costs more than building it right",
+        "text": "A product that cannot grow has to be rebuilt later, often while customers are already using it."
+      },
+      {
+        "title": "Security gaps show up late",
+        "text": "Login, permissions and customer data are hard to fix after launch. Mistakes here can lose customer trust."
+      },
+      {
+        "title": "Slow pages lose users",
+        "text": "If the product feels slow or breaks, people stop using it before you learn what they needed."
+      }
+    ]
+  },
+  "Backend Engineering & API Development": {
+    "painPoints": [
+      {
+        "title": "Pages and apps feel slow",
+        "text": "Screens wait for the server, and the server waits for the database. Users notice before you do."
+      },
+      {
+        "title": "Fixing one thing breaks another",
+        "text": "The API has grown without a clear structure, so every change feels risky."
+      },
+      {
+        "title": "Other systems are hard to connect",
+        "text": "Payments, email, CRM or partner systems do not connect cleanly, so staff copy data by hand."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Faster database and server work",
+        "text": "I find the slow queries and heavy steps, then fix them with better structure, indexes and caching."
+      },
+      {
+        "title": "A clear, documented API",
+        "text": "I organise the API so each part has one job, and I write down how it works for the next developer."
+      },
+      {
+        "title": "Reliable links to other systems",
+        "text": "I connect outside services with retries and clear error messages, so a failure in one place does not stop everything."
+      }
+    ],
+    "risks": [
+      {
+        "title": "Slowness gets worse as you grow",
+        "text": "A system that is slow with a few users is usually much slower with many."
+      },
+      {
+        "title": "Hidden errors lose data",
+        "text": "Without proper error handling, failed requests can go unnoticed and records can go missing."
+      },
+      {
+        "title": "Only one person understands it",
+        "text": "When the code is unclear and undocumented, losing one developer can stop the whole team."
+      }
+    ]
+  },
+  "AI Integration & Workflow Automation": {
+    "painPoints": [
+      {
+        "title": "Staff spend hours on repeated tasks",
+        "text": "People copy data between documents, emails and systems by hand, and mistakes creep in."
+      },
+      {
+        "title": "You want AI without a risky experiment",
+        "text": "AI can give wrong answers. You need it to help your team without making decisions it should not make."
+      },
+      {
+        "title": "Your tools do not talk to each other",
+        "text": "Your documents, inbox and business systems each hold part of the picture."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Automate the repeated steps first",
+        "text": "I find the tasks that repeat, then build workflows that read documents, pull out the data and send it to the right place."
+      },
+      {
+        "title": "AI with a person checking",
+        "text": "I design AI steps so uncertain results are flagged for a person to review instead of being accepted blindly."
+      },
+      {
+        "title": "Connect what you already use",
+        "text": "I link your existing tools through their APIs, so you do not have to replace them."
+      }
+    ],
+    "risks": [
+      {
+        "title": "Wrong answers go unnoticed",
+        "text": "AI output that nobody checks can put wrong data into your records."
+      },
+      {
+        "title": "Private data may leave your control",
+        "text": "Sending documents to AI services without a plan can break your own privacy rules."
+      },
+      {
+        "title": "Costs grow quietly",
+        "text": "AI services charge for each use. Without limits and monitoring, the bill can surprise you."
+      }
+    ]
+  },
+  "System Architecture & Technical Consulting": {
+    "painPoints": [
+      {
+        "title": "You are not sure the design will last",
+        "text": "You are about to build something big and want a second opinion before you spend the budget."
+      },
+      {
+        "title": "The system is hard to change",
+        "text": "New features take longer every month, and the team is afraid to touch old code."
+      },
+      {
+        "title": "Too many technology choices",
+        "text": "Every option has supporters. You need someone to explain the trade-offs in plain words."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "A review with clear findings",
+        "text": "I read your system and write down what is risky, what is fine, and what to fix first."
+      },
+      {
+        "title": "A simple plan you can follow",
+        "text": "I give a step-by-step plan that your team can carry out without stopping other work."
+      },
+      {
+        "title": "Honest advice on your choices",
+        "text": "I explain the options, the cost of each, and which one I would pick for your situation and why."
+      }
+    ],
+    "risks": [
+      {
+        "title": "Big mistakes are expensive to undo",
+        "text": "A wrong decision at the start can cost many months of work to reverse."
+      },
+      {
+        "title": "The team slows down",
+        "text": "Unclear structure makes every task take longer and every release more stressful."
+      },
+      {
+        "title": "Technical debt keeps growing",
+        "text": "Shortcuts that are never fixed make each later change harder."
+      }
+    ]
+  },
+  "Maintenance / Support": {
+    "painPoints": [
+      {
+        "title": "Nobody looks after the system",
+        "text": "The project launched, the developer left, and now small problems pile up."
+      },
+      {
+        "title": "Updates feel dangerous",
+        "text": "Old libraries and servers need updates, but nobody is sure what will break."
+      },
+      {
+        "title": "Problems show up in production",
+        "text": "Users find bugs before you do, and fixing them takes too long."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Regular updates and checks",
+        "text": "I keep libraries, servers and deployments up to date in small, safe steps."
+      },
+      {
+        "title": "Monitoring that warns you early",
+        "text": "I set up alerts so we hear about errors before your users do."
+      },
+      {
+        "title": "Fast and clear bug fixing",
+        "text": "I find the cause, fix it, and tell you in plain words what happened."
+      }
+    ],
+    "risks": [
+      {
+        "title": "Security holes stay open",
+        "text": "Old software has known problems that attackers look for."
+      },
+      {
+        "title": "Small bugs become outages",
+        "text": "A problem that is ignored today can stop your whole service later."
+      },
+      {
+        "title": "Upgrades become huge projects",
+        "text": "The longer you wait, the bigger and riskier the final upgrade is."
+      }
+    ]
+  },
+  "Modern Frontend Development": {
+    "painPoints": [
+      {
+        "title": "The interface feels slow or clumsy",
+        "text": "Pages load slowly, buttons lag and users get lost."
+      },
+      {
+        "title": "It breaks on some devices",
+        "text": "The site works on one laptop and fails on a phone or in another browser."
+      },
+      {
+        "title": "Every screen looks a little different",
+        "text": "Without shared parts, each new page is built from scratch and looks different."
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Fast pages that load first",
+        "text": "I build with React, Next.js and TypeScript, and load only what each page needs."
+      },
+      {
+        "title": "Works on every screen",
+        "text": "I test on phones, tablets and large screens, and make sure people who use a keyboard or a screen reader can use it too."
+      },
+      {
+        "title": "A shared set of parts",
+        "text": "I build reusable components, so new pages are quick to make and look the same."
+      }
+    ],
+    "risks": [
+      {
+        "title": "Users leave before the page loads",
+        "text": "Slow pages lose visitors, and search engines rank them lower."
+      },
+      {
+        "title": "Support costs rise",
+        "text": "Confusing screens create questions and complaints that your team has to answer."
+      },
+      {
+        "title": "Inconsistent code is hard to change",
+        "text": "Without shared parts, one design change means editing many files."
+      }
+    ]
+  }
+}

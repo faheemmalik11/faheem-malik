@@ -233,8 +233,12 @@ export const servicesQuery = defineQuery(/* groq */ `
   *[_type == "service" && ${VISIBLE}] | order(coalesce(order, ${ORDER_LAST}) asc, title asc) {
     _id,
     title,
+    "slug": slug.current,
     category,
     icon,
-    description
+    description,
+    painPoints[] { title, text },
+    fixes[] { title, text },
+    risks[] { title, text }
   }
 `)

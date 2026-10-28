@@ -9,6 +9,17 @@ export const devServices: Service[] = [
     category: 'backend',
     description:
       'Data-heavy services, schema design, and making existing backends easier to operate.',
+    painPoints: [
+      { title: 'Pages and apps feel slow', text: 'Screens wait for the server, and the server waits for the database.' },
+      { title: 'Fixing one thing breaks another', text: 'The API has grown without a clear structure, so every change feels risky.' },
+    ],
+    fixes: [
+      { title: 'Faster database and server work', text: 'I find the slow queries and fix them with better structure and caching.' },
+      { title: 'A clear, documented API', text: 'Each part has one job, and the way it works is written down.' },
+    ],
+    risks: [
+      { title: 'Slowness gets worse as you grow', text: 'A system that is slow with a few users is slower with many.' },
+    ],
   },
   {
     _id: 'dev-service-review',

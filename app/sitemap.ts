@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next'
 
 import { getAllWork, getWritingItems } from '@/lib/dev-content'
+import { getServiceEntries } from '@/lib/services'
 import { absoluteUrl } from '@/lib/site-config'
 
 /**
- * Static routes plus every published project and native article. External writing is
+ * Static routes plus every published service, project and native article. External writing is
  * deliberately excluded: those pages live on someone else's domain, and so is anything
  * its author marked noIndex.
  *
@@ -16,16 +17,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl('/'), changeFrequency: 'monthly', priority: 1 },
     { url: absoluteUrl('/projects'), changeFrequency: 'monthly', priority: 0.8 },
     { url: absoluteUrl('/writing'), changeFrequency: 'weekly', priority: 0.8 },
+    { url: absoluteUrl('/services'), changeFrequency: 'monthly', priority: 0.8 },
     { url: absoluteUrl('/about'), changeFrequency: 'yearly', priority: 0.6 },
   ]
 
-  const [projects, writing] = await Promise.all([
+  const [projects, writing, services] = await Promise.all([
     getAllWork().catch((error) => {
       console.error('[sitemap] could not list projects:', error)
       return []
     }),
     getWritingItems().catch((error) => {
       console.error('[sitemap] could not list writing:', error)
+      return []
+    }),
+    getServiceEntries().catch((error) => {
+      console.error('[sitemap] could not list services:', error)
       return []
     }),
   ])
@@ -48,5 +54,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }))
 
-  return [...staticRoutes, ...projectRoutes, ...postRoutes]
+  const serviceRoutes: MetadataRoute.Sitemap = services.map((service) => ({
+    url: absoluteUrl(`/services/${service.slug}`),
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }))
+
+  return [...staticRoutes, ...serviceRoutes, ...projectRoutes, ...postRoutes]
 }

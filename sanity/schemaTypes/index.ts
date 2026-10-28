@@ -9,6 +9,7 @@ import service from './service'
 import journeyEntry from './journeyEntry'
 import contactSubmission from './contactSubmission'
 import seoMeta from './objects/seoMeta'
+import servicePoint from './objects/servicePoint'
 import storySection from './objects/storySection'
 import videoMedia from './objects/videoMedia'
 import codeBlock from './objects/codeBlock'
@@ -28,6 +29,7 @@ export const schemaTypes = [
 
   // Reusable objects
   seoMeta,
+  servicePoint,
   storySection,
   videoMedia,
   codeBlock,

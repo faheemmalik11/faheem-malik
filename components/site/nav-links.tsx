@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 const links = [
   { href: '/projects', label: 'Projects', match: ['/projects'] },
   { href: '/writing', label: 'Blogs', match: ['/writing', '/posts'] },
+  { href: '/services', label: 'Services', match: ['/services'] },
   { href: '/about', label: 'About me', match: ['/about'] },
 ]
 

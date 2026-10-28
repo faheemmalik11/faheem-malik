@@ -10,6 +10,7 @@ import type { SiteSettings } from '@/sanity/lib/types'
 const pages = [
   { href: '/projects', label: 'Projects' },
   { href: '/writing', label: 'Blogs' },
+  { href: '/services', label: 'Services' },
   { href: '/about', label: 'About me' },
 ]
 

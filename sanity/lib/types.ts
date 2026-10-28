@@ -174,10 +174,16 @@ export type Testimonial = ProjectTestimonial & {
   }
 }
 
+export type ServicePoint = { title: string; text: string }
+
 export type Service = {
   _id: string
   title: string
+  slug?: string
   category?: string
   icon?: SanityImage
   description?: string
+  painPoints?: ServicePoint[]
+  fixes?: ServicePoint[]
+  risks?: ServicePoint[]
 }
