@@ -26,21 +26,11 @@ export type CareerEntry = {
 export function CareerTimeline({ entries }: { entries: CareerEntry[] }) {
   return (
     <div className="max-w-[64rem] min-[120rem]:max-w-[80rem]">
-      <p aria-hidden className={`label flex items-center gap-3 text-accent`}>
-        <span className="relative flex size-2.5 items-center justify-center">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent/50 motion-reduce:hidden" />
-          <span className="relative size-1.5 rounded-full bg-accent" />
-        </span>
-        Now
-      </p>
-      <ol className="mt-5">
+      <ol>
         {entries.map((entry, i) => (
           <Row key={entry.id} entry={entry} last={i === entries.length - 1} />
         ))}
       </ol>
-      <p aria-hidden className={`label mt-2 text-ink-muted`}>
-        Start
-      </p>
     </div>
   )
 }
@@ -114,7 +104,7 @@ function Row({ entry, last }: { entry: CareerEntry; last: boolean }) {
           <div className="group/row flex items-start justify-between gap-4">{heading}</div>
         )}
 
-        <p className="label mt-3">{entry.kind}</p>
+        {entry.kind === 'Role' ? null : <p className="label mt-3">{entry.kind}</p>}
 
         {expandable ? (
           <div

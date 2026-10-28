@@ -4,12 +4,11 @@ import { useId, useRef, useState } from 'react'
 
 export type SkillGroup = { key: string; label: string; names: string[] }
 
-const two = (n: number) => String(n).padStart(2, '0')
 
 /**
  * The skills as a small working window: pick a discipline, read what is in it. The names are
  * set in the site's own sans so they read as the technologies they are; only the chrome (tabs,
- * counts, the prompt line) uses the label style. "All" lays every discipline side by side for
+ * counts, the title bar) uses the label style. "All" lays every discipline side by side for
  * anyone who wants the whole picture at once.
  */
 export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
@@ -38,8 +37,8 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
           <span className="size-2.5 rounded-full bg-line-strong" />
           <span className="size-2.5 rounded-full bg-line-strong" />
         </p>
-        <p className={`label truncate text-ink-muted`}>skills / {active}</p>
-        <p className={`label text-ink-muted`}>{two(current ? current.names.length : total)} items</p>
+        <p className="label truncate text-ink-muted">{current ? current.label : 'All skills'}</p>
+        <p className="label text-ink-muted">{current ? current.names.length : total} skills</p>
       </div>
 
       <div className="grid lg:grid-cols-[17rem_1fr]">
@@ -78,7 +77,7 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
                   </span>
                 </span>
                 <span aria-hidden className={`label text-ink-muted`}>
-                  {two(count)}
+                  {count}
                 </span>
               </button>
             )
@@ -92,10 +91,6 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
           tabIndex={0}
           className="min-h-72 p-5 sm:p-8"
         >
-          <p aria-hidden className={`label flex items-center gap-1 text-ink-muted`}>
-            <span className="text-accent">&gt;</span> ls ./{active}
-            <span className="ml-1 inline-block h-[1em] w-[0.5em] bg-accent motion-safe:animate-pulse" />
-          </p>
 
           {current ? (
             <ul key={current.key} className="mt-6 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
@@ -121,7 +116,7 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
                       {group.label}
                     </button>
                     <span aria-hidden className={`label text-ink-muted`}>
-                      {two(group.names.length)}
+                      {group.names.length}
                     </span>
                   </h3>
                   <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 sm:block sm:space-y-1.5">

@@ -159,12 +159,6 @@ export default async function AboutPage() {
     <>
       <SectionNav sections={chapters} />
       <main id="main">
-        {/*
-          ABOUT
-          Who, where and what for, in one place: a portrait hung like a plate with its caption,
-          the name and the claim in two voices, the story, and a fact sheet for the rest.
-          Hairlines and cross marks frame it the way a drawing sheet is framed.
-        */}
         <Section spacing="none" as="header" className="grain relative pt-10 pb-(--space-section-compact) lg:pt-12">
           <Container width="wide">
             <ReturnLink href="/" label="Home" />
@@ -182,12 +176,8 @@ export default async function AboutPage() {
                 </div>
               </figure>
 
-              <div className="col-span-4 lg:col-span-8">
-                <p id="about-intro" className="label flex items-center gap-3">
-                  About
-                  <span aria-hidden className="h-px flex-1 bg-line-strong" />
-                </p>
-                <h1 className="mt-6 text-h1 font-medium text-ink">{identity.name}</h1>
+              <div id="about-intro" className="col-span-4 lg:col-span-8">
+                <h1 className="text-h1 font-medium text-ink">{identity.name}</h1>
                 {identity.heroStatement ? (
                   <p className="mt-4 max-w-[26ch] font-serif text-display font-light italic text-ink">
                     <MarkdownText text={identity.heroStatement} />
@@ -223,7 +213,7 @@ export default async function AboutPage() {
                     ) : null}
                     {identity.interests?.length ? (
                       <div>
-                        <dt className={`label text-ink-muted`}>Away from the keyboard</dt>
+                        <dt className={`label text-ink-muted`}>Outside work</dt>
                         <dd className="meta mt-2 text-ink">{identity.interests.join(' / ')}</dd>
                       </div>
                     ) : null}
@@ -236,10 +226,9 @@ export default async function AboutPage() {
 
         {/* CAREER: the one place a long vertical run is the point, so it gets a rail and folds. */}
         {hasCareer ? (
-          <Section tone="surface" spacing="none" className="relative pt-0 pb-(--space-section-compact)" aria-labelledby="about-career">
+          <Section tone="surface" spacing="none" className="relative py-(--space-section-compact)" aria-labelledby="about-career">
             <Container width="wide">
-              <Break />
-              <div className="mt-10">
+              <div>
                 <ChapterHead label="Career" id="about-career" />
               </div>
               <div className="mt-10 lg:mt-14">
@@ -251,10 +240,9 @@ export default async function AboutPage() {
 
         {/* SKILLS: reference material, so it is set as a working window rather than prose. */}
         {hasSkills ? (
-          <Section tone="strong" spacing="none" className="grain relative pt-0 pb-(--space-section-compact)" aria-labelledby="about-skills">
+          <Section tone="strong" spacing="none" className="grain relative py-(--space-section-compact)" aria-labelledby="about-skills">
             <Container width="wide">
-              <Break />
-              <div className="mt-10">
+              <div>
                 <ChapterHead label="Skills" id="about-skills" />
               </div>
               <div className="mt-10 lg:mt-14">
@@ -267,17 +255,5 @@ export default async function AboutPage() {
         <AboutServices services={services} />
       </main>
     </>
-  )
-}
-
-/** A hairline across the page with a cross mark at each end, where one chapter hands over to the next. */
-function Break() {
-  const cross =
-    'size-[11px] bg-[linear-gradient(var(--color-ink-subtle),var(--color-ink-subtle))_center/1px_100%_no-repeat,linear-gradient(var(--color-ink-subtle),var(--color-ink-subtle))_center/100%_1px_no-repeat]'
-  return (
-    <div aria-hidden className="relative h-px bg-line-strong">
-      <span className={`absolute -top-[5px] -left-[5px] ${cross}`} />
-      <span className={`absolute -top-[5px] -right-[5px] ${cross}`} />
-    </div>
   )
 }

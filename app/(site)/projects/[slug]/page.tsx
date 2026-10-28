@@ -6,6 +6,7 @@ import { caseStudyLeadVisual } from '@/components/case-studies/lead-visual'
 import { CaseFileStrip } from '@/components/site/case-file-strip'
 import { ChapterHead } from '@/components/site/chapter-head'
 import { MoreProjects, type MoreProject } from '@/components/site/more-projects'
+import { TechTokens, techList } from '@/components/site/project-facts'
 import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { ProjectVideo, resolveVideoSource } from '@/components/site/project-video'
@@ -50,7 +51,7 @@ export default async function ProjectPage({ params }: Params) {
   if (!project) notFound()
 
   const year = yearOf(project)
-  const techStack = project.techStack ?? []
+  const techStack = techList(project.techStack)
 
   // The other projects, starting with the one after this, so a story ends with somewhere to go.
   const all = await getAllWork()
@@ -173,7 +174,9 @@ export default async function ProjectPage({ params }: Params) {
                   {techStack.length ? (
                     <div className={project.role ? 'border-t border-line pt-5' : ''}>
                       <dt className="label">Built with</dt>
-                      <dd className="meta mt-1.5 max-w-[30ch] text-ink">{techStack.join(' · ')}</dd>
+                      <dd className="mt-2">
+                        <TechTokens items={techStack} limit={techStack.length} />
+                      </dd>
                     </div>
                   ) : null}
                   {externalLinks.length ? (

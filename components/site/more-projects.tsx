@@ -14,6 +14,9 @@ export type MoreProject = {
   coverAlt: string
 }
 
+const cardWidths = ['w-full max-w-xl', 'w-[86%] sm:w-1/2']
+const defaultCardWidth = 'w-[86%] sm:w-1/2 lg:w-1/3'
+
 export function MoreProjects({ projects, tone }: { projects: MoreProject[]; tone: 'paper' | 'surface' | 'strong' }) {
   if (!projects.length) return null
 
@@ -25,7 +28,7 @@ export function MoreProjects({ projects, tone }: { projects: MoreProject[]; tone
           <CardRail count={projects.length} label="More projects" itemName="project">
             <ul className="flex">
               {projects.map((project) => (
-                <li key={project.slug} className="w-[86%] shrink-0 snap-start pr-6 sm:w-1/2 lg:w-1/3">
+                <li key={project.slug} className={`shrink-0 snap-start pr-6 ${cardWidths[projects.length - 1] ?? defaultCardWidth}`}>
                   <Link href={`/projects/${project.slug}`} className="group block">
                     <Plate>
                       {project.coverUrl ? (

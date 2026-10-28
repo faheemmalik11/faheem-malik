@@ -66,10 +66,6 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
             <div className="crop-reveal [--crop-gap:4px]">
               <MediaStage>{interactive}</MediaStage>
             </div>
-            <p className="label mt-4 flex items-center gap-2.5 text-ink-muted">
-              <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-              Live case study · double-click to open
-            </p>
           </>
         ) : (
           /* Redundant click target: hidden from assistive tech so the title stays the

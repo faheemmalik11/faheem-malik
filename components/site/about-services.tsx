@@ -15,7 +15,7 @@ export function AboutServices({ services }: { services: ServiceEntry[] }) {
   if (!services.length) return null
 
   return (
-    <Section spacing="none" className="grain pt-(--space-section-compact) pb-(--space-section)" aria-labelledby="about-services">
+    <Section spacing="none" className="grain py-(--space-section-compact)" aria-labelledby="about-services">
       <Container width="wide">
         <ChapterHead label="Services" id="about-services" />
         <p className="mt-10 max-w-[16ch] text-display font-medium text-ink lg:mt-14">
