@@ -5,6 +5,7 @@ import { Arrow } from '@/components/primitives/arrow'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ChapterHead } from '@/components/site/chapter-head'
+import { CalendlyButton } from '@/components/site/calendly-button'
 import { ContactForm } from '@/components/site/contact-form'
 import { RichText } from '@/components/site/rich-text'
 import { formatWritingDate, writingHref } from '@/components/site/writing-list'
@@ -46,7 +47,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
               >
                 <span
                   aria-hidden
-                  className="absolute inset-y-0 -inset-x-4 -z-10 origin-left scale-x-0 bg-surface transition-transform duration-500 ease-(--ease-out) group-hover:scale-x-100 group-has-[a:focus-visible]:scale-x-100 sm:-inset-x-6"
+                  className="absolute inset-y-0 -inset-x-4 -z-10 opacity-0 bg-surface transition-opacity duration-150 group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100 sm:-inset-x-6"
                 />
                 <div className="grid gap-x-10 gap-y-5 lg:grid-cols-12 lg:items-center">
                   {showThumb ? (
@@ -220,9 +221,10 @@ export function HomeConnection({
   identity: SiteSettings
   canSendMessages: boolean
 }) {
+  const calendlyUrl = process.env.NEXT_PUBLIC_CALENDLY_URL
   const links = identity.socialLinks ?? []
   const hasContact =
-    Boolean(identity.email) || links.length > 0 || Boolean(identity.resumeUrl) || Boolean(identity.calLink)
+    Boolean(identity.email) || links.length > 0 || Boolean(identity.resumeUrl) || Boolean(calendlyUrl)
   if (!hasContact) return null
 
   // Profiles and the résumé share one treatment: rows that leave the site.
@@ -239,7 +241,7 @@ export function HomeConnection({
           <li key={link.href} className="group relative border-b border-line">
             <span
               aria-hidden
-              className="absolute inset-0 origin-left scale-x-0 bg-surface transition-transform duration-500 ease-(--ease-out) group-focus-within:scale-x-100 group-hover:scale-x-100"
+              className="absolute inset-0 opacity-0 bg-surface transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
             />
             <a
               href={link.href}
@@ -285,13 +287,13 @@ export function HomeConnection({
 
             {/* Scheduling is secondary to a direct message, and only offered when a link
                 is actually configured, so there is never a dead booking button. */}
-            {identity.calLink ? (
+            {calendlyUrl ? (
               <p className="mt-7">
-                <a href={identity.calLink} target="_blank" rel="noreferrer" className="btn btn-quiet">
+                <CalendlyButton url={calendlyUrl} className="btn btn-quiet">
                   Or book a short call
-                  <span className="sr-only"> (opens the scheduling page in a new tab)</span>
+                  <span className="sr-only"> (opens the scheduling page)</span>
                   <Arrow direction="up-right" />
-                </a>
+                </CalendlyButton>
               </p>
             ) : null}
 

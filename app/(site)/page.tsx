@@ -21,15 +21,9 @@ import {
   usingFixtures,
 } from '@/lib/dev-content'
 import { MarkdownText } from '@/components/site/markdown-text'
+import { CalendlyButton } from '@/components/site/calendly-button'
 import { HeroGrid } from '@/components/site/hero-grid'
 import { SectionNav, type NavSection } from '@/components/site/section-nav'
-
-const availabilityLabels: Record<string, string> = {
-  open: 'Open to work',
-  freelance: 'Freelance only',
-  selective: 'Open to select projects',
-  booked: 'Not available',
-}
 
 // Reading-order delay for the opening composition (see `.enter` in globals.css).
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties
@@ -124,6 +118,18 @@ export default async function HomePage() {
     }
   }
 
+  const heroActions = (
+    <>
+      <a href="#contact" className="btn">
+        Get in touch
+      </a>
+      <CalendlyButton url={process.env.NEXT_PUBLIC_CALENDLY_URL} className="btn btn-quiet">
+        Schedule a call
+        <span className="sr-only"> (opens the scheduling widget)</span>
+      </CalendlyButton>
+    </>
+  )
+
   const personSchema = compact({
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -176,6 +182,10 @@ export default async function HomePage() {
                   </p>
                 ) : null}
 
+                <div className="enter mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 lg:hidden" style={stagger(3)}>
+                  {heroActions}
+                </div>
+
                 {identity.interests?.length ? (
                   <ul className="enter mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 lg:mt-14" style={stagger(4)}>
                     {identity.interests.map((interest) => (
@@ -209,31 +219,8 @@ export default async function HomePage() {
                     )}
                   </figure>
                 </div>
-
-                <dl className="mt-8 space-y-5 lg:rule-v lg:pl-6">
-                  {identity.availability ? (
-                    <div>
-                      <dt className="label">Available</dt>
-                      <dd className="meta mt-1.5 flex items-center gap-2.5 text-ink">
-                        <span
-                          aria-hidden
-                          className={`size-1.5 rounded-full ${
-                            identity.availability === 'booked'
-                              ? 'bg-ink-subtle'
-                              : 'bg-accent shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-accent)_16%,transparent)]'
-                          }`}
-                        />
-                        {availabilityLabels[identity.availability] ?? identity.availability}
-                      </dd>
-                    </div>
-                  ) : null}
-                  {identity.location ? (
-                    <div>
-                      <dt className="label">Based in</dt>
-                      <dd className="meta mt-1.5 text-ink">{identity.location}</dd>
-                    </div>
-                  ) : null}
-                </dl>
+                {/* Beside the portrait on wide screens, so the actions stay above the fold under the tall statement. */}
+                <div className="mt-8 hidden flex-wrap items-center gap-x-4 gap-y-3 lg:flex">{heroActions}</div>
               </div>
             </div>
           </Container>

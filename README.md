@@ -44,6 +44,10 @@ NEXT_PUBLIC_SITE_URL=
 RESEND_API_KEY=
 CONTACT_FROM_EMAIL=
 
+# Calendly scheduling link (e.g. https://calendly.com/your-name/intro). Without it,
+# the "Schedule a call" buttons are hidden.
+NEXT_PUBLIC_CALENDLY_URL=
+
 # Development only: log contact submissions instead of sending them.
 # Ignored in production builds, including Vercel previews.
 # CONTACT_PREVIEW=log
