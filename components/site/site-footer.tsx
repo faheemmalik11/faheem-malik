@@ -8,9 +8,9 @@ import { socialLinkLabel } from '@/lib/social'
 import type { SiteSettings } from '@/sanity/lib/types'
 
 const pages = [
-  { href: '/projects', label: 'Work' },
-  { href: '/writing', label: 'Writing' },
-  { href: '/about', label: 'About' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/writing', label: 'Blogs' },
+  { href: '/about', label: 'About me' },
 ]
 
 export function SiteFooter({ identity }: { identity: SiteSettings }) {

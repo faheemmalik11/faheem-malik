@@ -3,11 +3,11 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-// Articles live under /posts but belong to the Writing destination.
+// Blog posts live under /posts but belong to the Blogs link.
 const links = [
-  { href: '/projects', label: 'Work', match: ['/projects'] },
-  { href: '/writing', label: 'Writing', match: ['/writing', '/posts'] },
-  { href: '/about', label: 'About', match: ['/about'] },
+  { href: '/projects', label: 'Projects', match: ['/projects'] },
+  { href: '/writing', label: 'Blogs', match: ['/writing', '/posts'] },
+  { href: '/about', label: 'About me', match: ['/about'] },
 ]
 
 /**

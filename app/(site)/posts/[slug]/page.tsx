@@ -19,7 +19,7 @@ type Params = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Params) {
   const { slug } = await params
   const [post, identity] = await Promise.all([getNativePost(slug), getIdentity()])
-  if (!post) return buildMetadata({ path: `/posts/${slug}`, title: 'Writing', noIndex: true }, identity)
+  if (!post) return buildMetadata({ path: `/posts/${slug}`, title: 'Blogs', noIndex: true }, identity)
 
   return buildMetadata(
     {
@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: Params) {
       title: post.seo?.metaTitle ?? post.title,
       description: post.seo?.metaDescription ?? post.excerpt,
       image: await shareImageUrl(post.seo?.ogImage ?? post.coverImage ?? post.video?.thumbnail),
+      imageAlt: post.title,
       noIndex: post.seo?.noIndex,
       type: 'article',
       publishedTime: post.publishedAt,
@@ -109,7 +110,7 @@ export default async function PostPage({ params }: Params) {
       <StructuredData data={schema} />
       <Section spacing="none" as="div" className="pt-8 pb-14 lg:pt-8 lg:pb-20">
         <Container width="wide">
-          <ReturnLink href="/writing" label="All writing" />
+          <ReturnLink href="/writing" label="All blogs" />
 
           <article className="mt-8 grid gap-x-10 gap-y-6 lg:mt-10 lg:grid-cols-[11rem_minmax(0,1fr)] xl:gap-x-14">
             {/* The notebook margin: facts about the piece, held in view beside a long read. */}
@@ -204,7 +205,7 @@ export default async function PostPage({ params }: Params) {
         <Container width="wide">
           <p className={`label flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-ink-muted`}>
             <span>End of entry</span>
-            <ReturnLink href="/writing" label="All writing" />
+            <ReturnLink href="/writing" label="All blogs" />
           </p>
         </Container>
       </Section>

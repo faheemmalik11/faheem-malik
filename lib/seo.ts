@@ -12,17 +12,18 @@ import type { SeoMeta, SiteSettings } from '@/sanity/lib/types'
  */
 type PageMeta = {
   path: string
-  /** The page's own short title, e.g. "Work". The site name is appended here. */
+  /** The page's own short title, e.g. "Projects". The site name is appended here. */
   title?: string
   description?: string
   /** Absolute or root-relative image URL for sharing cards. */
   image?: string | null
+  imageAlt?: string
   noIndex?: boolean
   type?: 'website' | 'article'
   publishedTime?: string
 }
 
-/** "Work" becomes "Work — Name", unless the title already carries the name. */
+/** "Projects" becomes "Projects | Name", unless the title already carries the name. */
 function withSiteName(title: string | undefined, siteName: string | undefined) {
   if (!title || !siteName || title.includes(siteName)) return title
   return `${title} | ${siteName}`
@@ -43,6 +44,8 @@ export async function buildMetadata(
   // simply text-only.
   const image = page.image ?? (await shareImageUrl(defaults?.ogImage ?? identity?.avatar))
 
+  const imageAlt = page.imageAlt ?? title
+
   const metadata: Metadata = {
     alternates: { canonical },
     openGraph: {
@@ -51,14 +54,14 @@ export async function buildMetadata(
       ...(title ? { title } : {}),
       ...(description ? { description } : {}),
       ...(siteName ? { siteName } : {}),
-      ...(image ? { images: [{ url: image }] } : {}),
+      ...(image ? { images: [{ url: image, ...(imageAlt ? { alt: imageAlt } : {}) }] } : {}),
       ...(page.publishedTime ? { publishedTime: page.publishedTime } : {}),
     },
     twitter: {
       card: image ? 'summary_large_image' : 'summary',
       ...(title ? { title } : {}),
       ...(description ? { description } : {}),
-      ...(image ? { images: [image] } : {}),
+      ...(image ? { images: [{ url: image, ...(imageAlt ? { alt: imageAlt } : {}) }] } : {}),
     },
   }
 

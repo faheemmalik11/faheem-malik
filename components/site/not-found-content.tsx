@@ -5,8 +5,8 @@ import { Section } from '@/components/primitives/section'
 
 const destinations = [
   { href: '/', label: 'Home' },
-  { href: '/projects', label: 'All work' },
-  { href: '/writing', label: 'All writing' },
+  { href: '/projects', label: 'All projects' },
+  { href: '/writing', label: 'All blogs' },
   { href: '/about', label: 'About' },
 ]
 
@@ -25,8 +25,8 @@ export function NotFoundContent() {
             That page is not here.
           </h1>
           <p className="mt-6 max-w-reading text-lead text-ink-muted">
-            The link may be old, or the piece may have moved. The work and the writing are
-            both still where you would expect them.
+            The link may be old, or the page may have moved. The projects and the blogs are
+            both still here.
           </p>
           <p className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
             {destinations.map((destination) => (

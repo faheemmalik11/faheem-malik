@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { Container } from '@/components/primitives/container'
@@ -6,6 +5,7 @@ import { Section } from '@/components/primitives/section'
 import { caseStudyLeadVisual } from '@/components/case-studies/lead-visual'
 import { CaseFileStrip } from '@/components/site/case-file-strip'
 import { ChapterHead } from '@/components/site/chapter-head'
+import { MoreProjects, type MoreProject } from '@/components/site/more-projects'
 import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { ProjectVideo, resolveVideoSource } from '@/components/site/project-video'
@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: Params) {
       title: project.seo?.metaTitle ?? project.title,
       description: project.seo?.metaDescription ?? project.tagline,
       image: await shareImageUrl(project.seo?.ogImage ?? project.coverImage),
+      imageAlt: project.coverImage?.alt ?? project.title,
       noIndex: project.seo?.noIndex,
       type: 'article',
     },
@@ -49,13 +50,14 @@ export default async function ProjectPage({ params }: Params) {
   if (!project) notFound()
 
   const year = yearOf(project)
-  const engagement = project.isClientWork === undefined ? null : project.isClientWork ? 'Client project' : 'Personal project'
   const techStack = project.techStack ?? []
 
-  // The next project to look at, so a story ends with somewhere to go.
+  // The other projects, starting with the one after this, so a story ends with somewhere to go.
   const all = await getAllWork()
   const index = all.findIndex((candidate) => candidate.slug === project.slug)
-  const next = all.length > 1 ? all[(index + 1) % all.length] : null
+  const others = [...all.slice(index + 1), ...all.slice(0, Math.max(index, 0))].filter(
+    (candidate) => candidate.slug !== project.slug,
+  )
 
   const videoSource = resolveVideoSource(project.video)
   const leadVisual = caseStudyLeadVisual(project.slug)
@@ -64,11 +66,25 @@ export default async function ProjectPage({ params }: Params) {
   let posterUrl: string | null = null
   let gallery: Array<{ url: string; alt: string }> = []
   let devVisual = null
+  let moreProjects: MoreProject[] = others.map((other) => ({
+    slug: other.slug,
+    title: other.title,
+    tagline: other.tagline,
+    coverUrl: null,
+    coverAlt: other.title,
+  }))
   if (usingFixtures) {
     const { DevProjectMedia } = await import('@/components/dev/dev-project-media')
     devVisual = <DevProjectMedia slug={project.slug} label={project.title} />
   } else {
     const { urlForImage } = await import('@/sanity/lib/image')
+    moreProjects = others.map((other) => ({
+      slug: other.slug,
+      title: other.title,
+      tagline: other.tagline,
+      coverUrl: urlForImage(other.coverImage)?.width(900).url() ?? null,
+      coverAlt: other.coverImage?.alt ?? other.title,
+    }))
     coverUrl = urlForImage(project.coverImage)?.width(2000).url() ?? null
     posterUrl = urlForImage(project.video?.thumbnail)?.width(1600).url() ?? null
     gallery = (project.gallery ?? []).flatMap((image, i) => {
@@ -117,7 +133,6 @@ export default async function ProjectPage({ params }: Params) {
               <MarkdownText text={project.tagline} />
             </p>
           ) : null}
-          {engagement ? <p className={`label mt-6 text-ink-muted`}>{engagement}</p> : null}
         </Container>
       </Section>
 
@@ -251,33 +266,7 @@ export default async function ProjectPage({ params }: Params) {
         </Section>
       ) : null}
 
-      <Section tone={nextTone()} spacing="default">
-        <Container width="wide">
-          <div className="grid grid-cols-4 items-end gap-x-6 gap-y-8 lg:grid-cols-12 lg:gap-x-8">
-            <p className="col-span-4 lg:col-span-3">
-              <Link
-                href="/projects"
-                className="meta underline decoration-line decoration-1 underline-offset-[0.25em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
-              >
-                All work
-              </Link>
-            </p>
-            {next ? (
-              <div className="col-span-4 lg:col-span-8 lg:col-start-5">
-                <p className="label">Next project</p>
-                <h2 className="mt-3 max-w-[22ch] text-h2 font-medium text-ink">
-                  <Link
-                    href={`/projects/${next.slug}`}
-                    className="underline decoration-transparent decoration-1 underline-offset-[0.18em] transition-colors duration-200 hover:decoration-accent"
-                  >
-                    {next.title}
-                  </Link>
-                </h2>
-              </div>
-            ) : null}
-          </div>
-        </Container>
-      </Section>
+      <MoreProjects projects={moreProjects} tone={nextTone()} />
     </main>
   )
 }

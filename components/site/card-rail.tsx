@@ -9,12 +9,22 @@ type Position = { first: number; last: number; atStart: boolean; atEnd: boolean 
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /**
- * A row of testimonials that scrolls sideways when there are more than fit. The list is
+ * A row of cards that scrolls sideways when there are more than fit. The list is
  * server-rendered and works as a plain swipe or keyboard-scrollable region on its own;
  * this only adds previous/next buttons and a position readout, and only once the row
- * actually overflows, so two or three quotes never show controls they do not need.
+ * actually overflows, so two or three cards never show controls they do not need.
  */
-export function TestimonialRail({ count, children }: { count: number; children: ReactNode }) {
+export function CardRail({
+  count,
+  label,
+  itemName,
+  children,
+}: {
+  count: number
+  label: string
+  itemName: string
+  children: ReactNode
+}) {
   const scroller = useRef<HTMLDivElement>(null)
   const [overflows, setOverflows] = useState(false)
   const [position, setPosition] = useState<Position>({ first: 1, last: count, atStart: true, atEnd: false })
@@ -59,7 +69,7 @@ export function TestimonialRail({ count, children }: { count: number; children: 
       <div
         ref={scroller}
         role="region"
-        aria-label="Testimonials"
+        aria-label={label}
         tabIndex={overflows ? 0 : -1}
         // `relative` so absolutely positioned children (sr-only text) in off-screen columns are
         // clipped by this scroller instead of widening the page.
@@ -81,7 +91,7 @@ export function TestimonialRail({ count, children }: { count: number; children: 
               className="btn btn-quiet"
               onClick={() => page(-1)}
               disabled={position.atStart}
-              aria-label="Previous testimonial"
+              aria-label={`Previous ${itemName}`}
             >
               <Arrow direction="left" />
             </button>
@@ -91,7 +101,7 @@ export function TestimonialRail({ count, children }: { count: number; children: 
               data-cue
               onClick={() => page(1)}
               disabled={position.atEnd}
-              aria-label="Next testimonial"
+              aria-label={`Next ${itemName}`}
             >
               <Arrow />
             </button>

@@ -17,7 +17,7 @@ import { socialLinkLabel } from '@/lib/social'
 import type { WritingItem } from '@/lib/writing'
 import type { JourneyEntry, SiteSettings } from '@/sanity/lib/types'
 
-const sourceNames: Record<string, string> = { native: 'the essay', medium: 'Medium', linkedin: 'LinkedIn' }
+const sourceNames: Record<string, string> = { native: 'the blog', medium: 'Medium', linkedin: 'LinkedIn' }
 
 /**
  * A short reading index with the work shown, not just named: each entry leads with its
@@ -31,7 +31,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
   return (
     <Section tone="strong" spacing="compact" className="grain" aria-labelledby="home-writing">
       <Container width="wide">
-        <ChapterHead label="Writing" id="home-writing" href="/writing" action="All writing" />
+        <ChapterHead label="Blogs" id="home-writing" href="/writing" action="All blogs" />
         <ul className="mt-6 border-b border-line-strong lg:mt-8">
           {items.map((item) => {
             const href = writingHref(item)
@@ -42,7 +42,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
               ? 'Read the full post'
               : external
                 ? `Read on ${sourceNames[item.source] ?? 'the original site'}`
-                : 'Read the essay'
+                : 'Read the blog post'
 
             return (
               <li
@@ -74,7 +74,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
                     <p className="meta flex items-center gap-4">
                       <span className="transition-colors duration-200 group-hover:text-ink">{formatWritingDate(item.publishedAt)}</span>
                       {item.hasVideo ? null : (
-                        <span className="label text-accent">{item.source === 'native' ? 'Essay' : (sourceNames[item.source] ?? item.source)}</span>
+                        <span className="label text-accent">{item.source === 'native' ? 'Blog post' : (sourceNames[item.source] ?? item.source)}</span>
                       )}
                     </p>
                     <h3 className="mt-3 max-w-[30ch] text-h3 font-medium text-ink lg:text-title">

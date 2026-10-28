@@ -19,8 +19,8 @@ export async function generateMetadata() {
   return buildMetadata(
     {
       path: '/writing',
-      title: 'Writing',
-      description: 'Essays written here, alongside pieces published elsewhere.',
+      title: 'Blogs',
+      description: 'Blog posts written here, and posts published on other sites.',
     },
     identity,
   )
@@ -66,7 +66,6 @@ export default async function WritingPage() {
   const items = await getWritingItems()
   const thumbs = await thumbnailsFor(items)
   const [lead, ...earlier] = items
-  const total = items.length
 
   // Opening text exists only for a piece that lives here; one published elsewhere has no body to quote.
   const post = lead?.source === 'native' && lead.slug ? await getNativePost(lead.slug) : null
@@ -76,7 +75,7 @@ export default async function WritingPage() {
 
   return (
     <main id="main">
-      {/* Same title block as the Work page. */}
+      {/* Same title block as the Projects page. */}
       <Section spacing="none" as="header" className="pt-8 pb-8 lg:pt-8 lg:pb-9">
         <Container width="wide">
           <ReturnLink href="/" label="Home" />
@@ -86,7 +85,7 @@ export default async function WritingPage() {
               <span className="font-serif font-light italic">mostly about systems.</span>
             </h1>
             <p className="mt-4 max-w-reading text-lead text-ink-muted">
-              Essays written here, and pieces published elsewhere, which stay where they first appeared.
+              Blog posts written here, and posts published on other sites. Posts from other sites open where they were first published.
             </p>
           </div>
         </Container>
@@ -122,16 +121,6 @@ export default async function WritingPage() {
                 <JournalRow key={item.id} item={item} thumb={thumbs.get(item.id)} />
               ))}
             </ul>
-          </Container>
-        </Section>
-      ) : null}
-
-      {total ? (
-        <Section tone="surface" spacing="none" className="border-t border-line-strong py-8">
-          <Container width="wide">
-            <p className={`label text-ink-muted`}>
-              {total === 1 ? '1 entry' : `${total} entries`}
-            </p>
           </Container>
         </Section>
       ) : null}

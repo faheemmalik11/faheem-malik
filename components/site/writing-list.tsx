@@ -5,7 +5,7 @@ import { Arrow } from '@/components/primitives/arrow'
 import { MarkdownText } from '@/components/site/markdown-text'
 
 const sourceLabels: Record<string, string> = {
-  native: 'Essay',
+  native: 'Blog post',
   medium: 'Medium',
   linkedin: 'LinkedIn',
 }

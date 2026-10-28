@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import type { ReactNode } from 'react'
 
 /**
@@ -25,25 +24,7 @@ export function Plate({
   )
 }
 
-export function CoverImage({
-  url,
-  alt,
-  sizes,
-  ratio = 'aspect-[16/10]',
-  priority = false,
-}: {
-  url: string
-  alt: string
-  sizes: string
-  ratio?: string
-  priority?: boolean
-}) {
-  return (
-    <div className={`relative ${ratio}`}>
-      <Image src={url} alt={alt} fill sizes={sizes} className="object-cover" priority={priority} />
-    </div>
-  )
-}
+export { CoverImage } from '@/components/site/cover-image'
 
 /** Nothing to show: a quiet surface rather than a broken image or an empty box. */
 export function MediaFallback({ ratio = 'aspect-[16/10]' }: { ratio?: string }) {

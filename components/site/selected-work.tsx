@@ -115,7 +115,7 @@ export function SelectedWork({ items }: { items: FeaturedItem[] }) {
       className="grain overflow-x-clip"
     >
       <Container width="wide">
-        <ChapterHead label="Selected work" id="selected-work" href="/projects" action="All work" />
+        <ChapterHead label="Selected projects" id="selected-work" href="/projects" action="All projects" />
       </Container>
 
       <Container width="wide" className="mt-10 lg:mt-14">

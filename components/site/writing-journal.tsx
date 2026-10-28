@@ -7,7 +7,7 @@ import { writingHref } from '@/components/site/writing-list'
 import type { WritingItem } from '@/lib/writing'
 
 const sourceLabels: Record<string, string> = {
-  native: 'Essay',
+  native: 'Blog post',
   medium: 'Medium',
   linkedin: 'LinkedIn',
 }

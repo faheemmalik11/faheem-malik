@@ -6,7 +6,7 @@ import { Section } from '@/components/primitives/section'
 import { ChapterHead } from '@/components/site/chapter-head'
 import { MarkdownText } from '@/components/site/markdown-text'
 import { TestimonialQuote } from '@/components/site/testimonial-quote'
-import { TestimonialRail } from '@/components/site/testimonial-rail'
+import { CardRail } from '@/components/site/card-rail'
 import type { Testimonial } from '@/sanity/lib/types'
 
 export type TestimonialItem = { testimonial: Testimonial; avatarUrl?: string | null }
@@ -179,7 +179,7 @@ export function Testimonials({ items }: { items: TestimonialItem[] }) {
         <ChapterHead label="Testimonials" id="home-testimonials" />
 
         <div className="mt-10 lg:mt-14">
-          <TestimonialRail count={items.length}>
+          <CardRail count={items.length} label="Testimonials" itemName="testimonial">
             <ul className="flex">
               {items.map((item) => (
                 <li
@@ -190,7 +190,7 @@ export function Testimonials({ items }: { items: TestimonialItem[] }) {
                 </li>
               ))}
             </ul>
-          </TestimonialRail>
+          </CardRail>
         </div>
       </Container>
     </Section>

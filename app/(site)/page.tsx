@@ -37,9 +37,9 @@ export async function generateMetadata() {
 
 const homeSections: NavSection[] = [
   { id: 'home-identity', label: 'Intro' },
-  { id: 'selected-work', label: 'Selected Work' },
+  { id: 'selected-work', label: 'Selected projects' },
   { id: 'home-testimonials', label: 'Testimonials' },
-  { id: 'home-writing', label: 'Writing' },
+  { id: 'home-writing', label: 'Blogs' },
   { id: 'home-journey', label: 'Career' },
   { id: 'home-connection', label: 'Contact' },
 ]

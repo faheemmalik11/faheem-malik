@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import { CoverImage } from '@/components/site/cover-image'
 import { useState } from 'react'
 
 import { VideoFrame, type VideoSource } from '@/components/site/project-video'
@@ -26,13 +26,7 @@ export function PlayInPlace({
       className="group/play relative block aspect-video w-full overflow-hidden border border-line-strong bg-surface"
     >
       {thumbUrl ? (
-        <Image
-          src={thumbUrl}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 28rem, 100vw"
-          className="object-cover"
-        />
+        <CoverImage url={thumbUrl} alt={title} sizes="(min-width: 1024px) 28rem, 100vw" ratio="aspect-video" />
       ) : null}
       <span
         aria-hidden

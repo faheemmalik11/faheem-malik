@@ -20,7 +20,7 @@ export async function generateMetadata() {
   return buildMetadata(
     {
       path: '/projects',
-      title: 'Work',
+      title: 'Projects',
       description: 'Selected projects, with the reasoning behind them intact.',
     },
     identity,
@@ -166,8 +166,7 @@ export default async function ProjectsPage() {
                 <span className="font-serif font-light italic">explaining properly.</span>
               </h1>
               <p className="mt-4 max-w-reading text-lead text-ink-muted">
-                A collection rather than a catalogue: the work I would still defend, with the
-                reasoning intact.
+                A short list of projects I am proud of, with the thinking behind each one.
               </p>
             </div>
           </div>
