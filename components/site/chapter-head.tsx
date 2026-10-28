@@ -23,7 +23,7 @@ export function ChapterHead({
       </h2>
       <span aria-hidden className="h-px min-w-6 flex-1 bg-line-strong" />
       {href && action ? (
-        <Link href={href} className="btn btn-quiet">
+        <Link href={href} className="btn btn-quiet" data-cue>
           {action}
           <Arrow />
         </Link>

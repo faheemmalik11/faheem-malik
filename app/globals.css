@@ -636,6 +636,35 @@
     translate: 0 0;
   }
 }
+@keyframes btn-cue-frame {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(1.08, 1.25);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes btn-cue-tone {
+  30%,
+  70% {
+    border-color: var(--color-accent-strong);
+    background-color: color-mix(in oklab, var(--color-accent) 7%, var(--color-paper));
+    color: var(--color-accent-strong);
+  }
+}
+
+@keyframes btn-cue-arrow {
+  30%,
+  70% {
+    transform: translate(var(--nudge-x, 3px), var(--nudge-y, 0));
+  }
+}
+
 @keyframes btn-pending {
   from {
     background-position: -40% 0;
@@ -679,6 +708,18 @@
   }
   .brand-name {
     animation: brand-name-in 1000ms var(--ease-out) 550ms backwards;
+  }
+
+  .btn[data-cued]:not(:disabled) {
+    animation: btn-cue-tone 1500ms var(--ease-out) 200ms;
+  }
+
+  .btn[data-cued]:not(:disabled)::before {
+    animation: btn-cue-frame 1500ms var(--ease-out) 200ms;
+  }
+
+  .btn[data-cued]:not(:disabled) .btn-arrow {
+    animation: btn-cue-arrow 1500ms var(--ease-out) 200ms;
   }
 
   /* The opening composition assembles once, quickly, in reading order. */

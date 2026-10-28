@@ -289,7 +289,7 @@ export function HomeConnection({
                 is actually configured, so there is never a dead booking button. */}
             {calendlyUrl ? (
               <p className="mt-7">
-                <CalendlyButton url={calendlyUrl} className="btn btn-quiet">
+                <CalendlyButton url={calendlyUrl} className="btn btn-quiet" cue>
                   Or book a short call
                   <span className="sr-only"> (opens the scheduling page)</span>
                   <Arrow direction="up-right" />

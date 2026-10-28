@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
+import { ScrollCue } from '@/components/site/scroll-cue'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { getIdentity } from '@/lib/dev-content'
@@ -31,6 +32,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       </a>
       {identity ? <SiteHeader name={identity.name} /> : null}
       {children}
+      <ScrollCue />
       {identity ? <SiteFooter identity={identity} /> : null}
     </>
   )

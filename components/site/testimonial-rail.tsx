@@ -88,6 +88,7 @@ export function TestimonialRail({ count, children }: { count: number; children: 
             <button
               type="button"
               className="btn btn-quiet"
+              data-cue
               onClick={() => page(1)}
               disabled={position.atEnd}
               aria-label="Next testimonial"

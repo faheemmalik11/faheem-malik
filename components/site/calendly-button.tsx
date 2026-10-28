@@ -36,10 +36,12 @@ function loadWidget() {
 export function CalendlyButton({
   url,
   className,
+  cue,
   children,
 }: {
   url?: string
   className?: string
+  cue?: boolean
   children: ReactNode
 }) {
   if (!url) return null
@@ -54,6 +56,7 @@ export function CalendlyButton({
       target="_blank"
       rel="noreferrer"
       className={className}
+      data-cue={cue ? '' : undefined}
       onMouseEnter={preload}
       onFocus={preload}
       onClick={(event) => {
