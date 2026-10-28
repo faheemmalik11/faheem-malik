@@ -123,7 +123,10 @@ export default async function HomePage() {
       <a href="#contact" className="btn">
         Get in touch
       </a>
-      <CalendlyButton url={process.env.NEXT_PUBLIC_CALENDLY_URL} className="btn btn-quiet">
+      <CalendlyButton
+        url={process.env.NEXT_PUBLIC_CALENDLY_URL}
+        className="btn btn-quiet min-h-11 px-[1.125rem] font-sans text-[0.9375rem] font-medium text-ink"
+      >
         Schedule a call
         <span className="sr-only"> (opens the scheduling widget)</span>
       </CalendlyButton>

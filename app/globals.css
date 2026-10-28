@@ -541,52 +541,63 @@
   }
 }
 
-/* Logo. Finished state first: name, then circle and triangle at its right edge. */
+/* Logo. Finished state first: circle and triangle, then the name. */
 .brand {
-  position: relative;
-  display: inline-block;
-  padding-right: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
 }
-.brand-name {
-  display: inline-block;
-}
-.brand-roll {
-  position: absolute;
-  top: 50%;
-  left: calc(100% - 1.4rem);
+.brand-mark {
   display: flex;
+  align-items: center;
   gap: 0.2rem;
-  translate: 0 -50%;
 }
 .brand-circle,
 .brand-triangle {
   display: block;
+  transition: rotate 600ms var(--ease-out);
+}
+.group:is(:hover, :focus-visible) .brand-circle {
+  rotate: 360deg;
+}
+.group:is(:hover, :focus-visible) .brand-triangle {
+  rotate: 120deg;
 }
 
-@keyframes brand-reveal {
+@keyframes brand-roll-in {
+  from {
+    opacity: 0;
+    translate: -0.9rem 0;
+    rotate: -360deg;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@keyframes brand-tip-in {
+  from {
+    opacity: 0;
+    translate: -0.5rem 0;
+    rotate: 120deg;
+    scale: 0.5;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+@keyframes brand-name-in {
   from {
     clip-path: inset(-0.3em 100% -0.3em 0);
+    translate: -0.75rem 0;
   }
   to {
     clip-path: inset(-0.3em 0 -0.3em 0);
-  }
-}
-@keyframes brand-travel {
-  from {
-    left: 0;
-  }
-  to {
-    left: calc(100% - 1.4rem);
-  }
-}
-@keyframes brand-spin {
-  to {
-    rotate: 720deg;
-  }
-}
-@keyframes brand-tumble {
-  to {
-    rotate: -360deg;
+    translate: 0 0;
   }
 }
 @keyframes btn-pending {
@@ -624,21 +635,14 @@
  * to become readable.
  */
 @media (prefers-reduced-motion: no-preference) {
-  /*
-   * The name is uncovered in 16 steps and the pair hops along the same steps, so the edge
-   * reads as pixels rather than a wipe. The circle turns as it travels.
-   */
-  .brand-name {
-    animation: brand-reveal 2.2s steps(16, end) 250ms both;
-  }
-  .brand-roll {
-    animation: brand-travel 2.2s steps(16, end) 250ms both;
-  }
   .brand-circle {
-    animation: brand-spin 2.2s steps(16, end) 250ms both;
+    animation: brand-roll-in 1000ms var(--ease-out) 150ms backwards;
   }
   .brand-triangle {
-    animation: brand-tumble 2.2s steps(16, end) 250ms both;
+    animation: brand-tip-in 900ms var(--ease-out) 450ms backwards;
+  }
+  .brand-name {
+    animation: brand-name-in 1000ms var(--ease-out) 550ms backwards;
   }
 
   /* The opening composition assembles once, quickly, in reading order. */

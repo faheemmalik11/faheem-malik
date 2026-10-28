@@ -1,21 +1,21 @@
-// The logo: the name, followed by an ink circle and an accent triangle. On a full page
-// load the pair rolls out from the left in chunky pixel steps and the name is uncovered
-// behind them. The rules live in globals.css (`.brand-*`), under no-preference motion;
-// without animation this is simply the finished logo.
+// The logo: an ink circle and an accent triangle, then the name. On a full page load the
+// circle rolls in, the triangle tips into place and the name slides out from behind them.
+// The rules live in globals.css (`.brand-*`) under no-preference motion; without
+// animation this is simply the finished logo.
 export function BrandMark({ name }: { name: string }) {
   return (
     <span className="brand">
-      <span className="brand-name">{name}</span>
-      <span aria-hidden className="brand-roll">
-        <svg viewBox="0 0 10 10" className="brand-circle size-2.5 text-ink">
-          <circle cx="5" cy="5" r="4.5" fill="currentColor" />
+      <span aria-hidden className="brand-mark">
+        <svg viewBox="0 0 12 12" className="brand-circle size-3 text-ink">
+          <circle cx="6" cy="6" r="5.5" fill="currentColor" />
           {/* A notch, so the rotation reads as rolling. */}
-          <rect x="4.2" y="0.8" width="1.6" height="2.6" fill="var(--color-paper)" />
+          <rect x="5.1" y="1.2" width="1.8" height="3" fill="var(--color-paper)" />
         </svg>
-        <svg viewBox="0 0 10 10" className="brand-triangle size-2.5 text-accent">
-          <path d="M5 1 9.5 9h-9z" fill="currentColor" />
+        <svg viewBox="0 0 12 12" className="brand-triangle size-3 text-accent">
+          <path d="M6 .8 11.4 10.8H.6z" fill="currentColor" />
         </svg>
       </span>
+      <span className="brand-name">{name}</span>
     </span>
   )
 }
