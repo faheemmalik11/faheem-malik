@@ -36,12 +36,12 @@ export async function generateMetadata() {
 }
 
 const homeSections: NavSection[] = [
-  { id: 'home-identity', index: '01', label: 'Identity' },
-  { id: 'selected-work', index: '02', label: 'Selected Work' },
-  { id: 'home-testimonials', index: '03', label: 'Testimonials' },
-  { id: 'home-writing', index: '04', label: 'Writing' },
-  { id: 'home-journey', index: '05', label: 'Journey' },
-  { id: 'home-connection', index: '06', label: 'Connection' },
+  { id: 'home-identity', label: 'Intro' },
+  { id: 'selected-work', label: 'Selected Work' },
+  { id: 'home-testimonials', label: 'Testimonials' },
+  { id: 'home-writing', label: 'Writing' },
+  { id: 'home-journey', label: 'Career' },
+  { id: 'home-connection', label: 'Contact' },
 ]
 
 export default async function HomePage() {
@@ -172,7 +172,6 @@ export default async function HomePage() {
             <div className="grid grid-cols-4 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-x-8">
               <div className="col-span-4 lg:col-span-8">
                 <p id="home-identity" className="label enter">
-                  <span aria-hidden className="mr-3 text-ink-muted">01</span>
                   {identity.tagline}
                   {identity.location ? <span className="text-ink-muted"> · {identity.location}</span> : null}
                 </p>

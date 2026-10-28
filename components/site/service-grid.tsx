@@ -29,7 +29,6 @@ export function ServiceGrid({ services }: { services: ServiceTile[] }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const opened = services.find((service) => service.id === openId)
-  const openedIndex = services.findIndex((service) => service.id === openId)
 
   const show = (id: string) => {
     setOpenId(id)
@@ -39,7 +38,7 @@ export function ServiceGrid({ services }: { services: ServiceTile[] }) {
   return (
     <>
       <ul className="grid border-t border-l border-line-strong sm:grid-cols-2 lg:grid-cols-3">
-        {services.map((service, i) => (
+        {services.map((service) => (
           <li key={service.id} className="border-r border-b border-line-strong">
             <button
               type="button"
@@ -53,9 +52,6 @@ export function ServiceGrid({ services }: { services: ServiceTile[] }) {
               />
               <span className="flex items-start justify-between gap-4">
                 {service.iconUrl ? <Icon url={service.iconUrl} /> : <span aria-hidden className="size-10" />}
-                <span aria-hidden className={`label text-ink-muted transition-colors duration-200 group-hover:text-accent`}>
-                  S-{String(i + 1).padStart(2, '0')}
-                </span>
               </span>
               <span className="mt-8 block text-h3 font-medium text-ink">{service.title}</span>
               {service.description ? (
@@ -87,9 +83,6 @@ export function ServiceGrid({ services }: { services: ServiceTile[] }) {
             <div className="flex items-start justify-between gap-6">
               <div className="flex items-center gap-4">
                 {opened.iconUrl ? <Icon url={opened.iconUrl} /> : null}
-                <span aria-hidden className={`label text-ink-muted`}>
-                  S-{String(openedIndex + 1).padStart(2, '0')}
-                </span>
               </div>
               <button type="button" className="btn btn-quiet" onClick={() => dialog.current?.close()}>
                 Close

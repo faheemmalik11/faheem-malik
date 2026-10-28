@@ -44,10 +44,10 @@ const yearOf = (project: ProjectCard) => {
 
 /**
  * One project, treated as its own case file: a full-width band that changes tone with its
- * neighbours, a ruled header carrying its number and year, then words on one side and the
+ * neighbours, a ruled header carrying its year, then words on one side and the
  * work on the other, flipping each time. The words come first on small screens.
  */
-function Entry({ entry, index, total }: { entry: Entry; index: number; total: number }) {
+function Entry({ entry, index }: { entry: Entry; index: number }) {
   const { project, coverUrl, visual, interactive } = entry
   const mediaFirst = index % 2 === 1
   const year = yearOf(project)
@@ -59,7 +59,7 @@ function Entry({ entry, index, total }: { entry: Entry; index: number; total: nu
     >
       <Container width="wide">
         {/* The case file's header: where it sits in the set, and when. */}
-        <CaseFileStrip index={index} total={total} year={year} />
+        <CaseFileStrip year={year} />
 
         <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-12">
           <div className={`lg:col-span-4 lg:row-start-1 ${mediaFirst ? 'lg:col-start-9' : 'lg:col-start-1'}`}>
@@ -148,7 +148,6 @@ export default async function ProjectsPage() {
     }))
   }
 
-  const total = projects.length
 
   return (
     <main id="main">
@@ -178,7 +177,7 @@ export default async function ProjectsPage() {
       {entries.length ? (
         <ul>
           {entries.map((entry, index) => (
-            <Entry key={entry.project._id} entry={entry} index={index} total={total} />
+            <Entry key={entry.project._id} entry={entry} index={index} />
           ))}
         </ul>
       ) : (

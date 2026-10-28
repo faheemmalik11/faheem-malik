@@ -176,7 +176,7 @@ export function Testimonials({ items }: { items: TestimonialItem[] }) {
   return (
     <Section spacing="compact" className="grain" aria-labelledby="home-testimonials">
       <Container width="wide">
-        <ChapterHead index="03" label="Testimonials" id="home-testimonials" />
+        <ChapterHead label="Testimonials" id="home-testimonials" />
 
         <div className="mt-10 lg:mt-14">
           <TestimonialRail count={items.length}>

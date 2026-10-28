@@ -28,7 +28,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
   return (
     <Section tone="strong" spacing="compact" className="grain" aria-labelledby="home-writing">
       <Container width="wide">
-        <ChapterHead index="04" label="Writing" id="home-writing" href="/writing" action="All writing" />
+        <ChapterHead label="Writing" id="home-writing" href="/writing" action="All writing" />
         <ul className="mt-6 border-b border-line-strong lg:mt-8">
           {items.map((item) => {
             const href = writingHref(item)
@@ -150,7 +150,7 @@ export function HomeJourney({
   return (
     <Section tone="surface" spacing="compact" className="grain" aria-labelledby="home-journey">
       <Container width="wide">
-        <ChapterHead index="05" label="Journey" id="home-journey" href="/about" action="More about me" />
+        <ChapterHead label="Career" id="home-journey" href="/about" action="More about me" />
 
         <div className="mt-10 grid grid-cols-4 gap-x-6 gap-y-12 lg:mt-14 lg:grid-cols-12 lg:gap-x-8">
           {identity.bio?.length ? (
@@ -262,7 +262,7 @@ export function HomeConnection({
   return (
     <Section spacing="default" as="section" id="contact" className="grain" aria-labelledby="home-connection">
       <Container width="wide">
-        <ChapterHead index="06" label="Connection" id="home-connection" />
+        <ChapterHead label="Contact" id="home-connection" />
 
         <div className="mt-10 grid grid-cols-4 gap-x-6 gap-y-14 lg:mt-14 lg:grid-cols-12 lg:gap-x-8">
           <div className="col-span-4 lg:col-span-5">

@@ -7,7 +7,7 @@ import { Container } from '@/components/primitives/container'
 /** How long the page must hold still before the bar steps aside. */
 const REST_AFTER = 1200
 
-export type NavSection = { id: string; index: string; label: string }
+export type NavSection = { id: string; label: string }
 
 /** The chapter's marker row: the heading's parent carries the number and the divider line. */
 function markerOf(id: string) {
@@ -150,12 +150,6 @@ export function SectionNav({ sections }: { sections: readonly NavSection[] }) {
                     aria-current={current ? 'location' : undefined}
                     className="group relative flex items-baseline gap-2 px-2.5 py-3.5 text-ink-muted transition-colors duration-200 hover:text-ink focus-visible:outline-offset-[-3px] aria-[current=location]:text-ink sm:px-3"
                   >
-                    <span
-                      aria-hidden
-                      className="label tabular-nums text-ink-muted transition-colors duration-200 group-hover:text-accent group-aria-[current=location]:text-accent"
-                    >
-                      {s.index}
-                    </span>
                     <span className="label whitespace-nowrap text-inherit">{s.label}</span>
                     <span
                       aria-hidden

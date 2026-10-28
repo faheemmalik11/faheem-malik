@@ -137,7 +137,6 @@ export default async function PostPage({ params }: Params) {
                   <VideoFrame source={video} label={post.video?.caption ?? `${post.title} video`} posterUrl={posterUrl} />
                   {post.video?.caption ? (
                     <figcaption className="mt-3 flex items-baseline gap-4 border-t border-line pt-3">
-                      <span className={`label shrink-0 text-accent`}>&#9654; Fig. 01</span>
                       <span className="meta">{post.video.caption}</span>
                     </figcaption>
                   ) : null}

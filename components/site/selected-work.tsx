@@ -51,13 +51,7 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
   return (
     <li className="group grid grid-cols-1 gap-x-10 gap-y-8 border-t border-line pt-10 first:border-t-0 first:pt-0 lg:grid-cols-12 lg:gap-x-12 lg:pt-14 lg:first:pt-0">
       <div className={`lg:col-span-4 lg:row-start-1 ${mediaFirst ? 'lg:col-start-9' : 'lg:col-start-1'}`}>
-        <p
-          aria-hidden
-          className="label tabular-nums text-ink-muted transition-colors duration-200 group-hover:text-accent"
-        >
-          {String(index + 1).padStart(2, '0')}
-        </p>
-        <h3 className="mt-4 max-w-[18ch] text-h1 font-medium text-ink">
+        <h3 className="max-w-[18ch] text-h1 font-medium text-ink">
           <ProjectTitleLink project={project} decoration="decoration-line/70" />
         </h3>
         {project.tagline ? (
@@ -121,7 +115,7 @@ export function SelectedWork({ items }: { items: FeaturedItem[] }) {
       className="grain overflow-x-clip"
     >
       <Container width="wide">
-        <ChapterHead index="02" label="Selected work" id="selected-work" href="/projects" action="All work" />
+        <ChapterHead label="Selected work" id="selected-work" href="/projects" action="All work" />
       </Container>
 
       <Container width="wide" className="mt-10 lg:mt-14">

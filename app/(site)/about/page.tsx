@@ -154,8 +154,6 @@ export default async function AboutPage() {
     { id: 'about-services', label: 'Services', show: hasServices },
   ]
     .filter((chapter) => chapter.show)
-    .map((chapter, i) => ({ ...chapter, index: String(i + 1).padStart(2, '0') }))
-  const number = (id: string) => chapters.find((chapter) => chapter.id === id)?.index ?? ''
 
   return (
     <>
@@ -182,15 +180,10 @@ export default async function AboutPage() {
                     )}
                   </div>
                 </div>
-                <figcaption className={`label mt-5 flex items-center justify-between gap-4 text-ink-muted`}>
-                  <span>Fig. 01</span>
-                  {identity.location ? <span className="truncate text-ink">{identity.location}</span> : null}
-                </figcaption>
               </figure>
 
               <div className="col-span-4 lg:col-span-8">
                 <p id="about-intro" className="label flex items-center gap-3">
-                  <span aria-hidden className="tabular-nums text-ink-muted">01</span>
                   About
                   <span aria-hidden className="h-px flex-1 bg-line-strong" />
                 </p>
@@ -247,7 +240,7 @@ export default async function AboutPage() {
             <Container width="wide">
               <Break />
               <div className="mt-10">
-                <ChapterHead index={number('about-career')} label="Career" id="about-career" />
+                <ChapterHead label="Career" id="about-career" />
               </div>
               <div className="mt-10 lg:mt-14">
                 <CareerTimeline entries={career} />
@@ -262,7 +255,7 @@ export default async function AboutPage() {
             <Container width="wide">
               <Break />
               <div className="mt-10">
-                <ChapterHead index={number('about-skills')} label="Skills" id="about-skills" />
+                <ChapterHead label="Skills" id="about-skills" />
               </div>
               <div className="mt-10 lg:mt-14">
                 <SkillsExplorer groups={skillGroups} />
@@ -271,7 +264,7 @@ export default async function AboutPage() {
           </Section>
         ) : null}
 
-        <AboutServices services={services} index={number('about-services')} />
+        <AboutServices services={services} />
       </main>
     </>
   )

@@ -73,9 +73,6 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
                   className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-300 ease-(--ease-out) group-aria-selected:scale-x-100 lg:inset-y-0 lg:right-auto lg:h-auto lg:w-0.5 lg:scale-x-100 lg:scale-y-0 lg:origin-top lg:group-aria-selected:scale-y-100"
                 />
                 <span className="flex items-baseline gap-3">
-                  <span aria-hidden className={`label text-ink-muted transition-colors group-aria-selected:text-accent`}>
-                    {two(i)}
-                  </span>
                   <span className="whitespace-nowrap text-small font-medium text-ink-muted transition-colors group-hover:text-ink group-aria-selected:text-ink">
                     {item.label}
                   </span>
@@ -102,14 +99,11 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
 
           {current ? (
             <ul key={current.key} className="mt-6 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
-              {current.names.map((name, i) => (
+              {current.names.map((name) => (
                 <li
                   key={name}
                   className="group flex items-baseline gap-3 border-t border-line py-3.5 transition-colors duration-200 hover:border-accent"
                 >
-                  <span aria-hidden className={`label text-ink-muted transition-colors group-hover:text-accent`}>
-                    {two(i + 1)}
-                  </span>
                   <span className="text-h3 font-medium text-ink">{name}</span>
                 </li>
               ))}

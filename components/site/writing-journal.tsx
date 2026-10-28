@@ -18,7 +18,6 @@ export function isoDate(iso: string) {
   return iso.slice(0, 10)
 }
 
-export const entryNumber = (n: number) => `No. ${String(n).padStart(2, '0')}`
 
 /**
  * A full-width rule with its label hung underneath, marking where one part of the page ends
@@ -33,12 +32,11 @@ export function RuleLabel({ children }: { children: ReactNode }) {
   )
 }
 
-/** One quiet line of facts above a title: entry number, date, source, reading time. */
-function Meta({ item, number, minutes }: { item: WritingItem; number: number; minutes?: number | null }) {
+/** One quiet line of facts above a title: date, source, reading time. */
+function Meta({ item, minutes }: { item: WritingItem; minutes?: number | null }) {
   const showSource = !(item.hasVideo && item.source === 'native')
   return (
     <p className={`label flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted`}>
-      <span className="text-ink transition-colors duration-200 group-hover:text-accent">{entryNumber(number)}</span>
       <time dateTime={isoDate(item.publishedAt)}>{isoDate(item.publishedAt)}</time>
       {showSource ? (
         <span>
@@ -98,12 +96,10 @@ function Tint({ tone }: { tone: 'bg-paper' | 'bg-surface' }) {
 /** The newest entry, given the page: its thumbnail beside the title and standfirst. */
 export function JournalLead({
   item,
-  number,
   minutes,
   thumb,
 }: {
   item: WritingItem
-  number: number
   minutes: number | null
   thumb?: ReactNode
 }) {
@@ -115,7 +111,7 @@ export function JournalLead({
       <Tint tone="bg-paper" />
       <div className={`grid items-center gap-x-12 gap-y-6 ${thumb ? 'lg:grid-cols-12' : ''}`}>
         <div className={`min-w-0 ${thumb ? 'lg:col-span-6 lg:col-start-1 lg:row-start-1' : ''}`}>
-          <Meta item={item} number={number} minutes={minutes} />
+          <Meta item={item} minutes={minutes} />
           <h2 className="mt-4 max-w-[24ch] text-h1 font-medium text-ink">
             <EntryLink
               item={item}
@@ -141,7 +137,7 @@ export function JournalLead({
 }
 
 /** An earlier entry: facts, title and two lines of its standfirst, with its thumbnail beside it. */
-export function JournalRow({ item, number, thumb }: { item: WritingItem; number: number; thumb?: ReactNode }) {
+export function JournalRow({ item, thumb }: { item: WritingItem; thumb?: ReactNode }) {
   const href = writingHref(item)
   const external = Boolean(href && !href.startsWith('/'))
 
@@ -150,7 +146,7 @@ export function JournalRow({ item, number, thumb }: { item: WritingItem; number:
       <Tint tone="bg-surface" />
       <div className="grid items-center gap-x-10 gap-y-4 lg:grid-cols-[1fr_auto]">
         <div className="min-w-0">
-          <Meta item={item} number={number} />
+          <Meta item={item} />
           <h3 className="mt-3 max-w-[34ch] text-h2 font-medium text-ink">
             <EntryLink
               item={item}

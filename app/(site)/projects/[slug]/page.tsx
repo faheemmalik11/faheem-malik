@@ -108,7 +108,7 @@ export default async function ProjectPage({ params }: Params) {
           <ReturnLink href="/projects" label="All projects" />
           {index >= 0 ? (
             <div className="mt-7">
-              <CaseFileStrip index={index} total={all.length} year={year} />
+              <CaseFileStrip year={year} />
             </div>
           ) : null}
           <h1 className="mt-6 max-w-[20ch] text-display font-medium text-ink">{project.title}</h1>
@@ -140,16 +140,12 @@ export default async function ProjectPage({ params }: Params) {
             </Plate>
           )}
         </div>
-        <p className="mt-3 flex items-baseline gap-4 border-t border-line pt-3 max-lg:mx-4">
-          <span className={`label shrink-0 text-accent`}>Fig. 01</span>
-          <span className="meta">{project.coverImage?.alt ?? project.title}</span>
-        </p>
       </Container>
 
       {hasStory ? (
         <Section tone={nextTone()} spacing="default">
           <Container width="wide">
-            <ChapterHead index="01" label="Case study" />
+            <ChapterHead label="Case study" />
             <div className="mt-10 grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
               {techStack.length || externalLinks.length || project.role ? (
                 <dl className="col-span-4 space-y-5 lg:col-span-3">
@@ -206,7 +202,7 @@ export default async function ProjectPage({ params }: Params) {
       {hasMedia ? (
         <Section tone={nextTone()} spacing="default">
           <Container width="wide">
-            <ChapterHead index="02" label="Media" />
+            <ChapterHead label="Media" />
             {videoSource ? (
               <div className="mt-8 lg:w-10/12">
                 <ProjectVideo

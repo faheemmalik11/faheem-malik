@@ -3,18 +3,14 @@ import Link from 'next/link'
 import { Arrow } from '@/components/primitives/arrow'
 
 /**
- * A chapter marker: its place in the page, its name, a hairline running to the link that
- * opens the full collection. The numbers tie the homepage's chapters into one sequence;
- * they are decoration to assistive technology, which already hears the heading order.
+ * A section heading with a hairline running to the link that opens the full collection.
  */
 export function ChapterHead({
-  index,
   label,
   id,
   href,
   action,
 }: {
-  index: string
   label: string
   id?: string
   href?: string
@@ -22,9 +18,6 @@ export function ChapterHead({
 }) {
   return (
     <div className="flex items-center gap-3 sm:gap-4">
-      <span aria-hidden className="label tabular-nums text-ink-muted">
-        {index}
-      </span>
       <h2 id={id} className="label text-ink">
         {label}
       </h2>

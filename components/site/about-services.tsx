@@ -11,13 +11,13 @@ export type ServiceEntry = Service & { iconUrl: string | null }
  * The kinds of work I take on, in the order set in Sanity: a heading in two voices, then
  * ruled tiles that open the full description on demand.
  */
-export function AboutServices({ services, index }: { services: ServiceEntry[]; index: string }) {
+export function AboutServices({ services }: { services: ServiceEntry[] }) {
   if (!services.length) return null
 
   return (
     <Section spacing="none" className="grain pt-(--space-section-compact) pb-(--space-section)" aria-labelledby="about-services">
       <Container width="wide">
-        <ChapterHead index={index} label="Services" id="about-services" />
+        <ChapterHead label="Services" id="about-services" />
         <p className="mt-10 max-w-[16ch] text-display font-medium text-ink lg:mt-14">
           What I can <span className="font-serif font-light italic">help build</span>
         </p>

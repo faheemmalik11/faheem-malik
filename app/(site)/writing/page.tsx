@@ -67,8 +67,6 @@ export default async function WritingPage() {
   const thumbs = await thumbnailsFor(items)
   const [lead, ...earlier] = items
   const total = items.length
-  // Entries are numbered in the order they were written, so the newest carries the highest number.
-  const numberOf = (index: number) => total - index
 
   // Opening text exists only for a piece that lives here; one published elsewhere has no body to quote.
   const post = lead?.source === 'native' && lead.slug ? await getNativePost(lead.slug) : null
@@ -101,7 +99,7 @@ export default async function WritingPage() {
               <RuleLabel>Latest entry</RuleLabel>
             </div>
             <div className="pt-8 lg:pt-10">
-              <JournalLead item={lead} number={numberOf(0)} minutes={minutes} thumb={thumbs.get(lead.id)} />
+              <JournalLead item={lead} minutes={minutes} thumb={thumbs.get(lead.id)} />
             </div>
           </Container>
         </Section>
@@ -120,8 +118,8 @@ export default async function WritingPage() {
               <RuleLabel>Earlier entries</RuleLabel>
             </div>
             <ul className="pt-8 lg:pt-10">
-              {earlier.map((item, i) => (
-                <JournalRow key={item.id} item={item} number={numberOf(i + 1)} thumb={thumbs.get(item.id)} />
+              {earlier.map((item) => (
+                <JournalRow key={item.id} item={item} thumb={thumbs.get(item.id)} />
               ))}
             </ul>
           </Container>
@@ -132,7 +130,7 @@ export default async function WritingPage() {
         <Section tone="surface" spacing="none" className="border-t border-line-strong py-8">
           <Container width="wide">
             <p className={`label text-ink-muted`}>
-              End of index · {total === 1 ? '1 entry' : `${total} entries`}
+              {total === 1 ? '1 entry' : `${total} entries`}
             </p>
           </Container>
         </Section>
