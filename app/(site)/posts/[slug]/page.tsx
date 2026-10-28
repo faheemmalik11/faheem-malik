@@ -84,22 +84,6 @@ export default async function PostPage({ params }: Params) {
           <time dateTime={isoDate(post.publishedAt)}>{isoDate(post.publishedAt)}</time>
         </dd>
       </div>
-      <div>
-        <dt className="sr-only">Format</dt>
-        <dd className={video ? 'text-accent' : undefined}>
-          {video ? (
-            <>
-              <span aria-hidden className="mr-2">&#9654;</span>
-              Video
-            </>
-          ) : (
-            <>
-              <span aria-hidden className="mr-2 inline-block size-[0.4em] bg-accent align-[0.1em]" />
-              Essay
-            </>
-          )}
-        </dd>
-      </div>
       {minutes ? (
         <div>
           <dt className="sr-only">Reading time</dt>
@@ -150,7 +134,7 @@ export default async function PostPage({ params }: Params) {
 
               {/* A video-first piece opens on its player; the cover image stands in only without one. */}
               {video ? (
-                <figure className="mt-9 lg:mt-11">
+                <figure className="mt-9 min-[120rem]:max-w-[64rem] lg:mt-11">
                   <VideoFrame source={video} label={post.video?.caption ?? `${post.title} video`} posterUrl={posterUrl} />
                   {post.video?.caption ? (
                     <figcaption className="mt-3 flex items-baseline gap-4 border-t border-line pt-3">
@@ -160,7 +144,7 @@ export default async function PostPage({ params }: Params) {
                   ) : null}
                 </figure>
               ) : coverUrl ? (
-                <div className="mt-9 lg:mt-11">
+                <div className="mt-9 min-[120rem]:max-w-[64rem] lg:mt-11">
                   <Plate>
                     <CoverImage url={coverUrl} alt={post.title} sizes="(min-width: 1024px) 70vw, 100vw" ratio="aspect-[16/9]" priority />
                   </Plate>
@@ -175,7 +159,7 @@ export default async function PostPage({ params }: Params) {
                       <span aria-hidden className="h-px flex-1 bg-line-strong" />
                     </p>
                   ) : null}
-                  <RichText value={post.body} className="max-w-[42rem]! text-ink!" />
+                  <RichText value={post.body} className="max-w-[42rem]! text-ink! min-[120rem]:max-w-[48rem]!" />
                 </div>
               ) : null}
 
@@ -184,7 +168,7 @@ export default async function PostPage({ params }: Params) {
                   <summary className="group/s relative isolate flex cursor-pointer list-none items-center gap-4 py-5 focus-visible:outline-offset-4 [&::-webkit-details-marker]:hidden">
                     <span
                       aria-hidden
-                      className="absolute inset-y-0 -inset-x-4 -z-10 origin-left scale-x-0 bg-surface transition-transform duration-500 ease-(--ease-out) group-hover/s:scale-x-100 group-focus-visible/s:scale-x-100"
+                      className="absolute inset-y-0 -inset-x-4 -z-10 opacity-0 bg-surface transition-opacity duration-150 group-hover/s:opacity-100 group-focus-visible/s:opacity-100"
                     />
                     <span className={`${pixel} text-ink-subtle transition-colors duration-200 group-hover/s:text-accent`}>Appendix</span>
                     <span className="label text-ink">Transcript</span>
@@ -197,7 +181,7 @@ export default async function PostPage({ params }: Params) {
                       <span className="absolute h-3 w-px bg-current transition-transform duration-300 ease-(--ease-out) group-open/tr:scale-y-0" />
                     </span>
                   </summary>
-                  <div className="max-w-[42rem] space-y-4 border-l-2 border-line-strong pt-2 pb-9 pl-6 text-body text-ink-muted">
+                  <div className="max-w-[42rem] min-[120rem]:max-w-[48rem] space-y-4 border-l-2 border-line-strong pt-2 pb-9 pl-6 text-body text-ink-muted">
                     {transcript.map((paragraph, i) => (
                       <p key={i}>{paragraph}</p>
                     ))}

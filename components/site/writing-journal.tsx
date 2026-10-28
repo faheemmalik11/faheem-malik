@@ -58,15 +58,6 @@ export function Margin({ item, number, minutes }: { item: WritingItem; number: n
           </dd>
         </div>
       )}
-      {item.hasVideo ? (
-        <div>
-          <dt className="sr-only">Format</dt>
-          <dd className="text-accent">
-            <span aria-hidden className="mr-2">&#9654;</span>
-            Video
-          </dd>
-        </div>
-      ) : null}
       {minutes ? (
         <div>
           <dt className="sr-only">Reading time</dt>
@@ -132,7 +123,7 @@ function Tint({ tone }: { tone: 'bg-paper' | 'bg-surface' }) {
   return (
     <span
       aria-hidden
-      className={`absolute -inset-x-4 -inset-y-5 -z-10 origin-left scale-x-0 ${tone} transition-transform duration-500 ease-(--ease-out) group-hover:scale-x-100 group-has-[a:focus-visible]:scale-x-100 sm:-inset-x-6`}
+      className={`absolute -inset-x-4 -inset-y-5 -z-10 opacity-0 ${tone} transition-opacity duration-150 group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100 sm:-inset-x-6`}
     />
   )
 }
@@ -164,7 +155,7 @@ export function JournalLead({
         <Margin item={item} number={number} minutes={minutes} />
 
         <div className="min-w-0">
-          <h2 className="max-w-[26ch] text-h1 font-medium text-ink">
+          <h2 className="max-w-[26ch] min-[120rem]:max-w-[32ch] text-h1 font-medium text-ink">
             <EntryLink
               item={item}
               className="underline decoration-line-strong decoration-1 underline-offset-[0.16em] transition-colors duration-200 group-hover:decoration-accent"
@@ -174,7 +165,7 @@ export function JournalLead({
           </h2>
 
           {item.excerpt ? (
-            <p className="mt-5 max-w-[60ch] text-lead text-ink-muted">
+            <p className="mt-5 max-w-[60ch] min-[120rem]:max-w-[72ch] text-lead text-ink-muted">
               <MarkdownText text={item.excerpt} />
             </p>
           ) : null}
@@ -183,7 +174,7 @@ export function JournalLead({
             <div className={`mt-6 grid gap-6 ${thumb && opening.length ? 'xl:grid-cols-[minmax(0,22rem)_1fr] xl:items-start' : ''}`}>
               {thumb ? <Thumb className="max-w-[28rem]">{thumb}</Thumb> : null}
               {opening.length ? (
-                <div className="max-h-[10.5rem] max-w-[62ch] space-y-4 overflow-hidden border-l-2 border-line-strong pl-5 text-body text-ink [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+                <div className="max-h-[10.5rem] max-w-[62ch] min-[120rem]:max-w-[72ch] space-y-4 overflow-hidden border-l-2 border-line-strong pl-5 text-body text-ink [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
                   {opening.map((paragraph, i) => (
                     <p key={i}>{paragraph}</p>
                   ))}
@@ -215,7 +206,7 @@ export function JournalRow({ item, number, thumb }: { item: WritingItem; number:
       <div className="grid gap-x-10 gap-y-3 lg:grid-cols-[11rem_1fr_auto] xl:gap-x-14">
         <Margin item={{ ...item, tags: undefined }} number={number} />
         <div className="min-w-0">
-          <h3 className="max-w-[34ch] text-h2 font-medium text-ink">
+          <h3 className="max-w-[34ch] min-[120rem]:max-w-[44ch] text-h2 font-medium text-ink">
             <EntryLink
               item={item}
               className="block underline decoration-transparent decoration-1 underline-offset-[0.16em] transition-[translate,text-decoration-color] duration-300 ease-(--ease-out) group-hover:translate-x-1 group-hover:decoration-accent"
@@ -224,7 +215,7 @@ export function JournalRow({ item, number, thumb }: { item: WritingItem; number:
             </EntryLink>
           </h3>
           {item.excerpt ? (
-            <p className="mt-2 line-clamp-2 max-w-[60ch] text-body text-ink-muted">
+            <p className="mt-2 line-clamp-2 max-w-[60ch] min-[120rem]:max-w-[76ch] text-body text-ink-muted">
               <MarkdownText text={item.excerpt} />
             </p>
           ) : null}

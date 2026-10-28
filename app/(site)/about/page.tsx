@@ -205,7 +205,7 @@ export default async function AboutPage() {
 
                 <div className="mt-10 grid gap-x-10 gap-y-10 xl:grid-cols-[1fr_16rem]">
                   {identity.bio?.length ? (
-                    <div className="max-w-[40rem] xl:border-r xl:border-line xl:pr-10">
+                    <div className="max-w-[40rem] min-[120rem]:max-w-[48rem] xl:border-r xl:border-line xl:pr-10">
                       <RichText value={identity.bio} />
                     </div>
                   ) : (

@@ -84,7 +84,7 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
             href={`/projects/${project.slug}`}
             aria-hidden
             tabIndex={-1}
-            className="crop-reveal block transition-transform duration-500 ease-(--ease-out) lg:group-hover:-translate-y-0.5"
+            className="crop-reveal block"
           >
             <Plate>
               <div className="relative aspect-[4/3]">

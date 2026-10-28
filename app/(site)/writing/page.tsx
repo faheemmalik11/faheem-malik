@@ -10,7 +10,6 @@ import {
   JournalLead,
   JournalRow,
   RuleLabel,
-  isoDate,
   pixel,
 } from '@/components/site/writing-journal'
 import { buildMetadata } from '@/lib/seo'
@@ -93,15 +92,12 @@ export default async function WritingPage() {
   const words = paragraphs.join(' ').split(/\s+/).filter(Boolean).length
   const minutes = words ? Math.max(1, Math.round(words / WORDS_PER_MINUTE)) : null
 
-  const years = items.map((item) => new Date(item.publishedAt).getUTCFullYear())
-  const since = years.length ? Math.min(...years) : null
-
   return (
     <main id="main" className={pixelFont.variable}>
       {/* Page heading: small on purpose, so the writing is what the screen is for. */}
       <Section spacing="none" as="header" className="pt-8 pb-9 lg:pt-8 lg:pb-10">
         <Container width="wide">
-          <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[11rem_1fr_auto] xl:gap-x-14">
+          <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[11rem_1fr] xl:gap-x-14">
             <p className="max-lg:hidden">
               <ReturnLink href="/" label="Home" />
             </p>
@@ -110,31 +106,11 @@ export default async function WritingPage() {
                 <ReturnLink href="/" label="Home" />
               </p>
               <h1 className="mt-4 text-h1 font-medium text-ink lg:mt-0">Writing</h1>
-              <p className="mt-3 max-w-[52ch] text-lead text-ink-muted">
+              <p className="mt-3 max-w-[52ch] text-lead min-[120rem]:max-w-[64ch] text-ink-muted">
                 Thinking out loud, mostly about systems. Essays written here, and pieces published
                 elsewhere, which stay where they first appeared.
               </p>
             </div>
-            {total ? (
-              <dl className={`${pixel} flex flex-wrap gap-x-8 gap-y-2 text-ink-muted lg:block lg:space-y-2 lg:text-right`}>
-                <div className="whitespace-nowrap">
-                  <dt className="inline text-ink-subtle">Entries </dt>
-                  <dd className="inline text-ink">{String(total).padStart(2, '0')}</dd>
-                </div>
-                {since ? (
-                  <div className="whitespace-nowrap">
-                    <dt className="inline text-ink-subtle">Since </dt>
-                    <dd className="inline text-ink">{since}</dd>
-                  </div>
-                ) : null}
-                {lead ? (
-                  <div className="whitespace-nowrap">
-                    <dt className="inline text-ink-subtle">Latest </dt>
-                    <dd className="inline text-ink">{isoDate(lead.publishedAt)}</dd>
-                  </div>
-                ) : null}
-              </dl>
-            ) : null}
           </div>
         </Container>
       </Section>

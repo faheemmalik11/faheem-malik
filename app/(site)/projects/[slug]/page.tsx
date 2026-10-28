@@ -4,7 +4,11 @@ import { notFound } from 'next/navigation'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { caseStudyLeadVisual } from '@/components/case-studies/lead-visual'
+import { CaseFileStrip } from '@/components/site/case-file-strip'
+import { ChapterHead } from '@/components/site/chapter-head'
+import { pixelFont } from '@/components/site/pixel-font'
 import { ReturnLink } from '@/components/site/return-link'
+import { pixel } from '@/components/site/writing-journal'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { ProjectVideo, resolveVideoSource } from '@/components/site/project-video'
 import { RichText } from '@/components/site/rich-text'
@@ -35,18 +39,10 @@ export async function generateMetadata({ params }: Params) {
   )
 }
 
-function factList(project: Project) {
-  const facts: Array<{ label: string; value: string }> = []
-  if (project.completedAt) {
-    const y = new Date(project.completedAt).getFullYear()
-    if (!Number.isNaN(y)) facts.push({ label: 'Year', value: String(y) })
-  }
-  if (project.isClientWork !== undefined) {
-    facts.push({ label: 'Engagement', value: project.isClientWork ? 'Client' : 'Personal' })
-  }
-  if (project.role) facts.push({ label: 'Role', value: project.role })
-  if (project.techStack?.length) facts.push({ label: 'Built with', value: project.techStack.join(' · ') })
-  return facts
+function yearOf(project: Project) {
+  if (!project.completedAt) return null
+  const year = new Date(project.completedAt).getUTCFullYear()
+  return Number.isNaN(year) ? null : year
 }
 
 export default async function ProjectPage({ params }: Params) {
@@ -54,7 +50,13 @@ export default async function ProjectPage({ params }: Params) {
   const project = await getWorkBySlug(slug)
   if (!project) notFound()
 
-  const facts = factList(project)
+  const year = yearOf(project)
+  const factLine = [
+    year ? String(year) : null,
+    project.isClientWork === undefined ? null : project.isClientWork ? 'Client' : 'Personal',
+    project.role ?? null,
+  ].filter((fact): fact is string => fact !== null)
+  const techStack = project.techStack ?? []
 
   // The next project to look at, so a story ends with somewhere to go.
   const all = await getAllWork()
@@ -87,6 +89,13 @@ export default async function ProjectPage({ params }: Params) {
     project.repoUrl ? { href: project.repoUrl, label: 'Source repository' } : null,
   ].filter((link): link is { href: string; label: string } => link !== null)
 
+  const hasStory = techStack.length > 0 || externalLinks.length > 0 || !!project.storySections?.length
+  const hasMedia = !!videoSource || gallery.length > 0
+  const hasTestimonials = !!project.testimonials?.length
+  // Sections after the head alternate tone, counting only those that render.
+  let shown = 0
+  const nextTone = () => (shown++ % 2 === 0 ? 'surface' : 'paper')
+
   const schema = compact({
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
@@ -98,89 +107,106 @@ export default async function ProjectPage({ params }: Params) {
   })
 
   return (
-    <main id="main">
+    <main id="main" className={pixelFont.variable}>
       <StructuredData data={schema} />
-      <Section spacing="default" as="header">
+      <Section spacing="none" as="header" className="grain relative pt-8 pb-10 lg:pt-8 lg:pb-14">
         <Container width="wide">
           <ReturnLink href="/projects" label="All projects" />
-          <h1 className="mt-6 max-w-[20ch] text-h1 font-medium text-ink">{project.title}</h1>
-          {project.tagline ? (
-            <p className="mt-6 max-w-reading text-lead text-ink-muted"><MarkdownText text={project.tagline} /></p>
+          {index >= 0 ? (
+            <div className="mt-7">
+              <CaseFileStrip index={index} total={all.length} year={year} />
+            </div>
           ) : null}
+          <h1 className="mt-6 max-w-[20ch] text-display font-medium text-ink">{project.title}</h1>
+          {project.tagline ? (
+            <p className="mt-6 max-w-reading text-lead text-ink-muted">
+              <MarkdownText text={project.tagline} />
+            </p>
+          ) : null}
+          {factLine.length ? <p className={`${pixel} mt-6 text-ink-muted`}>{factLine.join(' · ')}</p> : null}
         </Container>
       </Section>
 
       <Container width="wide" className="max-lg:px-0">
-        {leadVisual ?? (
-          <Plate bleedOnMobile>
-            {devVisual ??
-              (coverUrl ? (
-                <CoverImage
-                  url={coverUrl}
-                  alt={project.coverImage?.alt ?? project.title}
-                  sizes="100vw"
-                  ratio="aspect-[16/9]"
-                  priority
-                />
-              ) : (
-                <MediaFallback ratio="aspect-[16/9]" />
-              ))}
-          </Plate>
-        )}
+        <div className="crop [--crop-gap:6px] max-lg:before:hidden">
+          {leadVisual ?? (
+            <Plate bleedOnMobile>
+              {devVisual ??
+                (coverUrl ? (
+                  <CoverImage
+                    url={coverUrl}
+                    alt={project.coverImage?.alt ?? project.title}
+                    sizes="100vw"
+                    ratio="aspect-[16/9]"
+                    priority
+                  />
+                ) : (
+                  <MediaFallback ratio="aspect-[16/9]" />
+                ))}
+            </Plate>
+          )}
+        </div>
+        <p className="mt-3 flex items-baseline gap-4 border-t border-line pt-3 max-lg:mx-4">
+          <span className={`${pixel} shrink-0 text-accent`}>Fig. 01</span>
+          <span className="meta">{project.coverImage?.alt ?? project.title}</span>
+        </p>
       </Container>
 
-      <Section spacing="default">
-        <Container width="wide">
-          <div className="grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
-            {facts.length ? (
-              <dl className="col-span-4 space-y-5 lg:col-span-3">
-                {facts.map((fact) => (
-                  <div key={fact.label}>
-                    <dt className="label">{fact.label}</dt>
-                    <dd className="meta mt-1.5 max-w-[30ch] text-ink">{fact.value}</dd>
-                  </div>
-                ))}
-                {externalLinks.length ? (
-                  <div className="border-t border-line pt-5">
-                    <dt className="label">Links</dt>
-                    <dd className="mt-2 space-y-1.5">
-                      {externalLinks.map((link) => (
-                        <a
-                          key={link.href}
-                          href={link.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="meta block underline decoration-line decoration-1 underline-offset-[0.22em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
-                        >
-                          {link.label}
-                        </a>
-                      ))}
-                    </dd>
-                  </div>
-                ) : null}
-              </dl>
-            ) : null}
-
-            {/* The story. Section headings are whatever the author chose — no fixed
-                Problem / Approach / Outcome scaffolding. */}
-            {project.storySections?.length ? (
-              <div className="col-span-4 lg:col-span-8 lg:col-start-5">
-                {project.storySections.map((section, i) => (
-                  <section key={`${section.heading}-${i}`} className={i === 0 ? '' : 'mt-14'}>
-                    <h2 className="max-w-[24ch] text-h2 font-medium text-ink">{section.heading}</h2>
-                    <RichText value={section.body} className="mt-5" />
-                  </section>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </Container>
-      </Section>
-
-      {videoSource || gallery.length ? (
-        <Section tone="surface" spacing="default">
+      {hasStory ? (
+        <Section tone={nextTone()} spacing="default">
           <Container width="wide">
-            <p className="label">Media</p>
+            <ChapterHead index="01" label="Case study" />
+            <div className="mt-10 grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
+              {techStack.length || externalLinks.length ? (
+                <dl className="col-span-4 space-y-5 lg:col-span-3">
+                  {techStack.length ? (
+                    <div>
+                      <dt className="label">Built with</dt>
+                      <dd className="meta mt-1.5 max-w-[30ch] text-ink">{techStack.join(' · ')}</dd>
+                    </div>
+                  ) : null}
+                  {externalLinks.length ? (
+                    <div className={techStack.length ? 'border-t border-line pt-5' : ''}>
+                      <dt className="label">Links</dt>
+                      <dd className="mt-2 space-y-1.5">
+                        {externalLinks.map((link) => (
+                          <a
+                            key={link.href}
+                            href={link.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="meta block underline decoration-line decoration-1 underline-offset-[0.22em] transition-colors duration-150 hover:text-ink hover:decoration-accent"
+                          >
+                            {link.label}
+                          </a>
+                        ))}
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+              ) : null}
+
+              {/* The story. Section headings are whatever the author chose — no fixed
+                Problem / Approach / Outcome scaffolding. */}
+              {project.storySections?.length ? (
+                <div className="col-span-4 lg:col-span-8 lg:col-start-5">
+                  {project.storySections.map((section, i) => (
+                    <section key={`${section.heading}-${i}`} className={i === 0 ? '' : 'mt-14'}>
+                      <h2 className="max-w-[24ch] text-h2 font-medium text-ink">{section.heading}</h2>
+                      <RichText value={section.body} className="mt-5" />
+                    </section>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </Container>
+        </Section>
+      ) : null}
+
+      {hasMedia ? (
+        <Section tone={nextTone()} spacing="default">
+          <Container width="wide">
+            <ChapterHead index="02" label="Media" />
             {videoSource ? (
               <div className="mt-8 lg:w-10/12">
                 <ProjectVideo
@@ -196,12 +222,7 @@ export default async function ProjectPage({ params }: Params) {
                 {gallery.map(({ url, alt }, i) => (
                   <li key={url} className={i % 3 === 0 ? 'col-span-4 lg:col-span-7' : 'col-span-4 lg:col-span-5'}>
                     <Plate>
-                      <CoverImage
-                        url={url}
-                        alt={alt}
-                        sizes="(min-width: 1024px) 45vw, 100vw"
-                        ratio="aspect-[4/3]"
-                      />
+                      <CoverImage url={url} alt={alt} sizes="(min-width: 1024px) 45vw, 100vw" ratio="aspect-[4/3]" />
                     </Plate>
                   </li>
                 ))}
@@ -211,14 +232,16 @@ export default async function ProjectPage({ params }: Params) {
         </Section>
       ) : null}
 
-      {project.testimonials?.length ? (
-        <Section spacing="default">
+      {hasTestimonials ? (
+        <Section tone={nextTone()} spacing="default">
           <Container width="wide">
             <ul className="grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
-              {project.testimonials.map((quote) => (
+              {project.testimonials?.map((quote) => (
                 <li key={quote._id} className="col-span-4 lg:col-span-6 lg:col-start-4">
                   <blockquote className="border-l border-line-strong pl-6">
-                    <p className="max-w-reading text-lead text-ink"><MarkdownText text={quote.content} /></p>
+                    <p className="max-w-reading text-lead text-ink">
+                      <MarkdownText text={quote.content} />
+                    </p>
                     <footer className="meta mt-4">
                       {quote.authorName}
                       {quote.authorTitle ? ` · ${quote.authorTitle}` : ''}
@@ -232,7 +255,7 @@ export default async function ProjectPage({ params }: Params) {
         </Section>
       ) : null}
 
-      <Section tone="surface" spacing="default">
+      <Section tone={nextTone()} spacing="default">
         <Container width="wide">
           <div className="grid grid-cols-4 items-end gap-x-6 gap-y-8 lg:grid-cols-12 lg:gap-x-8">
             <p className="col-span-4 lg:col-span-3">

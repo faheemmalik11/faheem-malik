@@ -5,6 +5,7 @@ import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { Arrow } from '@/components/primitives/arrow'
 import { MediaStage } from '@/components/site/media-stage'
+import { CaseFileStrip } from '@/components/site/case-file-strip'
 import { pixelFont } from '@/components/site/pixel-font'
 import { pixel } from '@/components/site/writing-journal'
 import { ReturnLink } from '@/components/site/return-link'
@@ -61,14 +62,7 @@ function Entry({ entry, index, total }: { entry: Entry; index: number; total: nu
     >
       <Container width="wide">
         {/* The case file's header: where it sits in the set, and when. */}
-        <div className="flex items-center gap-4 border-t border-line-strong pt-4">
-          <p className={`${pixel} text-ink transition-colors duration-200 group-hover:text-accent group-focus-within:text-accent`}>
-            No. {two(index + 1)}
-            <span className="text-ink-subtle"> / {two(total)}</span>
-          </p>
-          <span aria-hidden className="h-px flex-1 bg-line" />
-          {year ? <p className={`${pixel} text-ink-muted`}>{year}</p> : null}
-        </div>
+        <CaseFileStrip index={index} total={total} year={year} />
 
         <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-12">
           <div className={`lg:col-span-4 lg:row-start-1 ${mediaFirst ? 'lg:col-start-9' : 'lg:col-start-1'}`}>
@@ -112,7 +106,7 @@ function Entry({ entry, index, total }: { entry: Entry; index: number; total: nu
                 href={href}
                 aria-hidden
                 tabIndex={-1}
-                className="crop-reveal block transition-transform duration-500 ease-(--ease-out) lg:group-hover:-translate-y-0.5"
+                className="crop-reveal block"
               >
                 <Plate>
                   <div className="relative aspect-[3/2]">
@@ -138,19 +132,13 @@ function Entry({ entry, index, total }: { entry: Entry; index: number; total: nu
   )
 }
 
-/** The facts of the whole set, read off the projects themselves. */
-function summarize(projects: ProjectCard[]) {
+/** The years the set spans, for the dimension line under the introduction. */
+function spanOf(projects: ProjectCard[]) {
   const years = projects.map(yearOf).filter((y): y is number => y !== null)
-  const tally = new Map<string, number>()
-  for (const project of projects) for (const tech of project.techStack ?? []) tally.set(tech, (tally.get(tech) ?? 0) + 1)
-  const stack = [...tally.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5).map(([tech]) => tech)
-  return {
-    first: years.length ? Math.min(...years) : null,
-    last: years.length ? Math.max(...years) : null,
-    client: projects.filter((p) => p.isClientWork === true).length,
-    personal: projects.filter((p) => p.isClientWork === false).length,
-    stack,
-  }
+  if (!years.length) return null
+  const first = Math.min(...years)
+  const last = Math.max(...years)
+  return first === last ? `${first}` : `${first} – ${last}`
 }
 
 export default async function ProjectsPage() {
@@ -173,22 +161,20 @@ export default async function ProjectsPage() {
   }
 
   const total = projects.length
-  const summary = summarize(projects)
-  const range =
-    summary.first && summary.last ? (summary.first === summary.last ? `${summary.first}` : `${summary.first} – ${summary.last}`) : null
+  const range = spanOf(projects)
 
   return (
     <main id="main" className={pixelFont.variable}>
       {/*
         INTRODUCTION
-        Set like the title block of a drawing sheet: the claim at the left, the sheet's own
-        facts ruled into a table at the right, and a dimension line under both measuring the set.
+        Set like the title block of a drawing sheet: the claim, and a dimension line under it
+        measuring the set.
       */}
       <Section spacing="none" as="header" className="pt-8 pb-8 lg:pt-8 lg:pb-9">
         <Container width="wide">
           <ReturnLink href="/" label="Home" />
           <div className="mt-7 grid gap-x-12 gap-y-7 lg:grid-cols-12">
-            <div className="lg:col-span-8">
+            <div className="lg:col-span-10">
               <p className="label flex items-center gap-3">
                 <span aria-hidden className="tabular-nums text-ink-subtle">01</span>
                 Work
@@ -202,34 +188,6 @@ export default async function ProjectsPage() {
                 reasoning intact.
               </p>
             </div>
-
-            {total ? (
-              <dl className="self-end border-t border-line-strong lg:col-span-4">
-                {[
-                  { label: 'Projects', value: two(total) },
-                  range ? { label: 'Span', value: range } : null,
-                  summary.client || summary.personal
-                    ? {
-                        label: 'Mix',
-                        value: [
-                          summary.client ? `${two(summary.client)} client` : null,
-                          summary.personal ? `${two(summary.personal)} personal` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(' · '),
-                      }
-                    : null,
-                  summary.stack.length ? { label: 'Mostly', value: summary.stack.slice(0, 3).join(' · ') } : null,
-                ]
-                  .filter((row): row is { label: string; value: string } => row !== null)
-                  .map((row) => (
-                    <div key={row.label} className="grid grid-cols-[5.5rem_1fr] items-baseline gap-x-4 border-b border-line py-2">
-                      <dt className={`${pixel} text-ink-subtle`}>{row.label}</dt>
-                      <dd className={`${pixel} text-ink`}>{row.value}</dd>
-                    </div>
-                  ))}
-              </dl>
-            ) : null}
           </div>
 
           {/* A dimension line: the whole set, measured. */}

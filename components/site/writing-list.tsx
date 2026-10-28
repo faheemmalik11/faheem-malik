@@ -75,7 +75,7 @@ export function WritingList({ items, showExcerpt = false }: { items: WritingItem
             {href ? (
               <span
                 aria-hidden
-                className="absolute inset-y-0 -inset-x-3 origin-left scale-x-0 bg-surface transition-transform duration-500 ease-(--ease-out) group-focus-within:scale-x-100 group-hover:scale-x-100 sm:-inset-x-4"
+                className="absolute inset-y-0 -inset-x-3 opacity-0 bg-surface transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 sm:-inset-x-4"
               />
             ) : null}
             <div className="relative grid grid-cols-4 items-baseline gap-x-5 gap-y-1 py-6 lg:grid-cols-12 lg:gap-x-8">

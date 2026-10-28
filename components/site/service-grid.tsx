@@ -50,7 +50,7 @@ export function ServiceGrid({ services }: { services: ServiceTile[] }) {
             >
               <span
                 aria-hidden
-                className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-paper transition-transform duration-500 ease-(--ease-out) group-hover:scale-y-100 group-focus-visible:scale-y-100"
+                className="absolute inset-0 -z-10 opacity-0 bg-paper transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
               />
               <span className="flex items-start justify-between gap-4">
                 {service.iconUrl ? <Icon url={service.iconUrl} /> : <span aria-hidden className="size-10" />}
@@ -66,7 +66,7 @@ export function ServiceGrid({ services }: { services: ServiceTile[] }) {
                 className={`${pixel} mt-auto flex items-center gap-2 pt-6 text-ink-muted transition-colors duration-200 group-hover:text-accent`}
               >
                 Read more
-                <span aria-hidden className="transition-transform duration-300 ease-(--ease-out) group-hover:rotate-90">
+                <span aria-hidden className="transition-colors duration-200 group-hover:text-accent">
                   +
                 </span>
               </span>

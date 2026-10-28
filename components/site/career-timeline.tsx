@@ -26,7 +26,7 @@ const pixel = 'font-[family-name:var(--font-pixel)] text-[1.25rem] leading-none 
  */
 export function CareerTimeline({ entries }: { entries: CareerEntry[] }) {
   return (
-    <div className="max-w-[64rem]">
+    <div className="max-w-[64rem] min-[120rem]:max-w-[80rem]">
       <p aria-hidden className={`${pixel} flex items-center gap-3 text-accent`}>
         <span className="relative flex size-2.5 items-center justify-center">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent/50 motion-reduce:hidden" />
@@ -54,7 +54,7 @@ function Row({ entry, last }: { entry: CareerEntry; last: boolean }) {
   const heading = (
     <>
       <span className="min-w-0">
-        <span className="block text-h2 font-medium text-ink transition-transform duration-300 ease-(--ease-out) group-hover/row:translate-x-1 group-focus-visible/row:translate-x-1">
+        <span className="block text-h2 font-medium text-ink">
           {entry.title}
         </span>
         {entry.place ? <span className="meta mt-1.5 block">{entry.place}</span> : null}
@@ -76,7 +76,7 @@ function Row({ entry, last }: { entry: CareerEntry; last: boolean }) {
       {expandable ? (
         <span
           aria-hidden
-          className="absolute inset-y-0 -inset-x-4 -z-10 origin-left scale-x-0 bg-paper transition-transform duration-500 ease-(--ease-out) group-hover:scale-x-100 group-has-[button:focus-visible]:scale-x-100"
+          className="absolute inset-y-0 -inset-x-4 -z-10 opacity-0 bg-paper transition-opacity duration-150 group-hover:opacity-100 group-has-[button:focus-visible]:opacity-100"
         />
       ) : null}
 
@@ -89,7 +89,7 @@ function Row({ entry, last }: { entry: CareerEntry; last: boolean }) {
       {/* The rail: a node per entry, the line between them warming towards the present. */}
       <span aria-hidden className="relative col-start-1 row-span-2 row-start-1 lg:col-start-2">
         <span
-          className={`absolute top-[1.65rem] left-1/2 size-[11px] -translate-x-1/2 rounded-full border transition-[transform,background-color,border-color] duration-300 group-hover:scale-125 lg:top-[2.2rem] ${
+          className={`absolute top-[1.65rem] left-1/2 size-[11px] -translate-x-1/2 rounded-full border transition-[transform,background-color,border-color] duration-300 group-hover:scale-110 lg:top-[2.2rem] ${
             entry.current
               ? 'border-accent bg-accent shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_16%,transparent)]'
               : 'border-ink-subtle bg-surface group-hover:border-accent'

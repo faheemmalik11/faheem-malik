@@ -106,6 +106,14 @@
   }
 }
 
+/* Very large screens: let the wide frame and its gutter grow rather than float in margin. */
+@media (width >= 120rem) {
+  :root {
+    --container-wide: 100rem;
+    --gutter: 4rem;
+  }
+}
+
 @layer base {
   body {
     background-color: var(--color-paper);
