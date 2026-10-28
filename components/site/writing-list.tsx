@@ -17,6 +17,13 @@ export function formatWritingDate(iso: string) {
   return Number.isNaN(parsed.getTime()) ? '' : monthYear.format(parsed)
 }
 
+const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+export function formatWritingDateLong(iso: string) {
+  const parsed = new Date(iso)
+  return Number.isNaN(parsed.getTime()) ? '' : longDate.format(parsed)
+}
+
 /**
  * Where a piece of writing lives. Native articles get a route here; anything published
  * elsewhere links out to its original, so the source is preserved rather than

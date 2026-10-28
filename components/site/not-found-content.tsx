@@ -7,7 +7,7 @@ const destinations = [
   { href: '/', label: 'Home' },
   { href: '/projects', label: 'All projects' },
   { href: '/writing', label: 'All blogs' },
-  { href: '/about', label: 'About' },
+  { href: '/about', label: 'About me' },
 ]
 
 /**

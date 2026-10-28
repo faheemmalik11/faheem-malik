@@ -162,8 +162,8 @@ export default async function ProjectsPage() {
           <div className="mt-7 grid gap-x-12 gap-y-7 lg:grid-cols-12">
             <div className="lg:col-span-10">
               <h1 className="max-w-[20ch] text-display font-medium text-ink">
-                Things worth{' '}
-                <span className="font-serif font-light italic">explaining properly.</span>
+                Projects I built,{' '}
+                <span className="font-serif font-light italic">and why.</span>
               </h1>
               <p className="mt-4 max-w-reading text-lead text-ink-muted">
                 A short list of projects I am proud of, with the thinking behind each one.

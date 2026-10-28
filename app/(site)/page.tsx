@@ -8,6 +8,7 @@ import { Testimonials, type TestimonialItem } from '@/components/site/testimonia
 import { StructuredData, compact } from '@/components/site/structured-data'
 import { canAcceptMessages } from '@/lib/contact'
 import { buildMetadata } from '@/lib/seo'
+import { getWritingThumbs } from '@/lib/writing-thumbs'
 import { absoluteUrl } from '@/lib/site-config'
 import { Container } from '@/components/primitives/container'
 import { caseStudyInteractive } from '@/components/case-studies/lead-visual'
@@ -107,16 +108,7 @@ export default async function HomePage() {
     }))
   }
 
-  // Thumbnails for video entries in the Writing section. Fixture images are fictional
-  // references, so development shows the plain frame instead.
-  const writingThumbs: Record<string, string> = {}
-  if (!usingFixtures && writing.some((item) => item.thumbnail)) {
-    const { urlForImage } = await import('@/sanity/lib/image')
-    for (const item of writing) {
-      const url = item.thumbnail ? urlForImage(item.thumbnail)?.width(800).url() : null
-      if (url) writingThumbs[item.id] = url
-    }
-  }
+  const writingThumbs = await getWritingThumbs(writing)
 
   const certifications = journey.filter((entry) => entry.type === 'certification').length
   const stats = [

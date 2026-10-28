@@ -1,5 +1,3 @@
-import Image from 'next/image'
-import Link from 'next/link'
 
 import { Arrow } from '@/components/primitives/arrow'
 import { Container } from '@/components/primitives/container'
@@ -9,21 +7,15 @@ import { CalendlyButton } from '@/components/site/calendly-button'
 import { ContactForm } from '@/components/site/contact-form'
 import { RichText } from '@/components/site/rich-text'
 import { PlatformIcon } from '@/components/site/platform-icon'
-import { PlayInPlace } from '@/components/site/play-in-place'
-import { resolveVideoSource } from '@/components/site/project-video'
-import { formatWritingDate, writingHref } from '@/components/site/writing-list'
-import { MarkdownText } from '@/components/site/markdown-text'
+import { BlogEntry } from '@/components/site/blog-entry'
 import { socialLinkLabel } from '@/lib/social'
 import type { WritingItem } from '@/lib/writing'
 import type { JourneyEntry, SiteSettings } from '@/sanity/lib/types'
 
-const sourceNames: Record<string, string> = { native: 'the blog', medium: 'Medium', linkedin: 'LinkedIn' }
 
 /**
- * A short reading index with the work shown, not just named: each entry leads with its
- * video thumbnail, which plays right here, then the date, title and the first lines of what
- * it covers, and ends in a plain link saying what you will get. The full publication lives
- * at /writing.
+ * A short reading list with the work shown, not just named: each entry leads with its
+ * thumbnail, which plays right here for videos. The full list lives at /writing.
  */
 export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thumbs?: Record<string, string> }) {
   if (!items.length) return null
@@ -33,82 +25,9 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
       <Container width="wide">
         <ChapterHead label="Blogs" id="home-writing" href="/writing" action="All blogs" />
         <ul className="mt-6 border-b border-line-strong lg:mt-8">
-          {items.map((item) => {
-            const href = writingHref(item)
-            const external = Boolean(href && !href.startsWith('/'))
-            const showThumb = Boolean(item.hasVideo || thumbs[item.id])
-            const videoSource = resolveVideoSource(item.video)
-            const action = item.hasVideo
-              ? 'Read the full post'
-              : external
-                ? `Read on ${sourceNames[item.source] ?? 'the original site'}`
-                : 'Read the blog post'
-
-            return (
-              <li
-                key={item.id}
-                className="group relative isolate border-t border-line-strong py-6 first:border-t-0 outline-offset-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent lg:py-8"
-              >
-                <div className="grid gap-x-10 gap-y-5 lg:grid-cols-12 lg:items-center">
-                  {showThumb ? (
-                    <div className={`lg:col-span-4 ${videoSource ? 'relative z-10' : ''}`}>
-                      {videoSource ? (
-                        <PlayInPlace source={videoSource} title={item.title} thumbUrl={thumbs[item.id]} />
-                      ) : (
-                        <div className="relative aspect-video overflow-hidden border border-line-strong bg-surface">
-                          {thumbs[item.id] ? (
-                            <Image
-                              src={thumbs[item.id]}
-                              alt=""
-                              fill
-                              sizes="(min-width: 1024px) 28rem, 100vw"
-                              className="object-cover"
-                            />
-                          ) : null}
-                        </div>
-                      )}
-                    </div>
-                  ) : null}
-
-                  <div className={showThumb ? 'lg:col-span-8' : 'lg:col-span-12'}>
-                    <p className="meta flex items-center gap-4">
-                      <span className="transition-colors duration-200 group-hover:text-ink">{formatWritingDate(item.publishedAt)}</span>
-                      {item.hasVideo ? null : (
-                        <span className="label text-accent">{item.source === 'native' ? 'Blog post' : (sourceNames[item.source] ?? item.source)}</span>
-                      )}
-                    </p>
-                    <h3 className="mt-3 max-w-[30ch] text-h3 font-medium text-ink lg:text-title">
-                      {href ? (
-                        <Link
-                          href={href}
-                          className="underline decoration-transparent decoration-1 underline-offset-[0.18em] transition-colors duration-200 after:absolute after:inset-0 group-hover:decoration-accent focus-visible:outline-none"
-                          {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                        >
-                          {item.title}
-                          {external ? <span className="sr-only"> (opens on {sourceNames[item.source]})</span> : null}
-                        </Link>
-                      ) : (
-                        item.title
-                      )}
-                    </h3>
-                    {item.excerpt ? (
-                      <p className="mt-3 line-clamp-2 max-w-[56ch] text-body text-ink-muted">
-                        <MarkdownText text={item.excerpt} />
-                      </p>
-                    ) : null}
-                    {href ? (
-                      <p className="label mt-5 inline-flex items-center gap-3 text-ink">
-                        <span className="underline decoration-line-strong decoration-1 underline-offset-[0.3em] transition-colors duration-200 group-hover:decoration-accent">
-                          {action}
-                        </span>
-                        <Arrow direction={external ? 'up-right' : 'right'} className="group-arrow text-accent" />
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              </li>
-            )
-          })}
+          {items.map((item) => (
+            <BlogEntry key={item.id} item={item} thumbUrl={thumbs[item.id]} />
+          ))}
         </ul>
       </Container>
     </Section>
@@ -262,7 +181,7 @@ export function HomeConnection({
   // Scheduling is secondary to a direct message, and only offered when a link is
   // actually configured, so there is never a dead booking button.
   const bookCall = calendlyUrl ? (
-    <CalendlyButton url={calendlyUrl} className="btn btn-quiet" cue>
+    <CalendlyButton url={calendlyUrl} className="btn" cue>
       Book a short call
       <span className="sr-only"> (opens the scheduling page)</span>
       <Arrow direction="up-right" />
