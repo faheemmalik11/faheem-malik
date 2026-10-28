@@ -51,16 +51,18 @@ export function VideoFrame({
   source,
   label,
   posterUrl,
+  autoplay = false,
 }: {
   source: VideoSource
   label: string
   posterUrl?: string | null
+  autoplay?: boolean
 }) {
   return (
     <div className="relative aspect-[16/9] overflow-hidden rounded-md border border-line-strong bg-ink">
       {source.kind === 'embed' ? (
         <iframe
-          src={source.src}
+          src={autoplay ? `${source.src}?autoplay=1` : source.src}
           title={label}
           loading="lazy"
           allow="encrypted-media; picture-in-picture; fullscreen"
@@ -70,6 +72,7 @@ export function VideoFrame({
       ) : (
         <video
           controls
+          autoPlay={autoplay}
           preload="metadata"
           poster={posterUrl ?? undefined}
           aria-label={label}

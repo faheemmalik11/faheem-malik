@@ -171,6 +171,7 @@ export const devWritingFeed: WritingItem[] = [
     isFeatured: false,
     hasVideo: true,
     thumbnail: nativeVideo.video?.thumbnail,
+    video: nativeVideo.video,
   },
   {
     id: nativeLongForm._id,

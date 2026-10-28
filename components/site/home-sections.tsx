@@ -8,6 +8,8 @@ import { ChapterHead } from '@/components/site/chapter-head'
 import { CalendlyButton } from '@/components/site/calendly-button'
 import { ContactForm } from '@/components/site/contact-form'
 import { RichText } from '@/components/site/rich-text'
+import { PlayInPlace } from '@/components/site/play-in-place'
+import { resolveVideoSource } from '@/components/site/project-video'
 import { formatWritingDate, writingHref } from '@/components/site/writing-list'
 import { MarkdownText } from '@/components/site/markdown-text'
 import { socialLinkLabel } from '@/lib/social'
@@ -18,9 +20,9 @@ const sourceNames: Record<string, string> = { native: 'the essay', medium: 'Medi
 
 /**
  * A short reading index with the work shown, not just named: each entry leads with its
- * video thumbnail, then the date, title and the first lines of what it covers, and ends in a
- * plain link saying what you will get. The whole entry is the link. The full publication
- * lives at /writing.
+ * video thumbnail, which plays right here, then the date, title and the first lines of what
+ * it covers, and ends in a plain link saying what you will get. The full publication lives
+ * at /writing.
  */
 export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thumbs?: Record<string, string> }) {
   if (!items.length) return null
@@ -34,8 +36,9 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
             const href = writingHref(item)
             const external = Boolean(href && !href.startsWith('/'))
             const showThumb = Boolean(item.hasVideo || thumbs[item.id])
+            const videoSource = resolveVideoSource(item.video)
             const action = item.hasVideo
-              ? 'Watch the video'
+              ? 'Read the full post'
               : external
                 ? `Read on ${sourceNames[item.source] ?? 'the original site'}`
                 : 'Read the essay'
@@ -43,40 +46,35 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
             return (
               <li
                 key={item.id}
-                className="group relative isolate border-t border-line-strong py-6 outline-offset-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent lg:py-8"
+                className="group relative isolate border-t border-line-strong py-6 first:border-t-0 outline-offset-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent lg:py-8"
               >
-                <span
-                  aria-hidden
-                  className="absolute inset-y-0 -inset-x-4 -z-10 opacity-0 bg-surface transition-opacity duration-150 group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100 sm:-inset-x-6"
-                />
                 <div className="grid gap-x-10 gap-y-5 lg:grid-cols-12 lg:items-center">
                   {showThumb ? (
-                    <div className="lg:col-span-4">
-                      <div className="relative aspect-video overflow-hidden border border-line-strong bg-surface">
-                        {thumbs[item.id] ? (
-                          <Image
-                            src={thumbs[item.id]}
-                            alt=""
-                            fill
-                            sizes="(min-width: 1024px) 28rem, 100vw"
-                            className="object-cover transition-transform duration-500 ease-(--ease-out) group-hover:scale-[1.03]"
-                          />
-                        ) : null}
-                        {item.hasVideo ? (
-                          <span aria-hidden className="absolute bottom-0 left-0 grid size-11 place-items-center bg-ink text-paper">
-                            <svg width="12" height="14" viewBox="0 0 8 9">
-                              <path d="M0 0l8 4.5L0 9z" fill="currentColor" />
-                            </svg>
-                          </span>
-                        ) : null}
-                      </div>
+                    <div className={`lg:col-span-4 ${videoSource ? 'relative z-10' : ''}`}>
+                      {videoSource ? (
+                        <PlayInPlace source={videoSource} title={item.title} thumbUrl={thumbs[item.id]} />
+                      ) : (
+                        <div className="relative aspect-video overflow-hidden border border-line-strong bg-surface">
+                          {thumbs[item.id] ? (
+                            <Image
+                              src={thumbs[item.id]}
+                              alt=""
+                              fill
+                              sizes="(min-width: 1024px) 28rem, 100vw"
+                              className="object-cover"
+                            />
+                          ) : null}
+                        </div>
+                      )}
                     </div>
                   ) : null}
 
                   <div className={showThumb ? 'lg:col-span-8' : 'lg:col-span-12'}>
                     <p className="meta flex items-center gap-4">
                       <span className="transition-colors duration-200 group-hover:text-ink">{formatWritingDate(item.publishedAt)}</span>
-                      <span className="label text-accent">{item.hasVideo ? 'Video' : item.source === 'native' ? 'Essay' : (sourceNames[item.source] ?? item.source)}</span>
+                      {item.hasVideo ? null : (
+                        <span className="label text-accent">{item.source === 'native' ? 'Essay' : (sourceNames[item.source] ?? item.source)}</span>
+                      )}
                     </p>
                     <h3 className="mt-3 max-w-[30ch] text-h3 font-medium text-ink lg:text-title">
                       {href ? (

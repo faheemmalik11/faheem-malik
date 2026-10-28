@@ -59,6 +59,13 @@ const POST_CARD_FIELDS = /* groq */ `
   isFeatured,
   "hasVideo": defined(video.embedUrl) || defined(video.videoFile.asset),
   "videoThumbnail": video.thumbnail,
+  video {
+    videoType,
+    "fileUrl": videoFile.asset->url,
+    embedUrl,
+    thumbnail,
+    caption
+  },
   "noIndex": seo.noIndex == true
 `
 
@@ -170,13 +177,6 @@ export const nativePostBySlugQuery = defineQuery(/* groq */ `
     body[] {
       ...,
       _type == "videoMedia" => { "fileUrl": videoFile.asset->url }
-    },
-    video {
-      videoType,
-      "fileUrl": videoFile.asset->url,
-      embedUrl,
-      thumbnail,
-      caption
     },
     transcript,
     ${SEO_FIELDS}

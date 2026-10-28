@@ -1,5 +1,5 @@
 import { getSiteSettings, getWriting } from '@/sanity/lib/content'
-import type { PostCard, PostSource, SanityImage } from '@/sanity/lib/types'
+import type { PostCard, PostSource, SanityImage, VideoMedia } from '@/sanity/lib/types'
 
 import { fetchMediumItems, type MediumItem } from './medium'
 
@@ -40,6 +40,7 @@ export type WritingItem = {
   hasVideo?: boolean
   /** Shown beside a video post in lists: its own thumbnail, else its cover image. */
   thumbnail?: SanityImage
+  video?: VideoMedia
   /** Set for native posts their author has kept out of search results. */
   noIndex?: boolean
 }
@@ -58,6 +59,7 @@ export function normalizeSanityPost(post: PostCard): WritingItem {
     isFeatured: post.isFeatured ?? false,
     hasVideo: post.hasVideo ? true : undefined,
     thumbnail: post.hasVideo ? (post.videoThumbnail ?? post.coverImage) : undefined,
+    video: post.hasVideo ? post.video : undefined,
     noIndex: post.noIndex,
   }
 }

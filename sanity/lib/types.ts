@@ -126,11 +126,11 @@ export type PostCard = {
   hasVideo?: boolean
   /** The video's own thumbnail, shown beside the post in lists. */
   videoThumbnail?: SanityImage
+  video?: VideoMedia
 }
 
 export type Post = PostCard & {
   body?: PortableTextBlock[]
-  video?: VideoMedia
   transcript?: string
   seo?: SeoMeta
 }
