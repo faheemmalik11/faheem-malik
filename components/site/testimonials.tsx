@@ -82,7 +82,7 @@ function Author({ item }: { item: TestimonialItem }) {
   const { testimonial, avatarUrl } = item
   const role = [testimonial.authorTitle, testimonial.company].filter(Boolean).join(' · ')
   return (
-    <div className="flex items-center gap-3.5">
+    <div className="flex items-start gap-3.5">
       <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line-strong bg-surface">
         {avatarUrl ? (
           <Image src={avatarUrl} alt="" fill sizes="40px" className="object-cover" />

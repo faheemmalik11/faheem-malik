@@ -51,7 +51,7 @@ function Row({ entry, last }: { entry: CareerEntry; last: boolean }) {
       {expandable ? (
         <span
           aria-hidden
-          className="relative mt-1.5 grid size-8 shrink-0 place-items-center border border-line-strong bg-paper transition-colors duration-200 group-hover/row:border-accent group-hover/row:text-accent"
+          className="relative grid size-8 shrink-0 place-items-center border border-line-strong bg-paper transition-colors duration-200 group-hover/row:border-accent group-hover/row:text-accent"
         >
           <span className="absolute h-px w-3 bg-current" />
           <span className="absolute h-3 w-px origin-center bg-current transition-transform duration-300 ease-(--ease-out) group-aria-expanded/row:scale-y-0" />
