@@ -111,7 +111,7 @@ function TestimonialCard({ item, count }: { item: TestimonialItem; count: number
   return (
     <figure className="flex h-full flex-col">
       <div className="flex items-start justify-between gap-4">
-        <span aria-hidden className="-mt-2 h-9 font-serif text-display leading-none text-accent italic">
+        <span aria-hidden className="h-9 font-serif text-display leading-none text-accent italic">
           &ldquo;
         </span>
         {typeof testimonial.rating === 'number' ? <Rating value={testimonial.rating} /> : null}

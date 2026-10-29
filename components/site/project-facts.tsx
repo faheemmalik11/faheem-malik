@@ -57,7 +57,7 @@ export function ProjectFacts({ project }: { project: ProjectCard }) {
       {rows.map((row) => (
         <div key={row.label} className="grid grid-cols-[8rem_1fr] gap-x-4 border-b border-line py-2.5">
           <dt className="label">{row.label}</dt>
-          <dd className="meta text-ink">{row.value}</dd>
+          <dd className="text-small text-ink">{row.value}</dd>
         </div>
       ))}
     </dl>

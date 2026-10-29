@@ -198,7 +198,7 @@ export default async function HomePage() {
                   </p>
                 ) : null}
 
-                <div className="enter mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 lg:hidden" style={stagger(3)}>
+                <div className="enter mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 lg:mt-10" style={stagger(3)}>
                   {heroActions}
                 </div>
 
@@ -235,8 +235,6 @@ export default async function HomePage() {
                     )}
                   </figure>
                 </div>
-                {/* Beside the portrait on wide screens, so the actions stay above the fold under the tall statement. */}
-                <div className="mt-8 hidden flex-wrap items-center gap-x-4 gap-y-3 lg:flex">{heroActions}</div>
               </div>
             </div>
           </Container>
