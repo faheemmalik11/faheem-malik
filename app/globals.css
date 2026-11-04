@@ -571,21 +571,15 @@
     background-repeat: repeat-x;
   }
 
-  /* The footer's name. Each letter answers the pointer on its own, so the word feels set in
-     type rather than printed; the gap is a fixed space because the two voices differ in width. */
-  .wordmark-letter {
-    display: inline-block;
-    transition:
-      translate 320ms var(--ease-out),
-      color 200ms var(--ease-out);
-  }
-  .wordmark-letter:hover {
-    translate: 0 -0.035em;
-    color: var(--color-accent);
-  }
-  .wordmark-space {
-    display: inline-block;
-    width: 0.22em;
+  /* Dots that gather toward the footer's lower right and thin out, so the footer has a
+     texture of its own without a drawing behind the links. */
+  .footer-dots {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(color-mix(in oklab, var(--color-ink-subtle) 55%, transparent) 1.1px, transparent 1.4px);
+    background-size: 14px 14px;
+    mask-image: radial-gradient(ellipse 55% 130% at 100% 100%, black, transparent 72%);
   }
 
   .rule-dotted-v {
@@ -715,12 +709,6 @@
   }
 }
 
-@keyframes colon-blink {
-  50% {
-    opacity: 0.25;
-  }
-}
-
 @keyframes draw-x {
   from {
     transform: scaleX(0);
@@ -766,10 +754,6 @@
   .enter {
     animation: enter 640ms var(--ease-out) both;
     animation-delay: calc(var(--i, 0) * 70ms);
-  }
-
-  .clock-colon {
-    animation: colon-blink 1s steps(1) infinite;
   }
 
   /* A record changing under a live visual: quick, so it never lags the thing it follows. */

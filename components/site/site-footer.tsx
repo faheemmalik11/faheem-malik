@@ -2,17 +2,35 @@ import Link from 'next/link'
 
 import { Arrow } from '@/components/primitives/arrow'
 import { Container } from '@/components/primitives/container'
-import { BackToTop, LocalClock, MadeWith } from '@/components/site/footer-live'
+import { BackToTop } from '@/components/site/back-to-top'
 import { CalendlyButton } from '@/components/site/calendly-button'
 import { PlatformIcon } from '@/components/site/platform-icon'
+import { SkillMark } from '@/components/site/skill-mark'
 import { socialLinkLabel } from '@/lib/social'
 import type { SiteSettings } from '@/sanity/lib/types'
 
+// Line icons from Lucide (ISC), one per page.
 const pages = [
-  { href: '/projects', label: 'Projects' },
-  { href: '/writing', label: 'Blogs' },
-  { href: '/services', label: 'Services' },
-  { href: '/about', label: 'About me' },
+  {
+    href: '/projects',
+    label: 'Projects',
+    svg: '<rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" />',
+  },
+  {
+    href: '/writing',
+    label: 'Blogs',
+    svg: '<path d="M12 20h9" /><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" />',
+  },
+  {
+    href: '/services',
+    label: 'Services',
+    svg: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />',
+  },
+  {
+    href: '/about',
+    label: 'About me',
+    svg: '<circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" />',
+  },
 ]
 
 const availabilityCopy: Record<NonNullable<SiteSettings['availability']>, string> = {
@@ -22,57 +40,30 @@ const availabilityCopy: Record<NonNullable<SiteSettings['availability']>, string
   selective: 'Open to select projects',
 }
 
-/** The name as the floor of the page: bold sans, then the serif italic, cropped by the edge. */
-function Wordmark({ name }: { name: string }) {
-  const [first, ...rest] = name.split(' ')
-  const letters = (text: string, offset: number, className: string) =>
-    [...text].map((letter, i) => (
-      <span key={i} className={`wordmark-letter ${className}`} style={{ '--i': offset + i } as React.CSSProperties}>
-        {letter}
-      </span>
-    ))
-
-  return (
-    <div aria-hidden className="select-none overflow-hidden">
-      <p className="wordmark settle whitespace-nowrap text-center text-[clamp(3.25rem,15.2vw,19rem)] leading-[0.78] tracking-[-0.045em] text-ink">
-        {letters(first, 0, 'font-sans font-bold')}
-        <span className="wordmark-space" />
-        {letters(rest.join(' '), first.length, 'font-serif font-light italic')}
-      </p>
-    </div>
-  )
-}
-
 export function SiteFooter({ identity }: { identity: SiteSettings }) {
   const links = identity.socialLinks ?? []
   const calendlyUrl = process.env.NEXT_PUBLIC_CALENDLY_URL
   const status = identity.availability ? availabilityCopy[identity.availability] : null
 
   return (
-    <footer className="grain relative overflow-hidden border-t border-line bg-surface">
-      <div aria-hidden className="ruler" />
+    <footer className="grain relative overflow-hidden border-t border-line bg-surface py-12 lg:py-16">
+      {/* A halftone of dots gathering in the corner, the way Hex fills its diagrams. */}
+      <div aria-hidden className="footer-dots" />
 
-      <Container width="wide" className="pt-14 lg:pt-24">
-        <div className="grid grid-cols-4 gap-x-6 gap-y-14 lg:grid-cols-12 lg:gap-x-8">
-          {/* The invitation: the one thing the page is for, said once, large. */}
-          <div className="col-span-4 lg:col-span-7">
-            <p className="label">Next</p>
-            <p className="mt-5 max-w-[14ch] text-display font-medium text-ink">
-              Let&apos;s build something{' '}
-              <span className="font-serif font-light italic">that holds up.</span>
-            </p>
+      <Container width="wide" className="relative">
+        <div className="grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
+          <div className="col-span-4 lg:col-span-5">
+            <p className="text-h3 font-medium text-ink">{identity.name}</p>
             {identity.email ? (
-              <a
-                href={`mailto:${identity.email}`}
-                className="group mt-8 inline-flex items-baseline gap-3 text-h2 font-medium text-ink underline decoration-line-strong decoration-2 underline-offset-[0.25em] transition-colors duration-200 hover:decoration-accent"
-              >
-                {identity.email}
-                <Arrow direction="up-right" className="group-arrow text-accent" />
-              </a>
+              <p className="mt-3">
+                <a className="link text-body" href={`mailto:${identity.email}`}>
+                  {identity.email}
+                </a>
+              </p>
             ) : null}
             {calendlyUrl ? (
               <p className="mt-6">
-                <CalendlyButton url={calendlyUrl} className="btn" cue>
+                <CalendlyButton url={calendlyUrl} className="btn btn-quiet" cue>
                   Book a call
                   <span className="sr-only"> (opens the scheduling page)</span>
                   <Arrow direction="up-right" />
@@ -81,56 +72,17 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
             ) : null}
           </div>
 
-          {/* A small window onto the person: where, when, and whether they are around. */}
-          <div className="col-span-4 lg:col-span-5">
-            <div className="crop [--crop-gap:6px]">
-              <div className="overflow-hidden rounded-md border border-line-strong bg-white shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]">
-                <div className="flex items-center gap-3 border-b border-line bg-paper/70 px-4 py-3">
-                  <span aria-hidden className="flex gap-1.5">
-                    <span className="size-[9px] rounded-full bg-line-strong" />
-                    <span className="size-[9px] rounded-full bg-line-strong" />
-                    <span className="size-[9px] rounded-full bg-line-strong" />
-                  </span>
-                  <span className="font-mono text-caption text-ink">whoami</span>
-                  {status ? (
-                    <span className="ml-auto flex items-center gap-1.5 font-mono text-caption uppercase tracking-label text-positive">
-                      <span aria-hidden className="size-1.5 rounded-full bg-positive" />
-                      {status}
-                    </span>
-                  ) : null}
-                </div>
-                <dl className="divide-y divide-line">
-                  <div className="flex items-baseline justify-between gap-6 px-4 py-4">
-                    <dt className="label">Local time</dt>
-                    <dd className="flex flex-col items-end gap-1">
-                      <LocalClock />
-                    </dd>
-                  </div>
-                  {identity.location ? (
-                    <div className="flex items-baseline justify-between gap-6 px-4 py-4">
-                      <dt className="label">Based in</dt>
-                      <dd className="text-small font-medium text-ink">{identity.location}</dd>
-                    </div>
-                  ) : null}
-                </dl>
-              </div>
-            </div>
-          </div>
-
-          <nav aria-label="Footer" className="col-span-4 lg:col-span-5">
-            <p className="label">Go to</p>
-            <ul className="mt-4 border-t border-line">
-              {pages.map((page, i) => (
-                <li key={page.href} className="border-b border-line">
+          <nav aria-label="Footer" className="col-span-2 lg:col-span-3 lg:col-start-7">
+            <p className="label">Pages</p>
+            <ul className="mt-4 space-y-2">
+              {pages.map((page) => (
+                <li key={page.href}>
                   <Link
                     href={page.href}
-                    className="group -mx-3 flex items-baseline gap-5 rounded-[3px] px-3 py-3.5 transition-colors duration-150 hover:bg-paper"
+                    className="group inline-flex items-center gap-3 text-small text-ink-muted transition-colors duration-150 hover:text-ink"
                   >
-                    <span className="font-mono text-caption tabular-nums text-ink-subtle">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span className="text-h3 font-medium text-ink">{page.label}</span>
-                    <Arrow className="group-arrow ml-auto self-center text-ink-subtle transition-colors group-hover:text-accent" />
+                    <SkillMark icon={{ kind: 'line', svg: page.svg }} className="size-4 shrink-0 text-ink" />
+                    {page.label}
                   </Link>
                 </li>
               ))}
@@ -138,20 +90,20 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
           </nav>
 
           {links.length ? (
-            <div className="col-span-4 lg:col-span-5 lg:col-start-8">
+            <div className="col-span-2 lg:col-span-3">
               <p className="label">Find me</p>
-              <ul className="mt-4 border-t border-line">
+              <ul className="mt-4 space-y-2">
                 {links.map((link) => (
-                  <li key={link.url} className="border-b border-line">
+                  <li key={link.url}>
                     <a
                       href={link.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="group -mx-3 flex items-center gap-4 rounded-[3px] px-3 py-3.5 transition-colors duration-150 hover:bg-paper"
+                      className="group inline-flex items-center gap-3 text-small text-ink-muted transition-colors duration-150 hover:text-ink"
                     >
                       <PlatformIcon platform={link.platform} className="size-4 shrink-0 text-ink" />
-                      <span className="text-h3 font-medium text-ink">{socialLinkLabel(link)}</span>
-                      <Arrow direction="up-right" className="group-arrow ml-auto text-ink-subtle transition-colors group-hover:text-accent" />
+                      {socialLinkLabel(link)}
+                      <Arrow direction="up-right" className="group-arrow text-ink-subtle" />
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   </li>
@@ -161,16 +113,19 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
           ) : null}
         </div>
 
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line pt-6 lg:mt-24">
-          <p className="meta">© {new Date().getFullYear()} {identity.name}</p>
-          <MadeWith />
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line pt-5">
+          <p className="meta flex flex-wrap items-center gap-x-5 gap-y-1">
+            {status ? (
+              <span className="flex items-center gap-2 text-positive">
+                <span aria-hidden className="size-1.5 rounded-full bg-positive" />
+                {status}
+              </span>
+            ) : null}
+            {identity.location ? <span>Based in {identity.location}</span> : null}
+          </p>
           <BackToTop />
         </div>
       </Container>
-
-      <div className="mt-10 lg:mt-14">
-        <Wordmark name={identity.name} />
-      </div>
     </footer>
   )
 }
