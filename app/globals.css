@@ -571,6 +571,23 @@
     background-repeat: repeat-x;
   }
 
+  /* The footer's name. Each letter answers the pointer on its own, so the word feels set in
+     type rather than printed; the gap is a fixed space because the two voices differ in width. */
+  .wordmark-letter {
+    display: inline-block;
+    transition:
+      translate 320ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+  .wordmark-letter:hover {
+    translate: 0 -0.035em;
+    color: var(--color-accent);
+  }
+  .wordmark-space {
+    display: inline-block;
+    width: 0.22em;
+  }
+
   .rule-dotted-v {
     background-image: linear-gradient(var(--color-line-strong) 50%, transparent 0);
     background-size: 1px 6px;
@@ -698,6 +715,12 @@
   }
 }
 
+@keyframes colon-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
 @keyframes draw-x {
   from {
     transform: scaleX(0);
@@ -743,6 +766,10 @@
   .enter {
     animation: enter 640ms var(--ease-out) both;
     animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .clock-colon {
+    animation: colon-blink 1s steps(1) infinite;
   }
 
   /* A record changing under a live visual: quick, so it never lags the thing it follows. */
