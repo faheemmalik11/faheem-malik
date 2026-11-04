@@ -1,4 +1,3 @@
-import { HeroGrid } from '@/components/site/hero-grid'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { BlogEntry } from '@/components/site/blog-entry'
@@ -25,9 +24,8 @@ export default async function WritingPage() {
 
   return (
     <main id="main">
-      <Section spacing="none" as="header" className="grain relative overflow-hidden pt-8 lg:pt-8">
-        <HeroGrid className="inset-0" />
-        <Container width="wide" className="relative">
+      <Section spacing="none" as="header" className="pt-8 pb-8 lg:pt-8 lg:pb-9">
+        <Container width="wide">
           <ReturnLink href="/" label="Home" />
           <div className="mt-7 lg:max-w-[calc(10/12*100%)]">
             <h1 className="enter max-w-[20ch] text-display font-medium text-ink">
@@ -39,10 +37,9 @@ export default async function WritingPage() {
             </p>
           </div>
         </Container>
-        <div aria-hidden className="ruler mt-8 lg:mt-10" />
       </Section>
 
-      <Section tone="surface" spacing="none" className="pt-10 pb-16 lg:pt-14 lg:pb-24">
+      <Section tone="surface" spacing="none" className="pt-4 pb-16 lg:pb-24">
         <Container width="wide">
           {items.length ? (
             <ul className="border-b border-line-strong">

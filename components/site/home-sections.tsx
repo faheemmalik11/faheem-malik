@@ -24,7 +24,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
     <Section tone="strong" spacing="compact" className="grain" aria-labelledby="home-writing">
       <Container width="wide">
         <ChapterHead label="Blogs" id="home-writing" href="/writing" action="All blogs" />
-        <ul className="mt-6 border-b border-line-strong lg:mt-8">
+        <ul className="mt-6 lg:mt-8">
           {items.map((item) => (
             <BlogEntry key={item.id} item={item} thumbUrl={thumbs[item.id]} />
           ))}

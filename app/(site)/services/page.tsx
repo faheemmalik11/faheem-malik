@@ -1,4 +1,3 @@
-import { HeroGrid } from '@/components/site/hero-grid'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
@@ -41,9 +40,8 @@ export default async function ServicesPage() {
   return (
     <main id="main">
       <StructuredData data={schema} />
-      <Section spacing="none" as="header" className="grain relative overflow-hidden pt-8">
-        <HeroGrid className="inset-0" />
-        <Container width="wide" className="relative">
+      <Section spacing="none" as="header" className="pt-8 pb-10 lg:pb-14">
+        <Container width="wide">
           <ReturnLink href="/" label="Home" />
           <div className="mt-7 lg:max-w-[calc(10/12*100%)]">
             <h1 className="enter max-w-[20ch] text-display font-medium text-ink">
@@ -55,10 +53,9 @@ export default async function ServicesPage() {
             </p>
           </div>
         </Container>
-        <div aria-hidden className="ruler mt-10 lg:mt-14" />
       </Section>
 
-      <Section spacing="none" className="pt-10 pb-(--space-section-compact) lg:pt-14">
+      <Section spacing="none" className="pb-(--space-section-compact)">
         <Container width="wide">
           {services.length ? (
             <div className="grid gap-x-16 lg:grid-cols-[15rem_minmax(0,1fr)]">

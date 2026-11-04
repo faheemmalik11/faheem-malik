@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { HeroGrid } from '@/components/site/hero-grid'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { Arrow } from '@/components/primitives/arrow'
@@ -153,9 +152,8 @@ export default async function ProjectsPage() {
         Set like the title block of a drawing sheet: the claim, and a dimension line under it
         measuring the set.
       */}
-      <Section spacing="none" as="header" className="grain relative overflow-hidden pt-8 lg:pt-8">
-        <HeroGrid className="inset-0" />
-        <Container width="wide" className="relative">
+      <Section spacing="none" as="header" className="pt-8 pb-8 lg:pt-8 lg:pb-9">
+        <Container width="wide">
           <ReturnLink href="/" label="Home" />
           <div className="mt-7 grid gap-x-12 gap-y-7 lg:grid-cols-12">
             <div className="lg:col-span-10">
@@ -169,7 +167,6 @@ export default async function ProjectsPage() {
             </div>
           </div>
         </Container>
-        <div aria-hidden className="ruler mt-8 lg:mt-10" />
       </Section>
 
       {entries.length ? (

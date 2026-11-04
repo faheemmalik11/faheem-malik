@@ -1,6 +1,5 @@
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
-import { HeroGrid } from '@/components/site/hero-grid'
 import { ChapterHead } from '@/components/site/chapter-head'
 import { MarkdownText } from '@/components/site/markdown-text'
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
@@ -132,9 +131,8 @@ export default async function AboutPage() {
     <>
       <SectionNav sections={chapters} />
       <main id="main">
-        <Section spacing="none" as="header" className="grain relative overflow-hidden pt-10 pb-(--space-section-compact) lg:pt-12">
-          <HeroGrid className="inset-0" />
-          <Container width="wide" className="relative">
+        <Section spacing="none" as="header" className="grain relative pt-10 pb-(--space-section-compact) lg:pt-12">
+          <Container width="wide">
             <ReturnLink href="/" label="Home" />
             <div className="mt-8 grid grid-cols-4 gap-x-6 gap-y-10 lg:mt-10 lg:grid-cols-12 lg:gap-x-10">
               <figure className="col-span-4 sm:col-span-2 lg:col-span-4">

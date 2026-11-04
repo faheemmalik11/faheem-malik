@@ -66,7 +66,7 @@ function CountUp({ figure }: { figure: string }) {
 export function StatsBand({ stats }: { stats: Stat[] }) {
   if (!stats.length) return null
   return (
-    <div className="border-b border-line">
+    <div className="relative border-b border-line">
       <Container width="wide">
         <dl
           className="grid divide-x divide-line py-10 lg:py-14"
