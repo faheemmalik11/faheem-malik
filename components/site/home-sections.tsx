@@ -153,7 +153,7 @@ export function HomeConnection({
 
   const elsewhereList = elsewhere.length ? (
     <div className="lg:mt-auto">
-      <p className="label">Elsewhere</p>
+      <p className="label">Find me</p>
       <ul className="mt-4 border-t border-line">
         {elsewhere.map((link) => (
           <li key={link.href} className="group relative border-b border-line">

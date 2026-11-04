@@ -571,15 +571,45 @@
     background-repeat: repeat-x;
   }
 
-  /* Dots that gather toward the footer's lower right and thin out, so the footer has a
-     texture of its own without a drawing behind the links. */
-  .footer-dots {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: radial-gradient(color-mix(in oklab, var(--color-ink-subtle) 55%, transparent) 1.1px, transparent 1.4px);
+  /* The footer's halftone (see FooterDots): faint dots everywhere, an accent band that
+     drifts through them, and accent dots that swell around the pointer. */
+  .footer-dots,
+  .footer-dots-shimmer,
+  .footer-dots-lit {
     background-size: 14px 14px;
-    mask-image: radial-gradient(ellipse 55% 130% at 100% 100%, black, transparent 72%);
+    background-position: 7px 7px;
+  }
+
+  .footer-dots {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-ink-subtle) 50%, transparent) 1.1px,
+      transparent 1.4px
+    );
+  }
+
+  .footer-dots-shimmer {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-accent) 70%, transparent) 1.3px,
+      transparent 1.6px
+    );
+    mask-image: linear-gradient(105deg, transparent 38%, black 50%, transparent 62%);
+    mask-size: 300% 100%;
+    animation: dots-drift 14s linear infinite;
+  }
+
+  .footer-dots-lit {
+    background-image: radial-gradient(var(--color-accent) 2.2px, transparent 2.5px);
+    opacity: 0;
+    mask-image: radial-gradient(
+      circle 130px at var(--mx, -999px) var(--my, -999px),
+      rgba(0, 0, 0, 0.9),
+      transparent 100%
+    );
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  [data-active] > .footer-dots-lit {
+    opacity: 1;
   }
 
   .rule-dotted-v {
@@ -709,6 +739,26 @@
   }
 }
 
+@keyframes status-pulse {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes dots-drift {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: -100% 0;
+  }
+}
+
 @keyframes draw-x {
   from {
     transform: scaleX(0);
@@ -757,6 +807,10 @@
   }
 
   /* A record changing under a live visual: quick, so it never lags the thing it follows. */
+  .status-pulse {
+    animation: status-pulse 2.4s var(--ease-out) infinite;
+  }
+
   .swap {
     animation: swap 260ms var(--ease-out) both;
   }
@@ -787,7 +841,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-grid-lit {
+  .hero-grid-lit,
+  .footer-dots-lit,
+  .footer-dots-shimmer {
     display: none;
   }
 }

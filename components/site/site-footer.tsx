@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { Arrow } from '@/components/primitives/arrow'
 import { Container } from '@/components/primitives/container'
+import { FooterDots } from '@/components/site/footer-dots'
 import { BackToTop } from '@/components/site/back-to-top'
 import { CalendlyButton } from '@/components/site/calendly-button'
 import { PlatformIcon } from '@/components/site/platform-icon'
@@ -33,22 +34,13 @@ const pages = [
   },
 ]
 
-const availabilityCopy: Record<NonNullable<SiteSettings['availability']>, string> = {
-  open: 'Open to work',
-  freelance: 'Freelance only',
-  booked: 'Fully booked',
-  selective: 'Open to select projects',
-}
-
 export function SiteFooter({ identity }: { identity: SiteSettings }) {
   const links = identity.socialLinks ?? []
   const calendlyUrl = process.env.NEXT_PUBLIC_CALENDLY_URL
-  const status = identity.availability ? availabilityCopy[identity.availability] : null
 
   return (
     <footer className="grain relative overflow-hidden border-t border-line bg-surface py-12 lg:py-16">
-      {/* A halftone of dots gathering in the corner, the way Hex fills its diagrams. */}
-      <div aria-hidden className="footer-dots" />
+      <FooterDots />
 
       <Container width="wide" className="relative">
         <div className="grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
@@ -109,21 +101,15 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
                   </li>
                 ))}
               </ul>
+              <p className="mt-6">
+                <BackToTop />
+              </p>
             </div>
-          ) : null}
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line pt-5">
-          <p className="meta flex flex-wrap items-center gap-x-5 gap-y-1">
-            {status ? (
-              <span className="flex items-center gap-2 text-positive">
-                <span aria-hidden className="size-1.5 rounded-full bg-positive" />
-                {status}
-              </span>
-            ) : null}
-            {identity.location ? <span>Based in {identity.location}</span> : null}
-          </p>
-          <BackToTop />
+          ) : (
+            <div className="col-span-2 lg:col-span-3">
+              <BackToTop />
+            </div>
+          )}
         </div>
       </Container>
     </footer>

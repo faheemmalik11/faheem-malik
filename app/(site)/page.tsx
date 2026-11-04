@@ -24,6 +24,7 @@ import {
 import { MarkdownText } from '@/components/site/markdown-text'
 import { CalendlyButton } from '@/components/site/calendly-button'
 import { HeroGrid } from '@/components/site/hero-grid'
+import { AvailabilityStatus } from '@/components/site/availability-status'
 import { StatsBand } from '@/components/site/stats-band'
 import { SectionNav, type NavSection } from '@/components/site/section-nav'
 
@@ -182,6 +183,9 @@ export default async function HomePage() {
 
                 <div className="enter mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 lg:mt-10" style={stagger(3)}>
                   {heroActions}
+                  <span className="max-sm:basis-full sm:ml-2">
+                    <AvailabilityStatus availability={identity.availability} />
+                  </span>
                 </div>
 
                 {identity.interests?.length ? (
