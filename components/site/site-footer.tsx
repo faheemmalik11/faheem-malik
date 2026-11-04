@@ -43,7 +43,7 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
 
       <Container width="wide" className="relative">
         <div className="grid grid-cols-4 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8">
-          <div className="col-span-4 lg:col-span-5">
+          <div className="col-span-4 lg:order-last lg:col-span-5 lg:col-start-8 lg:text-right">
             <p className="text-h3 font-medium text-ink">{identity.name}</p>
             {identity.email ? (
               <p className="mt-3">
@@ -63,7 +63,7 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
             ) : null}
           </div>
 
-          <nav aria-label="Footer" className="col-span-2 lg:col-span-2 lg:col-start-7">
+          <nav aria-label="Footer" className="col-span-2 lg:col-span-2 lg:col-start-1">
             <p className="label">Pages</p>
             <ul className="mt-4 space-y-2">
               {pages.map((page) => (
@@ -81,7 +81,7 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
           </nav>
 
           {links.length ? (
-            <div className="col-span-2 lg:col-span-2">
+            <div className="col-span-2 lg:col-span-2 lg:col-start-4">
               <p className="label">Find me</p>
               <ul className="mt-4 space-y-2">
                 {links.map((link) => (

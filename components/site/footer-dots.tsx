@@ -4,11 +4,13 @@ import { useEffect, useRef } from 'react'
 
 const SPACING = 14
 const DOT = 1
-/** How far the pointer clears, before speed widens it. */
-const REACH = 64
-/** How fast dots leave, and how slowly they drift back: the gap is what reads as water closing. */
-const FLEE = 0.2
-const RETURN = 0.055
+/** How far the pointer's fade reaches, before speed widens it. */
+const REACH = 90
+/** Dots fade quickly and return slowly: the difference is what reads as a wake. */
+const FADE = 0.25
+const RECOVER = 0.03
+/** Levels of dot opacity, so each frame is a handful of fills instead of thousands. */
+const LEVELS = 8
 
 const hex = (value: string) => {
   const v = value.trim().replace('#', '')
@@ -16,10 +18,11 @@ const hex = (value: string) => {
 }
 
 /**
- * The footer's halftone, drawn on a canvas so each dot can move on its own. The pointer is
- * the big fish: dots in its path are pushed out of the way and the water closes behind it.
- * A slow band of accent light always drifts through the field. It only runs while the footer
- * is on screen, and a visitor who asks for less motion gets the still dots.
+ * The footer's halftone, drawn on a canvas so each dot can change on its own. Dots near the
+ * pointer fade almost to nothing and come back slowly once it has passed, so it leaves a soft
+ * wake rather than carrying a shape. A slow band of accent light always drifts through the
+ * field. It only runs while the footer is on screen, and a visitor who asks for less motion
+ * gets the still dots.
  */
 export function FooterDots() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -38,7 +41,7 @@ export function FooterDots() {
 
     let width = 0
     let height = 0
-    let dots: Array<{ x: number; y: number; ox: number; oy: number }> = []
+    let dots: Array<{ x: number; y: number; fade: number }> = []
 
     const layout = () => {
       const dpr = window.devicePixelRatio || 1
@@ -49,7 +52,7 @@ export function FooterDots() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       dots = []
       for (let y = SPACING / 2; y < height; y += SPACING) {
-        for (let x = SPACING / 2; x < width; x += SPACING) dots.push({ x, y, ox: 0, oy: 0 })
+        for (let x = SPACING / 2; x < width; x += SPACING) dots.push({ x, y, fade: 0 })
       }
     }
 
@@ -62,45 +65,41 @@ export function FooterDots() {
       frame = 0
       ctx.clearRect(0, 0, width, height)
 
-      // Wider and quicker pointer, bigger fish.
+      // A quicker pointer reaches further.
       pointer.speed *= 0.9
-      const reach = REACH + Math.min(pointer.speed, 40) * 1.2
+      const reach = REACH + Math.min(pointer.speed, 40) * 1.5
       const band = (time / 18) % (width + 600)
 
-      ctx.fillStyle = `rgba(${ink[0]}, ${ink[1]}, ${ink[2]}, 0.24)`
-      ctx.beginPath()
+      const levels = Array.from({ length: LEVELS }, () => new Path2D())
       const lit: Array<[number, number, number]> = []
       let moving = pointer.active
 
       for (const dot of dots) {
-        let tx = 0
-        let ty = 0
+        let target = 0
         if (pointer.active) {
-          const dx = dot.x - pointer.x
-          const dy = dot.y - pointer.y
-          const d = Math.hypot(dx, dy) || 1
+          const d = Math.hypot(dot.x - pointer.x, dot.y - pointer.y)
           if (d < reach) {
-            // Out to the edge of the cleared water, along the line from the pointer.
-            tx = (dx / d) * (reach - d) * 1.1
-            ty = (dy / d) * (reach - d) * 1.1
+            const t = d / reach
+            target = 1 - t * t * (3 - 2 * t)
           }
         }
-        const k = tx || ty ? FLEE : RETURN
-        dot.ox += (tx - dot.ox) * k
-        dot.oy += (ty - dot.oy) * k
-        if (Math.abs(dot.ox) > 0.05 || Math.abs(dot.oy) > 0.05) moving = true
+        dot.fade += (target - dot.fade) * (target > dot.fade ? FADE : RECOVER)
+        if (dot.fade > 0.01) moving = true
 
-        const x = dot.x + dot.ox
-        const y = dot.y + dot.oy
-        ctx.moveTo(x + DOT, y)
-        ctx.arc(x, y, DOT, 0, Math.PI * 2)
+        const strength = 1 - dot.fade * 0.95
+        const level = Math.min(LEVELS - 1, Math.floor(strength * LEVELS))
+        levels[level].moveTo(dot.x + DOT, dot.y)
+        levels[level].arc(dot.x, dot.y, DOT, 0, Math.PI * 2)
 
         if (!still) {
-          const w = 1 - Math.abs(x + y * 0.35 - band + 300) / 220
-          if (w > 0.05) lit.push([x, y, w])
+          const w = (1 - Math.abs(dot.x + dot.y * 0.35 - band + 300) / 220) * strength
+          if (w > 0.05) lit.push([dot.x, dot.y, w])
         }
       }
-      ctx.fill()
+      levels.forEach((path, i) => {
+        ctx.fillStyle = `rgba(${ink[0]}, ${ink[1]}, ${ink[2]}, ${0.24 * ((i + 0.5) / LEVELS)})`
+        ctx.fill(path)
+      })
 
       for (const [x, y, w] of lit) {
         ctx.fillStyle = `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, ${0.5 * w})`
