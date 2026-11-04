@@ -724,14 +724,6 @@
     opacity: 1;
   }
 
-  /* A short run of drifting dots behind a chapter heading. */
-  .dot-field-head {
-    inset: -1.5rem -1rem -1.5rem 0;
-    width: 60%;
-    mask-image: linear-gradient(to right, #000, transparent);
-    opacity: 0.7;
-  }
-
   .rule-dotted-v {
     background-image: linear-gradient(var(--color-line-strong) 50%, transparent 0);
     background-size: 1px 6px;
