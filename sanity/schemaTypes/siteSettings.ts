@@ -151,18 +151,37 @@ export default defineType({
       description: 'Genuine interests/obsessions that make you memorable.',
     }),
     defineField({
-      name: 'projectsDelivered',
-      title: 'Projects Delivered',
-      type: 'number',
-      description: 'Shown as a figure in the homepage hero. Leave blank to hide it.',
-      validation: (Rule) => Rule.integer().min(0),
-    }),
-    defineField({
-      name: 'clientsServed',
-      title: 'Clients Served',
-      type: 'number',
-      description: 'Shown as a figure in the homepage hero. Leave blank to hide it.',
-      validation: (Rule) => Rule.integer().min(0),
+      name: 'stats',
+      title: 'Homepage Figures',
+      type: 'array',
+      description:
+        'Numbers shown in a band under the homepage hero, in this order. Drag to reorder. Leave empty to hide the band.',
+      validation: (Rule) => Rule.max(4),
+      of: [
+        {
+          type: 'object',
+          name: 'stat',
+          fields: [
+            defineField({
+              name: 'value',
+              title: 'Figure',
+              type: 'string',
+              description: 'Exactly as it should read, e.g. 6, 500+, 10K+, 70%. A leading number counts up on scroll.',
+              validation: (Rule) => Rule.required().max(8),
+            }),
+            defineField({
+              name: 'label',
+              title: 'Title',
+              type: 'string',
+              description: 'What the figure measures, e.g. "Years building software".',
+              validation: (Rule) => Rule.required().max(60),
+            }),
+          ],
+          preview: {
+            select: { title: 'value', subtitle: 'label' },
+          },
+        },
+      ],
     }),
     defineField({
       name: 'currentFocus',

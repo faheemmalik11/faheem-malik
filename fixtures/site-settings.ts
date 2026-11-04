@@ -35,8 +35,10 @@ export const devSiteSettings: SiteSettings = {
     'long-distance cycling',
     'Postgres internals',
   ],
-  projectsDelivered: 12,
-  clientsServed: 9,
+  stats: [
+    { value: '12', label: 'Projects delivered' },
+    { value: '9', label: 'Clients served' },
+  ],
   currentFocus:
     'Reading about query planners, and slowly rewriting a side project that schedules my cycling routes around the weather.',
   socialLinks: [

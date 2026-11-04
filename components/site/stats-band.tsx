@@ -4,18 +4,26 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Container } from '@/components/primitives/container'
 
-type Stat = { value: number; one: string; many: string }
+type Stat = { value: string; label: string }
 
 const DURATION = 900
 
+/** Splits "10K+" into the number that counts and the text that stays. */
+function parseFigure(figure: string) {
+  const match = figure.match(/^(\d+)(.*)$/)
+  return match ? { count: Number(match[1]), rest: match[2] } : null
+}
+
 /** Counts up once, the first time it scrolls into view. Server-rendered at its final value. */
-function CountUp({ value }: { value: number }) {
+function CountUp({ figure }: { figure: string }) {
+  const parsed = parseFigure(figure)
   const ref = useRef<HTMLElement>(null)
-  const [shown, setShown] = useState(value)
+  const [shown, setShown] = useState(parsed?.count ?? 0)
+  const target = parsed?.count
 
   useEffect(() => {
     const node = ref.current
-    if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!node || target === undefined || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     // Already on screen at load: nothing to reveal, so no count.
     if (node.getBoundingClientRect().top < window.innerHeight * 0.9) return
 
@@ -28,7 +36,7 @@ function CountUp({ value }: { value: number }) {
         const start = performance.now()
         const tick = (now: number) => {
           const t = Math.min((now - start) / DURATION, 1)
-          setShown(Math.round(value * (1 - Math.pow(1 - t, 3))))
+          setShown(Math.round(target * (1 - Math.pow(1 - t, 3))))
           if (t < 1) frame = requestAnimationFrame(tick)
         }
         frame = requestAnimationFrame(tick)
@@ -41,11 +49,15 @@ function CountUp({ value }: { value: number }) {
       cancelAnimationFrame(frame)
       observer.disconnect()
     }
-  }, [value])
+  }, [target])
 
+  if (!parsed) return <span>{figure}</span>
   return (
-    <span ref={ref} aria-label={String(value)}>
-      <span aria-hidden>{shown}</span>
+    <span ref={ref} aria-label={figure}>
+      <span aria-hidden>
+        {shown}
+        {parsed.rest}
+      </span>
     </span>
   )
 }
@@ -61,11 +73,11 @@ export function StatsBand({ stats }: { stats: Stat[] }) {
           style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}
         >
         {stats.map((stat) => (
-          <div key={stat.one} className="settle min-w-0 px-3 first:pl-0 sm:px-8 sm:first:pl-0">
-            <dd className="font-serif text-stat leading-none font-light text-accent italic tabular-nums">
-              <CountUp value={stat.value} />
+          <div key={stat.label} className="settle min-w-0 px-3 first:pl-0 sm:px-8 sm:first:pl-0">
+            <dd className="font-sans text-stat leading-none font-bold tracking-tight text-accent tabular-nums">
+              <CountUp figure={stat.value} />
             </dd>
-            <dt className="label mt-3 max-sm:tracking-label">{stat.value === 1 ? stat.one : stat.many}</dt>
+            <dt className="label mt-3 max-sm:tracking-label">{stat.label}</dt>
           </div>
         ))}
         </dl>

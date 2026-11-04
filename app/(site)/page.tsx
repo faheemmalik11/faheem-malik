@@ -14,10 +14,7 @@ import { Container } from '@/components/primitives/container'
 import { caseStudyInteractive } from '@/components/case-studies/lead-visual'
 import { Section } from '@/components/primitives/section'
 import {
-  getAllWork,
   getFeaturedWork,
-  getSkillList,
-  getWritingItems,
   getFeaturedWritingItems,
   getIdentity,
   getJourney,
@@ -50,15 +47,12 @@ const homeSections: NavSection[] = [
 ]
 
 export default async function HomePage() {
-  const [identity, featured, writing, journey, testimonials, allWork, skills, allWriting] = await Promise.all([
+  const [identity, featured, writing, journey, testimonials] = await Promise.all([
     getIdentity(),
     getFeaturedWork(),
     getFeaturedWritingItems(),
     getJourney(),
     getTestimonialList(),
-    getAllWork(),
-    getSkillList(),
-    getWritingItems(),
   ])
 
   // An unpublished singleton is a configuration state, not content. Say so plainly
@@ -117,23 +111,7 @@ export default async function HomePage() {
 
   const writingThumbs = await getWritingThumbs(writing)
 
-  // Tenure is read from the career entries rather than typed in, so it never goes stale.
-  const firstRoleYear = journey
-    .filter((entry) => entry.type === 'experience' && entry.startDate)
-    .map((entry) => new Date(entry.startDate as string).getFullYear())
-    .sort((a, b) => a - b)[0]
-  const yearsBuilding = firstRoleYear ? new Date().getFullYear() - firstRoleYear : 0
-  // Counted from what is published, so the figures follow the content. Figures entered in
-  // site settings take precedence over the count.
-  const stats = [
-    { value: yearsBuilding, one: 'Year building software', many: 'Years building software' },
-    { value: identity.projectsDelivered || allWork.length, one: 'Project delivered', many: 'Projects delivered' },
-    { value: identity.clientsServed ?? 0, one: 'Client served', many: 'Clients served' },
-    { value: skills.length, one: 'Technology worked with', many: 'Technologies worked with' },
-    { value: allWriting.length, one: 'Post published', many: 'Posts published' },
-  ]
-    .filter((stat) => stat.value > 0)
-    .slice(0, 4)
+  const stats = identity.stats ?? []
 
   const heroActions = (
     <>
