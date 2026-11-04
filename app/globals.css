@@ -582,15 +582,15 @@
 
   .footer-dots {
     background-image: radial-gradient(
-      color-mix(in oklab, var(--color-ink-subtle) 50%, transparent) 1.1px,
-      transparent 1.4px
+      color-mix(in oklab, var(--color-ink-subtle) 22%, transparent) 0.9px,
+      transparent 1.2px
     );
   }
 
   .footer-dots-shimmer {
     background-image: radial-gradient(
-      color-mix(in oklab, var(--color-accent) 70%, transparent) 1.3px,
-      transparent 1.6px
+      color-mix(in oklab, var(--color-accent) 32%, transparent) 1px,
+      transparent 1.3px
     );
     mask-image: linear-gradient(105deg, transparent 38%, black 50%, transparent 62%);
     mask-size: 300% 100%;
@@ -598,7 +598,7 @@
   }
 
   .footer-dots-lit {
-    background-image: radial-gradient(var(--color-accent) 2.2px, transparent 2.5px);
+    background-image: radial-gradient(color-mix(in oklab, var(--color-accent) 70%, transparent) 1.8px, transparent 2.1px);
     opacity: 0;
     mask-image: radial-gradient(
       circle 130px at var(--mx, -999px) var(--my, -999px),

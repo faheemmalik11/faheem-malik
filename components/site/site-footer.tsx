@@ -64,7 +64,7 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
             ) : null}
           </div>
 
-          <nav aria-label="Footer" className="col-span-2 lg:col-span-3 lg:col-start-7">
+          <nav aria-label="Footer" className="col-span-2 lg:col-span-2 lg:col-start-7">
             <p className="label">Pages</p>
             <ul className="mt-4 space-y-2">
               {pages.map((page) => (
@@ -82,7 +82,7 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
           </nav>
 
           {links.length ? (
-            <div className="col-span-2 lg:col-span-3">
+            <div className="col-span-2 lg:col-span-2">
               <p className="label">Find me</p>
               <ul className="mt-4 space-y-2">
                 {links.map((link) => (
@@ -101,15 +101,13 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-6">
-                <BackToTop />
-              </p>
             </div>
-          ) : (
-            <div className="col-span-2 lg:col-span-3">
-              <BackToTop />
-            </div>
-          )}
+          ) : null}
+
+          {/* The page's last word sits in its last corner, level with the last link. */}
+          <div className="col-span-4 flex lg:col-span-2 lg:col-start-11 lg:items-end lg:justify-end">
+            <BackToTop />
+          </div>
         </div>
       </Container>
     </footer>
