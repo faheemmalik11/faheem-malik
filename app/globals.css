@@ -714,77 +714,24 @@
   to { rotate: 360deg; }
 }
 
-/* Logo. Finished state first: circle and triangle, then the name. */
+/* Logo: the typed name. */
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
 }
-/* Letters rise from below a clipped line; the margin keeps descenders and the g's tail. */
-.brand-name {
-  display: inline-block;
-  clip-path: inset(-0.2em -0.2em -0.22em -0.2em);
-}
 .type-caret {
   display: inline-block;
-  width: 0.55ch;
-  height: 1.05em;
+  /* A thin I-beam, like a text cursor. */
+  width: 1.5px;
+  height: 1.1em;
   margin-left: 1px;
-  vertical-align: -0.15em;
+  vertical-align: -0.2em;
   background: currentColor;
   animation: caret-blink 1.06s steps(1) infinite;
 }
 @keyframes caret-blink {
   50% { opacity: 0; }
-}
-.brand-mark {
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-}
-.brand-circle,
-.brand-triangle {
-  display: block;
-  transition: rotate 600ms var(--ease-out);
-}
-.group:is(:hover, :focus-visible) .brand-circle {
-  rotate: 360deg;
-}
-.group:is(:hover, :focus-visible) .brand-triangle {
-  rotate: 120deg;
-}
-
-@keyframes brand-roll-in {
-  from {
-    opacity: 0;
-    translate: -0.9rem 0;
-    rotate: -360deg;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-    rotate: 0deg;
-  }
-}
-@keyframes brand-tip-in {
-  from {
-    opacity: 0;
-    translate: -0.5rem 0;
-    rotate: 120deg;
-    scale: 0.5;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-    rotate: 0deg;
-    scale: 1;
-  }
-}
-@keyframes brand-letter-in {
-  from {
-    opacity: 0;
-    translate: 0 0.7em;
-  }
 }
 @keyframes btn-cue-frame {
   0%,
@@ -873,13 +820,6 @@
  * to become readable.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .brand-circle {
-    animation: brand-roll-in 1000ms var(--ease-out) 150ms backwards;
-  }
-  .brand-triangle {
-    animation: brand-tip-in 900ms var(--ease-out) 450ms backwards;
-  }
-
   .btn[data-cued]:not(:disabled) {
     animation: btn-cue-tone 1500ms var(--ease-out) 200ms;
   }
