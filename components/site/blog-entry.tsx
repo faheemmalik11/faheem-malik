@@ -31,7 +31,7 @@ export function BlogEntry({
       : 'Read the blog post'
 
   return (
-    <li className="group relative isolate border-t border-line-strong py-6 first:border-t-0 outline-offset-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent lg:py-8">
+    <li className="settle group relative isolate border-t border-line-strong py-6 first:border-t-0 outline-offset-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-accent lg:py-8">
       <div className="grid gap-x-10 gap-y-5 lg:grid-cols-12 lg:items-start">
         {showThumb ? (
           <div className={`lg:col-span-4 ${videoSource ? 'relative z-10' : ''}`}>

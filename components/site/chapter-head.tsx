@@ -17,8 +17,9 @@ export function ChapterHead({
   action?: string
 }) {
   return (
-    <div className="settle flex items-center gap-3 sm:gap-4">
-      <h2 id={id} className="label text-ink">
+    <div className="settle relative flex items-center gap-3 sm:gap-4">
+      <span aria-hidden className="dot-field dot-field-head" />
+      <h2 id={id} className="label relative text-ink">
         {label}
       </h2>
       <span aria-hidden className="draw-x h-px min-w-6 flex-1 bg-line-strong" />

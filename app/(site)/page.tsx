@@ -174,7 +174,7 @@ export default async function HomePage() {
                     {identity.name}
                     <svg
                       aria-hidden
-                      className="sparkle top-[-0.15em] -right-[0.55em] size-4 lg:size-5"
+                      className="sparkle drift-spin top-[-0.15em] -right-[0.55em] size-4 lg:size-5"
                       viewBox="0 0 51 52"
                       fill="none"
                     >
@@ -223,7 +223,7 @@ export default async function HomePage() {
                 Crop marks set it on the drawing rather than floating over it.
               */}
               <div className="enter col-span-4 lg:col-span-4 lg:col-start-9 lg:mt-16" style={stagger(3)}>
-                <div className="crop">
+                <div className="crop drift">
                   <figure className="relative aspect-[3/2] overflow-hidden rounded-sm border border-line sm:aspect-[16/9] lg:aspect-[3/4]">
                     {avatarUrl ? (
                       <Image

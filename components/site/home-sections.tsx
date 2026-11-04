@@ -156,7 +156,7 @@ export function HomeConnection({
       <p className="label">Find me</p>
       <ul className="mt-4 border-t border-line">
         {elsewhere.map((link) => (
-          <li key={link.href} className="group relative border-b border-line">
+          <li key={link.href} className="settle group relative border-b border-line">
             <span
               aria-hidden
               className="absolute inset-0 opacity-0 bg-surface transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"

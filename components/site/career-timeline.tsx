@@ -16,7 +16,6 @@ export type CareerEntry = {
   credentialUrl?: string
 }
 
-
 /**
  * A rail of roles and qualifications, newest first, read top to bottom as time running back.
  * Each row gives the facts you scan for (when, what, where, for how long); anything longer
@@ -43,9 +42,7 @@ function Row({ entry, last }: { entry: CareerEntry; last: boolean }) {
   const heading = (
     <>
       <span className="min-w-0">
-        <span className="block text-h2 font-medium text-ink">
-          {entry.title}
-        </span>
+        <span className="block text-h2 font-medium text-ink">{entry.title}</span>
         {entry.place ? <span className="meta mt-1.5 block">{entry.place}</span> : null}
       </span>
       {expandable ? (
@@ -61,7 +58,10 @@ function Row({ entry, last }: { entry: CareerEntry; last: boolean }) {
   )
 
   return (
-    <li className="group relative isolate grid grid-cols-[1.75rem_1fr] gap-x-4 lg:grid-cols-[10rem_2rem_1fr] lg:gap-x-6">
+    <li
+      style={{ '--i': 0 } as React.CSSProperties}
+      className="settle group relative isolate grid grid-cols-[1.75rem_1fr] gap-x-4 lg:grid-cols-[10rem_2rem_1fr] lg:gap-x-6"
+    >
       {expandable ? (
         <span
           aria-hidden
@@ -81,7 +81,7 @@ function Row({ entry, last }: { entry: CareerEntry; last: boolean }) {
           className={`absolute top-[1.65rem] left-1/2 size-[11px] -translate-x-1/2 rounded-full border transition-[transform,background-color,border-color] duration-300 group-hover:scale-110 lg:top-[2.2rem] ${
             entry.current
               ? 'border-accent bg-accent shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_16%,transparent)]'
-              : 'border-ink-subtle bg-surface group-hover:border-accent'
+              : 'rail-node border-ink-subtle bg-surface group-hover:border-accent'
           }`}
         />
         {!last ? (
@@ -119,12 +119,7 @@ function Row({ entry, last }: { entry: CareerEntry; last: boolean }) {
                 {entry.body ? <p className="max-w-reading text-body text-ink-muted">{entry.body}</p> : null}
                 {entry.credentialUrl ? (
                   <p className="mt-4">
-                    <a
-                      href={entry.credentialUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-quiet"
-                    >
+                    <a href={entry.credentialUrl} target="_blank" rel="noreferrer" className="btn btn-quiet">
                       View credential
                       <span className="sr-only"> (opens in a new tab)</span>
                       <Arrow direction="up-right" />

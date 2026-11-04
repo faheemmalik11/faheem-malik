@@ -5,6 +5,7 @@ import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { Arrow } from '@/components/primitives/arrow'
 import { ChapterHead } from '@/components/site/chapter-head'
+import { Sheen } from '@/components/site/sheen'
 import { MediaStage } from '@/components/site/media-stage'
 import { CoverImage, Plate } from '@/components/site/project-media'
 import { ProjectFacts } from '@/components/site/project-facts'
@@ -54,13 +55,13 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
         <h3 className="max-w-[18ch] text-h1 font-medium text-ink">
           <ProjectTitleLink project={project} decoration="decoration-line/70" />
         </h3>
-        {project.tagline ? (
-          <p className="mt-5 max-w-reading text-body text-ink-muted">{project.tagline}</p>
-        ) : null}
+        {project.tagline ? <p className="mt-5 max-w-reading text-body text-ink-muted">{project.tagline}</p> : null}
         <ProjectFacts project={project} />
       </div>
 
-      <div className={`settle min-w-0 lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}>
+      <div
+        className={`settle min-w-0 lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}
+      >
         {interactive ? (
           <>
             <div className="crop-reveal relative [--crop-gap:4px]">
@@ -68,29 +69,27 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
               <span aria-hidden className="rule-dotted-v absolute -inset-y-8 -left-5 w-px max-lg:hidden" />
               <span aria-hidden className="rule-dotted-v absolute -inset-y-8 -right-5 w-px max-lg:hidden" />
               <MediaStage>{interactive}</MediaStage>
+              <Sheen />
             </div>
           </>
         ) : (
           /* Redundant click target: hidden from assistive tech so the title stays the
              single announced link to this project. */
-          <Link
-            href={`/projects/${project.slug}`}
-            aria-hidden
-            tabIndex={-1}
-            className="crop-reveal block"
-          >
+          <Link href={`/projects/${project.slug}`} aria-hidden tabIndex={-1} className="crop-reveal lift block">
             <Plate>
               <div className="relative aspect-[4/3]">
-                {visual ?? (coverUrl ? (
-                  <CoverImage
-                    url={coverUrl}
-                    alt={project.coverImage?.alt ?? project.title}
-                    sizes="(min-width: 1024px) 60vw, 100vw"
-                    ratio="absolute inset-0"
-                  />
-                ) : null)}
+                {visual ??
+                  (coverUrl ? (
+                    <CoverImage
+                      url={coverUrl}
+                      alt={project.coverImage?.alt ?? project.title}
+                      sizes="(min-width: 1024px) 60vw, 100vw"
+                      ratio="absolute inset-0"
+                    />
+                  ) : null)}
               </div>
             </Plate>
+            <Sheen />
           </Link>
         )}
       </div>

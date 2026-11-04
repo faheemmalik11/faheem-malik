@@ -700,6 +700,38 @@
     animation: spin-slow 8s linear infinite;
   }
 
+  /* Cards answer the pointer: a small lift, and a soft accent glow that follows it (see Sheen). */
+  .lift {
+    transition: transform 260ms var(--ease-out);
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+  }
+  .sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      circle 240px at var(--sx, 50%) var(--sy, 50%),
+      color-mix(in oklab, var(--color-accent) 14%, transparent),
+      transparent 70%
+    );
+    transition: opacity 300ms var(--ease-out);
+  }
+  .sheen[data-active] {
+    opacity: 1;
+  }
+
+  /* A short run of drifting dots behind a chapter heading. */
+  .dot-field-head {
+    inset: -1.5rem -1rem -1.5rem 0;
+    width: 60%;
+    mask-image: linear-gradient(to right, #000, transparent);
+    opacity: 0.7;
+  }
+
   .rule-dotted-v {
     background-image: linear-gradient(var(--color-line-strong) 50%, transparent 0);
     background-size: 1px 6px;
@@ -802,6 +834,36 @@
   }
 }
 
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes node-light {
+  from {
+    background-color: var(--color-surface);
+    border-color: var(--color-ink-subtle);
+  }
+  to {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+}
+
+@keyframes drift {
+  to {
+    translate: 0 36px;
+  }
+}
+
+@keyframes drift-spin {
+  to {
+    translate: 0 -14px;
+    rotate: 24deg;
+  }
+}
+
 @keyframes draw-x {
   from {
     transform: scaleX(0);
@@ -850,10 +912,37 @@
   /* Scroll-linked, so it follows the reader rather than a timer, and never replays. Same
      distance and curve as `.enter`, so the opening and the chapters read as one hand. */
   @supports (animation-timeline: view()) {
+    /* `--i` staggers siblings by shifting where on the scroll their entry starts. */
     .settle {
       animation: settle var(--ease-out) both;
       animation-timeline: view();
-      animation-range: entry 0% entry 240px;
+      animation-range: entry calc(var(--i, 0) * 36px) entry calc(240px + var(--i, 0) * 36px);
+    }
+
+    /* A thin line along the section bar's lower edge, filled by how far the page has scrolled. */
+    .scroll-progress {
+      transform-origin: left;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /* A timeline node warming to the accent as it rises into the reading zone. */
+    .rail-node {
+      animation: node-light linear both;
+      animation-timeline: view();
+      animation-range: entry 70% entry 100%;
+    }
+
+    /* Light parallax: these move a few pixels less than the page over the first screen. */
+    .drift {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 700px;
+    }
+    .drift-spin {
+      animation: drift-spin linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 700px;
     }
 
     .draw-x {
@@ -875,6 +964,9 @@
 @media (prefers-reduced-motion: reduce) {
   .dot-field::before {
     animation: none;
+  }
+  .sheen {
+    display: none;
   }
   .hero-grid-lit {
     display: none;

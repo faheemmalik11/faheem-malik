@@ -157,6 +157,7 @@ export function SectionNav({ sections }: { sections: readonly NavSection[] }) {
             })}
         </ul>
       </Container>
+      <span aria-hidden className="scroll-progress absolute inset-x-0 bottom-[-1px] h-px bg-accent" />
     </nav>
   )
 }

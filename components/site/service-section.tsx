@@ -40,7 +40,7 @@ export function ServiceSection({ service }: { service: ServiceEntry }) {
     <section
       id={`service-${service.slug}`}
       aria-labelledby={service.slug}
-      className="scroll-mt-16 border-t border-line-strong py-12 first:border-t-0 first:pt-0 lg:scroll-mt-8 lg:py-16"
+      className="settle scroll-mt-16 border-t border-line-strong py-12 first:border-t-0 first:pt-0 lg:scroll-mt-8 lg:py-16"
     >
       <ServiceIcon url={service.iconUrl} />
       <h2 id={service.slug} className={`${service.iconUrl ? 'mt-6' : ''} max-w-[24ch] text-h1 font-medium text-ink`}>

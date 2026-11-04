@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { Arrow } from '@/components/primitives/arrow'
+import { Sheen } from '@/components/site/sheen'
 import { MediaStage } from '@/components/site/media-stage'
 import { CaseFileStrip } from '@/components/site/case-file-strip'
 import { ReturnLink } from '@/components/site/return-link'
@@ -40,7 +41,6 @@ const yearOf = (project: ProjectCard) => {
   const year = new Date(project.completedAt).getUTCFullYear()
   return Number.isNaN(year) ? null : year
 }
-
 
 /**
  * One project, treated as its own case file: a full-width band that changes tone with its
@@ -85,22 +85,20 @@ function Entry({ entry, index }: { entry: Entry; index: number }) {
             </p>
           </div>
 
-          <div className={`settle min-w-0 lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}>
+          <div
+            className={`settle min-w-0 lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}
+          >
             {interactive ? (
               <>
                 <div className="crop-reveal [--crop-gap:4px]">
                   <MediaStage>{interactive}</MediaStage>
+                  <Sheen />
                 </div>
               </>
             ) : (
               /* A second path to the same page: hidden from assistive technology so the title
                  stays the one announced link. */
-              <Link
-                href={href}
-                aria-hidden
-                tabIndex={-1}
-                className="crop-reveal block"
-              >
+              <Link href={href} aria-hidden tabIndex={-1} className="crop-reveal lift block">
                 <Plate>
                   <div className="relative aspect-[3/2]">
                     {visual ??
@@ -116,6 +114,7 @@ function Entry({ entry, index }: { entry: Entry; index: number }) {
                       ))}
                   </div>
                 </Plate>
+                <Sheen />
               </Link>
             )}
           </div>
@@ -144,7 +143,6 @@ export default async function ProjectsPage() {
     }))
   }
 
-
   return (
     <main id="main">
       {/*
@@ -158,10 +156,12 @@ export default async function ProjectsPage() {
           <div className="mt-7 grid gap-x-12 gap-y-7 lg:grid-cols-12">
             <div className="lg:col-span-10">
               <h1 className="enter max-w-[20ch] text-display font-medium text-ink">
-                Projects I built,{' '}
-                <span className="font-serif font-light italic">and why.</span>
+                Projects I built, <span className="font-serif font-light italic">and why.</span>
               </h1>
-              <p className="enter mt-4 max-w-reading text-lead text-ink-muted" style={{ '--i': 1 } as React.CSSProperties}>
+              <p
+                className="enter mt-4 max-w-reading text-lead text-ink-muted"
+                style={{ '--i': 1 } as React.CSSProperties}
+              >
                 A short list of projects I am proud of, with the thinking behind each one.
               </p>
             </div>
