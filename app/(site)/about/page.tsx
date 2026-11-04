@@ -8,7 +8,7 @@ import { ReturnLink } from '@/components/site/return-link'
 import { RichText } from '@/components/site/rich-text'
 import { CareerTimeline, type CareerEntry } from '@/components/site/career-timeline'
 import { SectionNav } from '@/components/site/section-nav'
-import { skillIconPaths } from '@/lib/skill-icons'
+import { skillIcons } from '@/lib/skill-icons'
 import { SkillsExplorer } from '@/components/site/skills-explorer'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { getIdentity, getJourney, getSkillList, usingFixtures } from '@/lib/dev-content'
@@ -220,7 +220,7 @@ export default async function AboutPage() {
                 <ChapterHead label="Skills" id="about-skills" />
               </div>
               <div className="mt-10 lg:mt-14">
-                <SkillsExplorer groups={skillGroups} icons={skillIconPaths(skillGroups.flatMap((group) => group.names))} />
+                <SkillsExplorer groups={skillGroups} icons={skillIcons(skillGroups.flatMap((group) => group.names))} />
               </div>
             </Container>
           </Section>

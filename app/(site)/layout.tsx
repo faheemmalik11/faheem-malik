@@ -33,7 +33,6 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       {identity ? <SiteHeader name={identity.name} /> : null}
       {children}
       <ScrollCue />
-      <div aria-hidden className="hairlines" />
       {identity ? <SiteFooter identity={identity} /> : null}
     </>
   )

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { skillIconPath } from '@/lib/skill-icons'
+import { SkillMark } from '@/components/site/skill-mark'
+import { skillIcon } from '@/lib/skill-icons'
 import type { ProjectCard } from '@/sanity/lib/types'
 
 const TECH_LIMIT = 6
@@ -31,17 +32,12 @@ export function TechTokens({ items, limit = TECH_LIMIT }: { items: string[]; lim
   return (
     <ul className="flex flex-wrap items-center gap-1.5" aria-label="Built with">
       {shown.map((tech) => {
-        const icon = skillIconPath(tech)
         return (
           <li
             key={tech}
             className="inline-flex items-center gap-1.5 rounded-[3px] border border-line-strong px-2 py-0.5 font-mono text-caption leading-[1.4] text-ink"
           >
-            {icon ? (
-              <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="size-3 shrink-0 text-ink-subtle">
-                <path d={icon} />
-              </svg>
-            ) : null}
+            <SkillMark icon={skillIcon(tech)} className="size-3 shrink-0 text-ink-subtle" />
             {tech}
           </li>
         )

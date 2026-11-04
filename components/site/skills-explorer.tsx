@@ -2,23 +2,18 @@
 
 import { useId, useRef, useState } from 'react'
 
+import { SkillMark } from '@/components/site/skill-mark'
+import type { SkillIcon } from '@/lib/skill-icons'
+
 export type SkillGroup = { key: string; label: string; names: string[] }
 
-/** A brand mark when one is known; otherwise a quiet dot, so names still share one left edge. */
-function SkillMark({ path }: { path?: string }) {
+function SkillGlyph({ icon }: { icon: SkillIcon }) {
   return (
     <span aria-hidden className="grid size-4 shrink-0 translate-y-[0.15em] place-items-center text-ink-subtle transition-colors duration-200 group-hover:text-ink">
-      {path ? (
-        <svg viewBox="0 0 24 24" fill="currentColor" className="size-4">
-          <path d={path} />
-        </svg>
-      ) : (
-        <span className="size-1 rounded-full bg-line-strong" />
-      )}
+      <SkillMark icon={icon} />
     </span>
   )
 }
-
 
 /**
  * The skills as a small working window: pick a discipline, read what is in it. The names are
@@ -26,7 +21,7 @@ function SkillMark({ path }: { path?: string }) {
  * counts, the title bar) uses the label style. "All" lays every discipline side by side for
  * anyone who wants the whole picture at once.
  */
-export function SkillsExplorer({ groups, icons = {} }: { groups: SkillGroup[]; icons?: Record<string, string> }) {
+export function SkillsExplorer({ groups, icons }: { groups: SkillGroup[]; icons: Record<string, SkillIcon> }) {
   const [active, setActive] = useState<string>('all')
   const id = useId()
   const tabs = useRef<Array<HTMLButtonElement | null>>([])
@@ -114,7 +109,7 @@ export function SkillsExplorer({ groups, icons = {} }: { groups: SkillGroup[]; i
                   key={name}
                   className="group flex items-baseline gap-3 border-t border-line py-3.5 transition-colors duration-200 hover:border-accent"
                 >
-                  <SkillMark path={icons[name]} />
+                  <SkillGlyph icon={icons[name]} />
                   <span className="text-h3 font-medium text-ink">{name}</span>
                 </li>
               ))}
@@ -138,7 +133,7 @@ export function SkillsExplorer({ groups, icons = {} }: { groups: SkillGroup[]; i
                   <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 sm:block sm:space-y-1.5">
                     {group.names.map((name) => (
                       <li key={name} className="group flex items-baseline gap-2.5 text-body text-ink-muted">
-                        <SkillMark path={icons[name]} />
+                        <SkillGlyph icon={icons[name]} />
                         {name}
                       </li>
                     ))}

@@ -571,17 +571,6 @@
     background-repeat: repeat-x;
   }
 
-  /* A band of closely stacked hairlines between chapters, fading at both ends. */
-  .hairlines {
-    height: 33px;
-    background-image: repeating-linear-gradient(
-      to bottom,
-      var(--color-line-strong) 0 1px,
-      transparent 1px 6px
-    );
-    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-  }
-
   .rule-dotted-v {
     background-image: linear-gradient(var(--color-line-strong) 50%, transparent 0);
     background-size: 1px 6px;
