@@ -571,6 +571,17 @@
     background-repeat: repeat-x;
   }
 
+  /* A band of closely stacked hairlines between chapters, fading at both ends. */
+  .hairlines {
+    height: 33px;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--color-line-strong) 0 1px,
+      transparent 1px 6px
+    );
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  }
+
   .rule-dotted-v {
     background-image: linear-gradient(var(--color-line-strong) 50%, transparent 0);
     background-size: 1px 6px;
@@ -701,6 +712,12 @@
 }
 
 /* Scrolled: the sticky header takes the paper and a hairline under it. */
+@keyframes header-marks {
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes header-settle {
   to {
     background-color: color-mix(in oklab, var(--color-paper) 92%, transparent);
@@ -769,10 +786,36 @@
       animation-range: entry 0% entry 60%;
     }
 
-    .site-header {
-      animation: header-settle linear both;
+    .site-header,
+    .site-header::after {
       animation-timeline: scroll(root);
       animation-range: 0 72px;
+    }
+
+    .site-header {
+      animation: header-settle linear both;
+    }
+
+    /* Crop marks at the bar's corners, drawn in with the bar itself. */
+    .site-header::after {
+      --c: var(--color-ink-subtle);
+      --l: 8px;
+      content: '';
+      position: absolute;
+      inset: 0 12px;
+      opacity: 0;
+      pointer-events: none;
+      animation: header-marks linear both;
+      background:
+        linear-gradient(var(--c) 0 0) top left / var(--l) 1px,
+        linear-gradient(var(--c) 0 0) top left / 1px var(--l),
+        linear-gradient(var(--c) 0 0) top right / var(--l) 1px,
+        linear-gradient(var(--c) 0 0) top right / 1px var(--l),
+        linear-gradient(var(--c) 0 0) bottom left / var(--l) 1px,
+        linear-gradient(var(--c) 0 0) bottom left / 1px var(--l),
+        linear-gradient(var(--c) 0 0) bottom right / var(--l) 1px,
+        linear-gradient(var(--c) 0 0) bottom right / 1px var(--l);
+      background-repeat: no-repeat;
     }
 
     .draw-y {

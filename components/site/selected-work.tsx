@@ -63,7 +63,10 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
       <div className={`settle min-w-0 lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}>
         {interactive ? (
           <>
-            <div className="crop-reveal [--crop-gap:4px]">
+            <div className="crop-reveal relative [--crop-gap:4px]">
+              {/* Layout guides left visible, like the drawing was set out before the window. */}
+              <span aria-hidden className="rule-dotted-v absolute -inset-y-8 -left-5 w-px max-lg:hidden" />
+              <span aria-hidden className="rule-dotted-v absolute -inset-y-8 -right-5 w-px max-lg:hidden" />
               <MediaStage>{interactive}</MediaStage>
             </div>
           </>

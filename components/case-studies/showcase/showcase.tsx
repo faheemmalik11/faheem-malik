@@ -73,6 +73,7 @@ export function Showcase({ config }: { config: ShowcaseConfig }) {
   // The window lays itself out by its own width, not the screen's: a narrow card gets the
   // one-stage-at-a-time layout, so something is always chosen there.
   const mobileStage = activeStage ?? config.stages[0].id
+  const playing = !taken && !held && onScreen && recordIds.length > 1
   const described = config.stages.find((stage) => stage.id === (previewStage ?? activeStage))
   const trace = config.trace?.(selection)
   const columns = config.panels.length === 3 ? '@5xl:grid-cols-3' : '@5xl:grid-cols-4'
@@ -108,7 +109,11 @@ export function Showcase({ config }: { config: ShowcaseConfig }) {
         className="flex min-h-[4.25rem] items-start gap-3 border-b border-line bg-paper/60 px-4 py-3 text-caption leading-relaxed text-ink-muted @xl:min-h-[3.25rem] @xl:px-6"
       >
         <span className="mt-[3px] shrink-0 font-mono text-caption uppercase tracking-label text-ink-muted">
-          {described ? described.command : 'flow'}
+          {described
+            ? described.command
+            : playing
+              ? `live ${recordIds.indexOf(focus) + 1}/${recordIds.length}`
+              : 'flow'}
         </span>
         <span>{described ? described.detail : config.intro}</span>
       </p>

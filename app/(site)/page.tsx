@@ -247,6 +247,7 @@ export default async function HomePage() {
         <Testimonials items={testimonialItems} />
         <HomeWriting items={writing} thumbs={writingThumbs} />
         <HomeJourney identity={identity} entries={journey} />
+        <div aria-hidden className="hairlines" />
         <HomeConnection identity={identity} canSendMessages={canAcceptMessages(identity.email)} />
       </main>
 
