@@ -571,47 +571,6 @@
     background-repeat: repeat-x;
   }
 
-  /* The footer's halftone (see FooterDots): faint dots everywhere, an accent band that
-     drifts through them, and accent dots that swell around the pointer. */
-  .footer-dots,
-  .footer-dots-shimmer,
-  .footer-dots-lit {
-    background-size: 14px 14px;
-    background-position: 7px 7px;
-  }
-
-  .footer-dots {
-    background-image: radial-gradient(
-      color-mix(in oklab, var(--color-ink-subtle) 22%, transparent) 0.9px,
-      transparent 1.2px
-    );
-  }
-
-  .footer-dots-shimmer {
-    background-image: radial-gradient(
-      color-mix(in oklab, var(--color-accent) 32%, transparent) 1px,
-      transparent 1.3px
-    );
-    mask-image: linear-gradient(105deg, transparent 38%, black 50%, transparent 62%);
-    mask-size: 300% 100%;
-    animation: dots-drift 14s linear infinite;
-  }
-
-  .footer-dots-lit {
-    background-image: radial-gradient(color-mix(in oklab, var(--color-accent) 70%, transparent) 1.8px, transparent 2.1px);
-    opacity: 0;
-    mask-image: radial-gradient(
-      circle 130px at var(--mx, -999px) var(--my, -999px),
-      rgba(0, 0, 0, 0.9),
-      transparent 100%
-    );
-    transition: opacity 300ms var(--ease-out);
-  }
-
-  [data-active] > .footer-dots-lit {
-    opacity: 1;
-  }
-
   .rule-dotted-v {
     background-image: linear-gradient(var(--color-line-strong) 50%, transparent 0);
     background-size: 1px 6px;
@@ -750,15 +709,6 @@
   }
 }
 
-@keyframes dots-drift {
-  from {
-    mask-position: 100% 0;
-  }
-  to {
-    mask-position: -100% 0;
-  }
-}
-
 @keyframes draw-x {
   from {
     transform: scaleX(0);
@@ -841,9 +791,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-grid-lit,
-  .footer-dots-lit,
-  .footer-dots-shimmer {
+  .hero-grid-lit {
     display: none;
   }
 }

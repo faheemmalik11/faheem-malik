@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { Arrow } from '@/components/primitives/arrow'
 import { Container } from '@/components/primitives/container'
 import { FooterDots } from '@/components/site/footer-dots'
-import { BackToTop } from '@/components/site/back-to-top'
 import { CalendlyButton } from '@/components/site/calendly-button'
 import { PlatformIcon } from '@/components/site/platform-icon'
 import { SkillMark } from '@/components/site/skill-mark'
@@ -48,7 +47,7 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
             <p className="text-h3 font-medium text-ink">{identity.name}</p>
             {identity.email ? (
               <p className="mt-3">
-                <a className="link text-body" href={`mailto:${identity.email}`}>
+                <a className="link text-body font-medium" href={`mailto:${identity.email}`}>
                   {identity.email}
                 </a>
               </p>
@@ -71,7 +70,7 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
                 <li key={page.href}>
                   <Link
                     href={page.href}
-                    className="group inline-flex items-center gap-3 text-small text-ink-muted transition-colors duration-150 hover:text-ink"
+                    className="group inline-flex items-center gap-3 text-small font-medium text-ink-muted transition-colors duration-150 hover:text-ink"
                   >
                     <SkillMark icon={{ kind: 'line', svg: page.svg }} className="size-4 shrink-0 text-ink" />
                     {page.label}
@@ -91,7 +90,7 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
                       href={link.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="group inline-flex items-center gap-3 text-small text-ink-muted transition-colors duration-150 hover:text-ink"
+                      className="group inline-flex items-center gap-3 text-small font-medium text-ink-muted transition-colors duration-150 hover:text-ink"
                     >
                       <PlatformIcon platform={link.platform} className="size-4 shrink-0 text-ink" />
                       {socialLinkLabel(link)}
@@ -103,11 +102,6 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
               </ul>
             </div>
           ) : null}
-
-          {/* The page's last word sits in its last corner, level with the last link. */}
-          <div className="col-span-4 flex lg:col-span-2 lg:col-start-11 lg:items-end lg:justify-end">
-            <BackToTop />
-          </div>
         </div>
       </Container>
     </footer>

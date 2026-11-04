@@ -2,48 +2,161 @@
 
 import { useEffect, useRef } from 'react'
 
+const SPACING = 14
+const DOT = 1
+/** How far the pointer clears, before speed widens it. */
+const REACH = 64
+/** How fast dots leave, and how slowly they drift back: the gap is what reads as water closing. */
+const FLEE = 0.2
+const RETURN = 0.055
+
+const hex = (value: string) => {
+  const v = value.trim().replace('#', '')
+  return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16))
+}
+
 /**
- * The footer's halftone: a field of dots over the whole background. A slow band of accent
- * light always drifts through it, and with a fine pointer the dots near the cursor swell and
- * take the accent, the way the hero's grid is lit. Only CSS variables change per frame.
+ * The footer's halftone, drawn on a canvas so each dot can move on its own. The pointer is
+ * the big fish: dots in its path are pushed out of the way and the water closes behind it.
+ * A slow band of accent light always drifts through the field. It only runs while the footer
+ * is on screen, and a visitor who asks for less motion gets the still dots.
  */
 export function FooterDots() {
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const layer = ref.current
-    const host = layer?.parentElement
-    if (!layer || !host || !window.matchMedia('(pointer: fine)').matches) return
+    const canvas = ref.current
+    const host = canvas?.parentElement
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !host || !ctx) return
 
+    const styles = getComputedStyle(document.documentElement)
+    const ink = hex(styles.getPropertyValue('--color-ink-subtle') || '#716c63')
+    const accent = hex(styles.getPropertyValue('--color-accent') || '#15605c')
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const finePointer = window.matchMedia('(pointer: fine)').matches
+
+    let width = 0
+    let height = 0
+    let dots: Array<{ x: number; y: number; ox: number; oy: number }> = []
+
+    const layout = () => {
+      const dpr = window.devicePixelRatio || 1
+      width = host.clientWidth
+      height = host.clientHeight
+      canvas.width = width * dpr
+      canvas.height = height * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      dots = []
+      for (let y = SPACING / 2; y < height; y += SPACING) {
+        for (let x = SPACING / 2; x < width; x += SPACING) dots.push({ x, y, ox: 0, oy: 0 })
+      }
+    }
+
+    const pointer = { x: -999, y: -999, active: false, speed: 0 }
+    let last = { x: -999, y: -999 }
+    let visible = false
     let frame = 0
+
+    const draw = (time: number) => {
+      frame = 0
+      ctx.clearRect(0, 0, width, height)
+
+      // Wider and quicker pointer, bigger fish.
+      pointer.speed *= 0.9
+      const reach = REACH + Math.min(pointer.speed, 40) * 1.2
+      const band = (time / 18) % (width + 600)
+
+      ctx.fillStyle = `rgba(${ink[0]}, ${ink[1]}, ${ink[2]}, 0.24)`
+      ctx.beginPath()
+      const lit: Array<[number, number, number]> = []
+      let moving = pointer.active
+
+      for (const dot of dots) {
+        let tx = 0
+        let ty = 0
+        if (pointer.active) {
+          const dx = dot.x - pointer.x
+          const dy = dot.y - pointer.y
+          const d = Math.hypot(dx, dy) || 1
+          if (d < reach) {
+            // Out to the edge of the cleared water, along the line from the pointer.
+            tx = (dx / d) * (reach - d) * 1.1
+            ty = (dy / d) * (reach - d) * 1.1
+          }
+        }
+        const k = tx || ty ? FLEE : RETURN
+        dot.ox += (tx - dot.ox) * k
+        dot.oy += (ty - dot.oy) * k
+        if (Math.abs(dot.ox) > 0.05 || Math.abs(dot.oy) > 0.05) moving = true
+
+        const x = dot.x + dot.ox
+        const y = dot.y + dot.oy
+        ctx.moveTo(x + DOT, y)
+        ctx.arc(x, y, DOT, 0, Math.PI * 2)
+
+        if (!still) {
+          const w = 1 - Math.abs(x + y * 0.35 - band + 300) / 220
+          if (w > 0.05) lit.push([x, y, w])
+        }
+      }
+      ctx.fill()
+
+      for (const [x, y, w] of lit) {
+        ctx.fillStyle = `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, ${0.5 * w})`
+        ctx.beginPath()
+        ctx.arc(x, y, DOT + 0.3, 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      if (visible && !still) frame = requestAnimationFrame(draw)
+      else if (moving) frame = requestAnimationFrame(draw)
+    }
+
+    const start = () => {
+      if (!frame) frame = requestAnimationFrame(draw)
+    }
+
+    layout()
+    const resize = new ResizeObserver(() => {
+      layout()
+      start()
+    })
+    resize.observe(host)
+
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) start()
+    })
+    seen.observe(host)
+
     const move = (event: PointerEvent) => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const box = layer.getBoundingClientRect()
-        layer.style.setProperty('--mx', `${event.clientX - box.left}px`)
-        layer.style.setProperty('--my', `${event.clientY - box.top}px`)
-        layer.dataset.active = ''
-      })
+      const box = canvas.getBoundingClientRect()
+      pointer.x = event.clientX - box.left
+      pointer.y = event.clientY - box.top
+      pointer.speed = Math.max(pointer.speed, Math.hypot(pointer.x - last.x, pointer.y - last.y))
+      last = { x: pointer.x, y: pointer.y }
+      pointer.active = true
+      start()
     }
     const leave = () => {
-      cancelAnimationFrame(frame)
-      delete layer.dataset.active
+      pointer.active = false
+      start()
+    }
+    if (finePointer && !still) {
+      host.addEventListener('pointermove', move)
+      host.addEventListener('pointerleave', leave)
     }
 
-    host.addEventListener('pointermove', move)
-    host.addEventListener('pointerleave', leave)
+    start()
     return () => {
       cancelAnimationFrame(frame)
+      resize.disconnect()
+      seen.disconnect()
       host.removeEventListener('pointermove', move)
       host.removeEventListener('pointerleave', leave)
     }
   }, [])
 
-  return (
-    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0">
-      <div className="footer-dots absolute inset-0" />
-      <div className="footer-dots-shimmer absolute inset-0" />
-      <div className="footer-dots-lit absolute inset-0" />
-    </div>
-  )
+  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
 }
