@@ -594,6 +594,14 @@
   align-items: center;
   gap: 0.6rem;
 }
+/* Letters rise from below a clipped line; the margin keeps descenders and the g's tail. */
+.brand-name {
+  display: inline-block;
+  clip-path: inset(-0.2em -0.2em -0.22em -0.2em);
+}
+.brand-letter {
+  display: inline-block;
+}
 .brand-mark {
   display: flex;
   align-items: center;
@@ -637,14 +645,10 @@
     scale: 1;
   }
 }
-@keyframes brand-name-in {
+@keyframes brand-letter-in {
   from {
-    clip-path: inset(-0.3em 100% -0.3em 0);
-    translate: -0.75rem 0;
-  }
-  to {
-    clip-path: inset(-0.3em 0 -0.3em 0);
-    translate: 0 0;
+    opacity: 0;
+    translate: 0 0.7em;
   }
 }
 @keyframes btn-cue-frame {
@@ -711,20 +715,6 @@
   }
 }
 
-/* Scrolled: the sticky header takes the paper and a hairline under it. */
-@keyframes header-marks {
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes header-settle {
-  to {
-    background-color: color-mix(in oklab, var(--color-paper) 92%, transparent);
-    box-shadow: 0 1px 0 var(--color-line);
-  }
-}
-
 @keyframes draw-y {
   from {
     transform: scaleY(0);
@@ -743,8 +733,9 @@
   .brand-triangle {
     animation: brand-tip-in 900ms var(--ease-out) 450ms backwards;
   }
-  .brand-name {
-    animation: brand-name-in 1000ms var(--ease-out) 550ms backwards;
+  .brand-letter {
+    animation: brand-letter-in 520ms var(--ease-out) backwards;
+    animation-delay: calc(450ms + var(--i) * 34ms);
   }
 
   .btn[data-cued]:not(:disabled) {
@@ -784,38 +775,6 @@
       animation: draw-x linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;
-    }
-
-    .site-header,
-    .site-header::after {
-      animation-timeline: scroll(root);
-      animation-range: 0 72px;
-    }
-
-    .site-header {
-      animation: header-settle linear both;
-    }
-
-    /* Crop marks at the bar's corners, drawn in with the bar itself. */
-    .site-header::after {
-      --c: var(--color-ink-subtle);
-      --l: 8px;
-      content: '';
-      position: absolute;
-      inset: 0 12px;
-      opacity: 0;
-      pointer-events: none;
-      animation: header-marks linear both;
-      background:
-        linear-gradient(var(--c) 0 0) top left / var(--l) 1px,
-        linear-gradient(var(--c) 0 0) top left / 1px var(--l),
-        linear-gradient(var(--c) 0 0) top right / var(--l) 1px,
-        linear-gradient(var(--c) 0 0) top right / 1px var(--l),
-        linear-gradient(var(--c) 0 0) bottom left / var(--l) 1px,
-        linear-gradient(var(--c) 0 0) bottom left / 1px var(--l),
-        linear-gradient(var(--c) 0 0) bottom right / var(--l) 1px,
-        linear-gradient(var(--c) 0 0) bottom right / 1px var(--l);
-      background-repeat: no-repeat;
     }
 
     .draw-y {

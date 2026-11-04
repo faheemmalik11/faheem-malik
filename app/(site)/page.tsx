@@ -14,7 +14,10 @@ import { Container } from '@/components/primitives/container'
 import { caseStudyInteractive } from '@/components/case-studies/lead-visual'
 import { Section } from '@/components/primitives/section'
 import {
+  getAllWork,
   getFeaturedWork,
+  getSkillList,
+  getWritingItems,
   getFeaturedWritingItems,
   getIdentity,
   getJourney,
@@ -24,6 +27,7 @@ import {
 import { MarkdownText } from '@/components/site/markdown-text'
 import { CalendlyButton } from '@/components/site/calendly-button'
 import { HeroGrid } from '@/components/site/hero-grid'
+import { StatsBand } from '@/components/site/stats-band'
 import { SectionNav, type NavSection } from '@/components/site/section-nav'
 
 // Reading-order delay for the opening composition (see `.enter` in globals.css).
@@ -46,12 +50,15 @@ const homeSections: NavSection[] = [
 ]
 
 export default async function HomePage() {
-  const [identity, featured, writing, journey, testimonials] = await Promise.all([
+  const [identity, featured, writing, journey, testimonials, allWork, skills, allWriting] = await Promise.all([
     getIdentity(),
     getFeaturedWork(),
     getFeaturedWritingItems(),
     getJourney(),
     getTestimonialList(),
+    getAllWork(),
+    getSkillList(),
+    getWritingItems(),
   ])
 
   // An unpublished singleton is a configuration state, not content. Say so plainly
@@ -110,12 +117,23 @@ export default async function HomePage() {
 
   const writingThumbs = await getWritingThumbs(writing)
 
-  const certifications = journey.filter((entry) => entry.type === 'certification').length
+  // Tenure is read from the career entries rather than typed in, so it never goes stale.
+  const firstRoleYear = journey
+    .filter((entry) => entry.type === 'experience' && entry.startDate)
+    .map((entry) => new Date(entry.startDate as string).getFullYear())
+    .sort((a, b) => a - b)[0]
+  const yearsBuilding = firstRoleYear ? new Date().getFullYear() - firstRoleYear : 0
+  // Counted from what is published, so the figures follow the content. Figures entered in
+  // site settings take precedence over the count.
   const stats = [
-    { value: identity.projectsDelivered ?? 0, one: 'Project delivered', many: 'Projects delivered' },
+    { value: yearsBuilding, one: 'Year building software', many: 'Years building software' },
+    { value: identity.projectsDelivered || allWork.length, one: 'Project delivered', many: 'Projects delivered' },
     { value: identity.clientsServed ?? 0, one: 'Client served', many: 'Clients served' },
-    { value: certifications, one: 'Certification', many: 'Certifications' },
-  ].filter((stat) => stat.value > 0)
+    { value: skills.length, one: 'Technology worked with', many: 'Technologies worked with' },
+    { value: allWriting.length, one: 'Post published', many: 'Posts published' },
+  ]
+    .filter((stat) => stat.value > 0)
+    .slice(0, 4)
 
   const heroActions = (
     <>
@@ -127,7 +145,7 @@ export default async function HomePage() {
         cue
         className="btn btn-quiet min-h-11 min-w-40 justify-center px-[1.125rem] font-sans text-small font-medium text-ink"
       >
-        Schedule a call
+        Book a call
         <span className="sr-only"> (opens the scheduling widget)</span>
       </CalendlyButton>
     </>
@@ -178,21 +196,7 @@ export default async function HomePage() {
                   {statement}
                 </h1>
 
-                {stats.length ? (
-                  <dl
-                    className="enter mt-8 grid max-w-xl grid-cols-3 divide-x divide-line border-t border-line pt-6 lg:mt-10"
-                    style={stagger(3)}
-                  >
-                    {stats.map((stat) => (
-                      <div key={stat.one} className="min-w-0 px-3 first:pl-0 sm:px-6">
-                        <dd className="font-serif text-stat leading-none font-light text-ink italic tabular-nums sm:text-stat">
-                          {stat.value}
-                        </dd>
-                        <dt className="label mt-2.5 max-sm:text-caption max-sm:tracking-label">{stat.value === 1 ? stat.one : stat.many}</dt>
-                      </div>
-                    ))}
-                  </dl>
-                ) : identity.currentFocus ? (
+                {identity.currentFocus ? (
                   <p className="enter mt-8 max-w-reading text-lead text-ink-muted lg:mt-10" style={stagger(3)}>
                     <MarkdownText text={identity.currentFocus} />
                   </p>
@@ -243,11 +247,11 @@ export default async function HomePage() {
           <div aria-hidden className="ruler mt-(--space-section-compact)" />
         </Section>
 
+        <StatsBand stats={stats} />
         <SelectedWork items={items} />
         <Testimonials items={testimonialItems} />
         <HomeWriting items={writing} thumbs={writingThumbs} />
         <HomeJourney identity={identity} entries={journey} />
-        <div aria-hidden className="hairlines" />
         <HomeConnection identity={identity} canSendMessages={canAcceptMessages(identity.email)} />
       </main>
 

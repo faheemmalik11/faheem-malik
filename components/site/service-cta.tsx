@@ -20,7 +20,7 @@ export function ServiceCta({ tone }: { tone: 'paper' | 'surface' | 'strong' }) {
         <p className="mt-8 flex flex-wrap items-center gap-4">
           {calendlyUrl ? (
             <CalendlyButton url={calendlyUrl} className="btn" cue>
-              Book a free call
+              Book a call
               <span className="sr-only"> (opens the scheduling page)</span>
               <Arrow direction="up-right" />
             </CalendlyButton>

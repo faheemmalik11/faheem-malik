@@ -1,5 +1,6 @@
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
+import { HeroGrid } from '@/components/site/hero-grid'
 import { ChapterHead } from '@/components/site/chapter-head'
 import { MarkdownText } from '@/components/site/markdown-text'
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
@@ -7,6 +8,7 @@ import { ReturnLink } from '@/components/site/return-link'
 import { RichText } from '@/components/site/rich-text'
 import { CareerTimeline, type CareerEntry } from '@/components/site/career-timeline'
 import { SectionNav } from '@/components/site/section-nav'
+import { skillIconPaths } from '@/lib/skill-icons'
 import { SkillsExplorer } from '@/components/site/skills-explorer'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { getIdentity, getJourney, getSkillList, usingFixtures } from '@/lib/dev-content'
@@ -130,8 +132,9 @@ export default async function AboutPage() {
     <>
       <SectionNav sections={chapters} />
       <main id="main">
-        <Section spacing="none" as="header" className="grain relative pt-10 pb-(--space-section-compact) lg:pt-12">
-          <Container width="wide">
+        <Section spacing="none" as="header" className="grain relative overflow-hidden pt-10 pb-(--space-section-compact) lg:pt-12">
+          <HeroGrid className="inset-0" />
+          <Container width="wide" className="relative">
             <ReturnLink href="/" label="Home" />
             <div className="mt-8 grid grid-cols-4 gap-x-6 gap-y-10 lg:mt-10 lg:grid-cols-12 lg:gap-x-10">
               <figure className="col-span-4 sm:col-span-2 lg:col-span-4">
@@ -148,7 +151,7 @@ export default async function AboutPage() {
               </figure>
 
               <div id="about-intro" className="col-span-4 lg:col-span-8">
-                <h1 className="text-h1 font-medium text-ink">{identity.name}</h1>
+                <h1 className="enter text-h1 font-medium text-ink">{identity.name}</h1>
                 {identity.heroStatement ? (
                   <p className="mt-4 max-w-[26ch] font-serif text-display font-light italic text-ink">
                     <MarkdownText text={identity.heroStatement} />
@@ -217,7 +220,7 @@ export default async function AboutPage() {
                 <ChapterHead label="Skills" id="about-skills" />
               </div>
               <div className="mt-10 lg:mt-14">
-                <SkillsExplorer groups={skillGroups} />
+                <SkillsExplorer groups={skillGroups} icons={skillIconPaths(skillGroups.flatMap((group) => group.names))} />
               </div>
             </Container>
           </Section>

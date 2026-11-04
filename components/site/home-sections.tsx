@@ -182,7 +182,7 @@ export function HomeConnection({
   // actually configured, so there is never a dead booking button.
   const bookCall = calendlyUrl ? (
     <CalendlyButton url={calendlyUrl} className="btn" cue>
-      Book a short call
+      Book a call
       <span className="sr-only"> (opens the scheduling page)</span>
       <Arrow direction="up-right" />
     </CalendlyButton>

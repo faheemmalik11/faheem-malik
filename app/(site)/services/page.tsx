@@ -1,3 +1,4 @@
+import { HeroGrid } from '@/components/site/hero-grid'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { ReturnLink } from '@/components/site/return-link'
@@ -40,22 +41,24 @@ export default async function ServicesPage() {
   return (
     <main id="main">
       <StructuredData data={schema} />
-      <Section spacing="none" as="header" className="pt-8 pb-10 lg:pb-14">
-        <Container width="wide">
+      <Section spacing="none" as="header" className="grain relative overflow-hidden pt-8">
+        <HeroGrid className="inset-0" />
+        <Container width="wide" className="relative">
           <ReturnLink href="/" label="Home" />
           <div className="mt-7 lg:max-w-[calc(10/12*100%)]">
-            <h1 className="max-w-[20ch] text-display font-medium text-ink">
+            <h1 className="enter max-w-[20ch] text-display font-medium text-ink">
               How I can{' '}
               <span className="font-serif font-light italic">help your business.</span>
             </h1>
-            <p className="mt-4 max-w-reading text-lead text-ink-muted">
+            <p className="enter mt-4 max-w-reading text-lead text-ink-muted" style={{ '--i': 1 } as React.CSSProperties}>
               Here is the work I do, the problems I fix, and what can go wrong if they are left alone.
             </p>
           </div>
         </Container>
+        <div aria-hidden className="ruler mt-10 lg:mt-14" />
       </Section>
 
-      <Section spacing="none" className="pb-(--space-section-compact)">
+      <Section spacing="none" className="pt-10 pb-(--space-section-compact) lg:pt-14">
         <Container width="wide">
           {services.length ? (
             <div className="grid gap-x-16 lg:grid-cols-[15rem_minmax(0,1fr)]">

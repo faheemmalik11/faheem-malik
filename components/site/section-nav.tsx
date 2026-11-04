@@ -148,13 +148,9 @@ export function SectionNav({ sections }: { sections: readonly NavSection[] }) {
                     href={`#${s.id}`}
                     onClick={(event) => go(event, s.id)}
                     aria-current={current ? 'location' : undefined}
-                    className="group relative flex items-baseline gap-2 px-2.5 py-3.5 text-ink-muted transition-colors duration-200 hover:text-ink focus-visible:outline-offset-[-3px] aria-[current=location]:text-ink sm:px-3"
+                    className="group relative my-1.5 flex items-baseline gap-2 rounded-[3px] px-2.5 py-2 text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink focus-visible:outline-offset-[-3px] aria-[current=location]:bg-surface aria-[current=location]:text-ink sm:px-3"
                   >
                     <span className="label whitespace-nowrap text-inherit">{s.label}</span>
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-2.5 bottom-0 h-px origin-left scale-x-0 bg-accent transition-transform duration-300 ease-(--ease-out) group-hover:scale-x-100 group-aria-[current=location]:scale-x-100 sm:inset-x-3"
-                    />
                   </a>
                 </li>
               )

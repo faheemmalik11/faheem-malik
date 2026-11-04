@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { HeroGrid } from '@/components/site/hero-grid'
 import { Container } from '@/components/primitives/container'
 import { Section } from '@/components/primitives/section'
 import { Arrow } from '@/components/primitives/arrow'
@@ -152,21 +153,23 @@ export default async function ProjectsPage() {
         Set like the title block of a drawing sheet: the claim, and a dimension line under it
         measuring the set.
       */}
-      <Section spacing="none" as="header" className="pt-8 pb-8 lg:pt-8 lg:pb-9">
-        <Container width="wide">
+      <Section spacing="none" as="header" className="grain relative overflow-hidden pt-8 lg:pt-8">
+        <HeroGrid className="inset-0" />
+        <Container width="wide" className="relative">
           <ReturnLink href="/" label="Home" />
           <div className="mt-7 grid gap-x-12 gap-y-7 lg:grid-cols-12">
             <div className="lg:col-span-10">
-              <h1 className="max-w-[20ch] text-display font-medium text-ink">
+              <h1 className="enter max-w-[20ch] text-display font-medium text-ink">
                 Projects I built,{' '}
                 <span className="font-serif font-light italic">and why.</span>
               </h1>
-              <p className="mt-4 max-w-reading text-lead text-ink-muted">
+              <p className="enter mt-4 max-w-reading text-lead text-ink-muted" style={{ '--i': 1 } as React.CSSProperties}>
                 A short list of projects I am proud of, with the thinking behind each one.
               </p>
             </div>
           </div>
         </Container>
+        <div aria-hidden className="ruler mt-8 lg:mt-10" />
       </Section>
 
       {entries.length ? (

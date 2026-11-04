@@ -13,7 +13,7 @@ export function SiteHeader({ name }: { name: string }) {
   const calendlyUrl = process.env.NEXT_PUBLIC_CALENDLY_URL
 
   return (
-    <header className="site-header sticky top-0 z-20 py-5 backdrop-blur-[2px] lg:py-6">
+    <header className="relative z-20 py-6 lg:py-8">
       <Container width="wide">
         <nav aria-label="Primary" className="flex items-center justify-between gap-6">
           <Link
@@ -27,7 +27,7 @@ export function SiteHeader({ name }: { name: string }) {
             <NavLinks />
             {calendlyUrl ? (
               <CalendlyButton url={calendlyUrl} className="btn btn-quiet max-sm:hidden">
-                Book a free call
+                Book a call
                 <span className="sr-only"> (opens the scheduling page)</span>
                 <Arrow direction="up-right" />
               </CalendlyButton>

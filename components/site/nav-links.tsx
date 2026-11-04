@@ -19,30 +19,21 @@ export function NavLinks() {
   const pathname = usePathname()
 
   return (
-    <ul className="flex items-baseline gap-4 sm:gap-7">
+    <ul className="-mx-2 flex items-center gap-0.5 sm:gap-1.5">
       {links.map((link) => {
         const current = link.match.some((path) => pathname === path || pathname.startsWith(`${path}/`))
         return (
           <li key={link.href}>
+            {/*
+              The same soft tinted fill the rows and the section bar use: a trigger answers
+              hover with a tint, and the page you are in keeps it.
+            */}
             <Link
               href={link.href}
               aria-current={current ? 'page' : undefined}
-              className="group relative inline-block py-1 text-small text-ink-muted transition-colors duration-150 hover:text-ink active:text-accent aria-[current=page]:text-ink lg:text-small"
+              className="inline-block rounded-[3px] px-2.5 py-1.5 text-small text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink active:text-accent aria-[current=page]:bg-surface aria-[current=page]:text-ink"
             >
               {link.label}
-              {/*
-                Draws in from the left and leaves to the right, so the line reads as
-                passing through rather than blinking. Scale, not width: no layout cost.
-                The current page keeps it, in a quieter tone.
-              */}
-              <span
-                aria-hidden
-                className={`absolute inset-x-0 bottom-0 h-px transition-[scale,background-color] duration-300 ease-(--ease-out) ${
-                  current
-                    ? 'bg-ink-subtle group-hover:bg-accent'
-                    : 'origin-right scale-x-0 bg-accent group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100'
-                }`}
-              />
             </Link>
           </li>
         )
