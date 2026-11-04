@@ -59,6 +59,8 @@ export type Invoice = {
   number: Field
   date: Field
   total: Field
+  /** What the invoice bills for. The amounts add up to the total. */
+  lines: Array<[description: string, amount: string]>
   transactionId: string | null
   state: MatchState
   /** Why reconciliation reached its state, as the checks it ran. */
@@ -94,6 +96,7 @@ export const invoices: Invoice[] = [
     number: field('Invoice', 'RE-45821', 0.99),
     date: field('Date', '12.08.2026', 0.97),
     total: field('Total', "CHF 1'240.50", 0.98),
+    lines: [['Material Verteilung','980.00'],['Arbeit 4.5 h','260.50']],
     transactionId: 'tx-1',
     state: 'matched',
     checks: [
@@ -114,6 +117,7 @@ export const invoices: Invoice[] = [
     number: field('Invoice', 'RB-77105', 0.96),
     date: field('Date', '11.08.2026', 0.98),
     total: field('Total', 'CHF 320.00', 0.99),
+    lines: [['Unterhaltsreinigung','280.00'],['Reinigungsmittel','40.00']],
     transactionId: 'tx-2',
     state: 'matched',
     checks: [
@@ -134,6 +138,7 @@ export const invoices: Invoice[] = [
     number: field('Invoice', 'HW-2026-031', 0.93),
     date: field('Date', '10.08.2026', 0.96),
     total: field('Total', "CHF 2'450.00", 0.99),
+    lines: [['Hauswartung August',"2'100.00"],['Winterdienst-Pauschale','350.00']],
     transactionId: 'tx-3',
     state: 'review',
     checks: [
@@ -154,6 +159,7 @@ export const invoices: Invoice[] = [
     number: field('Invoice', 'GF-1129', 0.97),
     date: field('Date', '09.08.2026', 0.95),
     total: field('Total', 'CHF 612.40', 0.97),
+    lines: [['Rasen- und Heckenpflege','480.00'],['Grünabfuhr','132.40']],
     transactionId: 'tx-4',
     state: 'review',
     checks: [
@@ -174,6 +180,7 @@ export const invoices: Invoice[] = [
     number: field('Policy', 'POL-88213', 0.94),
     date: field('Date', '05.08.2026', 0.81),
     total: field('Total', "CHF 1'865.00", 0.96),
+    lines: [['Gebäudeversicherung',"1'700.00"],['Policengebühr','165.00']],
     transactionId: null,
     state: 'unmatched',
     checks: [

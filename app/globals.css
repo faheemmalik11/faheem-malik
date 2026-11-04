@@ -683,8 +683,28 @@
 
 @keyframes settle {
   from {
-    opacity: 0.35;
-    transform: translateY(28px);
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Scrolled: the sticky header takes the paper and a hairline under it. */
+@keyframes header-settle {
+  to {
+    background-color: color-mix(in oklab, var(--color-paper) 92%, transparent);
+    box-shadow: 0 1px 0 var(--color-line);
   }
 }
 
@@ -728,12 +748,31 @@
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 
-  /* Scroll-linked, so it follows the reader rather than a timer, and never replays. */
+  /* A record changing under a live visual: quick, so it never lags the thing it follows. */
+  .swap {
+    animation: swap 260ms var(--ease-out) both;
+  }
+
+  /* Scroll-linked, so it follows the reader rather than a timer, and never replays. Same
+     distance and curve as `.enter`, so the opening and the chapters read as one hand. */
   @supports (animation-timeline: view()) {
     .settle {
-      animation: settle linear both;
+      animation: settle var(--ease-out) both;
       animation-timeline: view();
-      animation-range: entry 0% entry 360px;
+      animation-range: entry 0% entry 240px;
+    }
+
+    .draw-x {
+      transform-origin: left;
+      animation: draw-x linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+
+    .site-header {
+      animation: header-settle linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 72px;
     }
 
     .draw-y {

@@ -17,11 +17,11 @@ export function ChapterHead({
   action?: string
 }) {
   return (
-    <div className="flex items-center gap-3 sm:gap-4">
+    <div className="settle flex items-center gap-3 sm:gap-4">
       <h2 id={id} className="label text-ink">
         {label}
       </h2>
-      <span aria-hidden className="h-px min-w-6 flex-1 bg-line-strong" />
+      <span aria-hidden className="draw-x h-px min-w-6 flex-1 bg-line-strong" />
       {href && action ? (
         <Link href={href} className="btn btn-quiet" data-cue>
           {action}

@@ -13,7 +13,7 @@ export function SiteHeader({ name }: { name: string }) {
   const calendlyUrl = process.env.NEXT_PUBLIC_CALENDLY_URL
 
   return (
-    <header className="relative z-20 py-6 lg:py-8">
+    <header className="site-header sticky top-0 z-20 py-5 backdrop-blur-[2px] lg:py-6">
       <Container width="wide">
         <nav aria-label="Primary" className="flex items-center justify-between gap-6">
           <Link

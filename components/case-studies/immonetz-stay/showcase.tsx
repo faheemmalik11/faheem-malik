@@ -188,7 +188,7 @@ function Extraction({ invoice }: { invoice: Invoice }) {
   const lowest = lowestConfidence(invoice)
 
   return (
-    <div className="flex flex-1 flex-col gap-4 px-4 py-3.5 @xl:px-5">
+    <div key={invoice.id} className="swap flex flex-1 flex-col gap-4 px-4 py-3.5 @xl:px-5">
       <p className="flex items-center gap-2 font-mono text-caption text-ink-muted">
         <span className={toneText.positive}>✓ parsed</span>
         <span aria-hidden>·</span>
@@ -240,7 +240,7 @@ function FieldRow({ field, active, onHover }: { field: Field; active: boolean; o
   )
 }
 
-/** A drawn page, with the region the hovered field was read from outlined. */
+/** The invoice as the model read it, with the region the hovered field came from outlined. */
 function DocumentSketch({ invoice, highlight }: { invoice: Invoice; highlight: FieldKey | null }) {
   const box = (key: FieldKey) =>
     `rounded-[2px] transition-colors duration-150 ${
@@ -249,25 +249,23 @@ function DocumentSketch({ invoice, highlight }: { invoice: Invoice; highlight: F
   return (
     <div
       aria-hidden
-      className="mt-auto rounded-[3px] border border-line bg-paper/70 p-3 font-mono text-caption leading-none text-ink-muted"
+      className="mt-auto rounded-[3px] border border-line bg-white p-3 font-mono text-caption leading-tight text-ink-muted shadow-[0_6px_16px_-10px_rgba(26,25,23,0.25)]"
     >
-      <div className="flex justify-between gap-3">
-        <div className={`space-y-1 p-1 ${box('vendor')}`}>
-          <div className="h-1.5 w-16 rounded-full bg-ink/25" />
-          <div className="h-1 w-12 rounded-full bg-ink/10" />
-        </div>
-        <div className={`space-y-1 p-1 text-right ${box('number')}`}>
-          <span className="block text-ink-muted">{invoice.number.value}</span>
-          <span className={`block ${box('date')}`}>{invoice.date.value}</span>
-        </div>
+      <span className={`block truncate p-1 font-sans font-medium text-ink ${box('vendor')}`}>{invoice.vendor.value}</span>
+      <div className="flex justify-between gap-2">
+        <span className={`p-1 ${box('number')}`}>{invoice.number.value}</span>
+        <span className={`p-1 ${box('date')}`}>{invoice.date.value}</span>
       </div>
-      <div className="mt-3 space-y-1.5 px-1">
-        <div className="h-1 w-full rounded-full bg-ink/10" />
-        <div className="h-1 w-4/5 rounded-full bg-ink/10" />
-        <div className="h-1 w-3/5 rounded-full bg-ink/10" />
-      </div>
-      <div className="mt-3 flex justify-end">
-        <span className={`p-1 text-caption text-ink ${box('total')}`}>{invoice.total.value}</span>
+      <ul className="mt-2 space-y-1 border-t border-line px-1 pt-2">
+        {invoice.lines.map(([description, amount]) => (
+          <li key={description} className="flex justify-between gap-3">
+            <span className="truncate">{description}</span>
+            <span className="shrink-0 tabular-nums">{amount}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2 flex justify-end border-t border-line pt-2">
+        <span className={`p-1 text-ink ${box('total')}`}>{invoice.total.value}</span>
       </div>
     </div>
   )
