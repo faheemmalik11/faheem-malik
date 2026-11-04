@@ -40,7 +40,7 @@ export function SkillsExplorer({ groups, icons }: { groups: SkillGroup[]; icons:
   }
 
   return (
-    <div className="overflow-hidden rounded-md border border-line-strong bg-white shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]">
+    <div className="overflow-hidden rounded-md border border-line-strong bg-window shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]">
       <div className="flex items-center justify-between gap-4 border-b border-line bg-paper/70 px-4 py-3">
         <p aria-hidden className="flex items-center gap-2">
           <span className="size-2.5 rounded-full bg-line-strong" />

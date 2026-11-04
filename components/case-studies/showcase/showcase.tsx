@@ -18,7 +18,7 @@ const COMPACT_BELOW = 768
 const AUTOPLAY_MS = 3600
 
 export const windowTokens = {
-  '--color-line': '#d8d1c5',
+  '--color-line': 'var(--color-window-line)',
 }
 
 export function Showcase({ config }: { config: ShowcaseConfig }) {
@@ -85,7 +85,7 @@ export function Showcase({ config }: { config: ShowcaseConfig }) {
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
-      className="@container relative overflow-hidden rounded-md border border-line-strong bg-white text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
+      className="@container relative overflow-hidden rounded-md border border-line-strong bg-window text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
       style={{ '--sc-accent': config.theme.accent, ...windowTokens } as CSSProperties}
     >
       <p className="sr-only">{config.description}</p>
@@ -210,7 +210,7 @@ function StageRail({
             } ${isShown ? accentWashBelowLaptop : ''}`}
           >
             <span
-              className={`mt-[3px] grid size-7 shrink-0 place-items-center rounded-[4px] border bg-white transition-colors duration-150 ${
+              className={`mt-[3px] grid size-7 shrink-0 place-items-center rounded-[4px] border bg-window transition-colors duration-150 ${
                 isActive
                   ? 'border-(--sc-accent)/40 text-(--sc-accent)'
                   : 'border-line text-ink-muted group-hover:text-ink'
@@ -232,7 +232,7 @@ function StageRail({
               // The arrow between stages stays visible without motion: the order is the point.
               <span
                 aria-hidden
-                className="absolute right-0 top-1/2 z-10 hidden translate-x-1/2 -translate-y-1/2 bg-white px-0.5 font-mono text-caption text-ink-muted @3xl:block"
+                className="absolute right-0 top-1/2 z-10 hidden translate-x-1/2 -translate-y-1/2 bg-window px-0.5 font-mono text-caption text-ink-muted @3xl:block"
               >
                 →
               </span>
@@ -373,7 +373,7 @@ function Trace({ title, events }: { title: string; events: TraceEvent[] }) {
             <span
               aria-hidden
               className={`mt-[5px] size-2 shrink-0 rounded-full border ${
-                event.done ? 'border-(--sc-accent) bg-(--sc-accent)' : 'border-ink-subtle bg-white'
+                event.done ? 'border-(--sc-accent) bg-(--sc-accent)' : 'border-ink-subtle bg-window'
               }`}
             />
             <span className="min-w-0">

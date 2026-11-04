@@ -33,9 +33,20 @@ export function FooterDots() {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !host || !ctx) return
 
-    const styles = getComputedStyle(document.documentElement)
-    const ink = hex(styles.getPropertyValue('--color-ink-subtle') || '#716c63')
-    const accent = hex(styles.getPropertyValue('--color-accent') || '#15605c')
+    // Read from the tokens, and again whenever the theme changes.
+    let ink = [0, 0, 0]
+    let accent = [0, 0, 0]
+    const readColors = () => {
+      const styles = getComputedStyle(document.documentElement)
+      ink = hex(styles.getPropertyValue('--color-ink-subtle'))
+      accent = hex(styles.getPropertyValue('--color-accent'))
+    }
+    readColors()
+    const themeWatch = new MutationObserver(() => {
+      readColors()
+      start()
+    })
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const finePointer = window.matchMedia('(pointer: fine)').matches
 
@@ -151,6 +162,7 @@ export function FooterDots() {
     return () => {
       cancelAnimationFrame(frame)
       resize.disconnect()
+      themeWatch.disconnect()
       seen.disconnect()
       host.removeEventListener('pointermove', move)
       host.removeEventListener('pointerleave', leave)

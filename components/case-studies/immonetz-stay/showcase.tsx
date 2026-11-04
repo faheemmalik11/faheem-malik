@@ -249,7 +249,7 @@ function DocumentSketch({ invoice, highlight }: { invoice: Invoice; highlight: F
   return (
     <div
       aria-hidden
-      className="mt-auto rounded-[3px] border border-line bg-white p-3 font-mono text-caption leading-tight text-ink-muted shadow-[0_6px_16px_-10px_rgba(26,25,23,0.25)]"
+      className="mt-auto rounded-[3px] border border-line bg-window p-3 font-mono text-caption leading-tight text-ink-muted shadow-[0_6px_16px_-10px_rgba(26,25,23,0.25)]"
     >
       <span className={`block truncate p-1 font-sans font-medium text-ink ${box('vendor')}`}>{invoice.vendor.value}</span>
       <div className="flex justify-between gap-2">

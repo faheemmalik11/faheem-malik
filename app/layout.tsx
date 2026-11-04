@@ -29,6 +29,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 };
 
+// Sets the saved theme before first paint so a night-mode visitor never sees a flash of day.
+const themeScript = `try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -38,7 +41,11 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

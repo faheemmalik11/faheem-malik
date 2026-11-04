@@ -110,7 +110,7 @@ function Initials({ id }: { id: string }) {
   return (
     <span
       aria-hidden
-      className="grid size-5 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--sc-accent)_12%,white)] font-mono text-caption text-(--sc-accent)"
+      className="grid size-5 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--sc-accent)_12%,var(--color-window))] font-mono text-caption text-(--sc-accent)"
     >
       {name[0]}
     </span>
@@ -124,7 +124,7 @@ function DealCard({ deal, selected, dimmed, onSelect }: { deal: Deal; selected: 
         type="button"
         aria-pressed={selected}
         onClick={onSelect}
-        className={`block min-h-11 w-full rounded-[4px] border bg-white px-3 py-2.5 text-left transition-[border-color,box-shadow,opacity] duration-150 focus-visible:outline-offset-2 ${
+        className={`block min-h-11 w-full rounded-[4px] border bg-window px-3 py-2.5 text-left transition-[border-color,box-shadow,opacity] duration-150 focus-visible:outline-offset-2 ${
           selected
             ? 'border-(--sc-accent) shadow-[0_0_0_3px_color-mix(in_oklab,var(--sc-accent)_14%,transparent)]'
             : 'border-line hover:border-line-strong'
@@ -163,7 +163,7 @@ function Node({
     <li className="relative">
       <div
         className={`h-full rounded-md border px-3.5 py-3 transition-colors duration-200 ${
-          active ? 'border-(--sc-accent)/50 bg-[color-mix(in_oklab,var(--sc-accent)_5%,white)]' : 'border-dashed border-line-strong bg-white'
+          active ? 'border-(--sc-accent)/50 bg-[color-mix(in_oklab,var(--sc-accent)_5%,var(--color-window))]' : 'border-dashed border-line-strong bg-window'
         }`}
       >
         <p className={`flex items-center gap-2 font-mono text-caption ${active ? 'text-(--sc-accent)' : 'text-ink-muted'}`}>
@@ -277,7 +277,7 @@ export function MbeShowcase() {
 
   return (
     <div
-      className="@container relative overflow-hidden rounded-md border border-line-strong bg-white text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
+      className="@container relative overflow-hidden rounded-md border border-line-strong bg-window text-ink shadow-[0_24px_60px_-28px_rgba(26,25,23,0.28),0_2px_6px_-2px_rgba(26,25,23,0.08)]"
       style={{ '--sc-accent': '#6a2fd8', ...windowTokens } as CSSProperties}
     >
       <p className="sr-only">

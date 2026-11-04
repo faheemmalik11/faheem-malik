@@ -4,7 +4,10 @@
 
 Hex (`hex.tech`) is the primary visual and interaction reference.
 
-Use Hex's **design grammar**, not its branding.
+Use Hex's **design grammar and its visual system**, not its branding. Per the project
+owner's direction, Hex's exact colour values (light and night), background patterns,
+typographic details, line work, grain, icon style and motion are to be matched closely.
+Hex's name, logo, wording and product screenshots are never used.
 
 Borrow:
 
@@ -23,7 +26,6 @@ Borrow:
 Do not copy:
 
 -   Hex branding
--   exact colors
 -   illustrations
 -   product screenshots
 -   wording
@@ -114,22 +116,23 @@ Do not assign a different decorative color to every section.
 
 ## Color
 
-Do not copy Hex's palette.
+The palette is taken from Hex: the exact values read from hex.tech for the day theme and
+from its dark pages for the night theme. All colours live as semantic tokens in
+`app/globals.css`, so syncing the palette is a change to that one file; components never
+hard-code colours or branch on the theme.
 
-Create a personal palette for the portfolio while borrowing Hex's
-restraint, contrast, and confidence.
+Keep Hex's restraint, contrast, and confidence: colour is almost absent, one muted accent
+does the emphasis work, and tints are reserved for tags and small marks.
 
-Avoid default "developer portfolio" styling such as generic
-neon-on-black unless it genuinely belongs to the person's identity.
+## Themes
 
-## Primary Theme
+Two themes exist: day (the default) and night. The visitor switches in the header with a
+button labelled for the theme it will switch to ("Night mode" / "Day mode"). The button
+belongs to the header and scrolls away with it; it is not a persistent control. The choice
+is remembered, and the saved theme is applied before first paint so there is no flash.
 
-Design one deliberate primary visual theme first.
-
-Do not add dark mode merely because portfolios commonly have it.
-
-A second theme can be considered later only if it contributes
-meaningfully to the experience.
+Night mode uses the dark palette from Hex's product pages and is a full theme, not an
+inversion: surfaces, windows, hairlines, grain and accents are all defined as tokens.
 
 ## Project Imagery
 

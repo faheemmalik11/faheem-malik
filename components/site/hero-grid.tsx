@@ -42,6 +42,7 @@ export function HeroGrid({ className = '' }: { className?: string }) {
 
   return (
     <div ref={ref} aria-hidden className={`pointer-events-none absolute ${className}`.trim()}>
+      <div className="dot-field" />
       <div className="hero-grid absolute inset-0" />
       <div className="hero-grid-lit absolute inset-0" />
     </div>

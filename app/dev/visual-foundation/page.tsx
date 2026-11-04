@@ -174,12 +174,12 @@ export default function VisualDirectionStudy() {
                   {/* Desktop window */}
                   {/* No fixed ratio: the window is as tall as the product it shows,
                       rather than a box with dead space under the table. */}
-                  <div className="relative z-0 hidden overflow-hidden rounded-md border border-line-strong bg-white shadow-[0_12px_32px_-8px_rgba(26,25,23,0.14)] lg:block">
+                  <div className="relative z-0 hidden overflow-hidden rounded-md border border-line-strong bg-window shadow-[0_12px_32px_-8px_rgba(26,25,23,0.14)] lg:block">
                     <DevSlottingConsole />
                   </div>
 
                   {/* Mobile window: its own composition, full-bleed, no fixed ratio. */}
-                  <div className="border-y border-line-strong bg-white lg:hidden">
+                  <div className="border-y border-line-strong bg-window lg:hidden">
                     <DevSlottingMobile />
                   </div>
 

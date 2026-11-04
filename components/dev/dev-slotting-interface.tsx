@@ -97,7 +97,7 @@ function Metric({ label, value, delta }: { label: string; value: string; delta?:
  */
 export function DevSlottingConsole() {
   return (
-    <div className="flex w-full flex-col overflow-hidden bg-white text-ink">
+    <div className="flex w-full flex-col overflow-hidden bg-window text-ink">
       {/* Title bar */}
       <header className="flex shrink-0 items-center gap-5 border-b border-line px-6 py-3">
         <span className="flex items-center gap-2.5">
@@ -213,7 +213,7 @@ export function DevSlottingMobile() {
   const lead = proposals[0]
 
   return (
-    <div className="flex w-full flex-col overflow-hidden bg-white text-ink">
+    <div className="flex w-full flex-col overflow-hidden bg-window text-ink">
       <header className="flex items-center justify-between border-b border-line px-4 py-3">
         <span className="flex items-center gap-2">
           <span className="size-[8px] rounded-full bg-accent" />
@@ -285,7 +285,7 @@ export function DevSlottingMobile() {
 /** Tertiary layer: the supervisor's override, which the story turns on being kept. */
 export function DevOverruleCard() {
   return (
-    <div className="w-[292px] border border-line-strong bg-white p-4 shadow-[0_10px_28px_-10px_rgba(26,25,23,0.16)]">
+    <div className="w-[292px] border border-line-strong bg-window p-4 shadow-[0_10px_28px_-10px_rgba(26,25,23,0.16)]">
       <div className="flex items-baseline justify-between">
         <p className="font-mono text-caption uppercase tracking-label text-ink-muted">Override</p>
         <p className="font-mono text-caption tabular-nums text-ink-muted">73-1150</p>
@@ -312,7 +312,7 @@ export function DevHandheldWindow() {
   ]
 
   return (
-    <div className="w-[196px] overflow-hidden border border-line-strong bg-white shadow-[0_14px_34px_-12px_rgba(26,25,23,0.2)]">
+    <div className="w-[196px] overflow-hidden border border-line-strong bg-window shadow-[0_14px_34px_-12px_rgba(26,25,23,0.2)]">
       <header className="flex items-baseline justify-between border-b border-line px-3 py-2">
         <span className="text-caption font-medium">Route 14</span>
         <span className="font-mono text-caption tabular-nums text-ink-muted">2 / 5</span>

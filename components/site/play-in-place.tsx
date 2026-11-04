@@ -60,7 +60,7 @@ export function PlayInPlace({
       onPointerEnter={startPreview}
       onPointerLeave={stopPreview}
       aria-label={`Play video: ${title}`}
-      className="group/play relative block aspect-video w-full overflow-hidden border border-line-strong bg-surface"
+      className="group/play player relative block aspect-video w-full overflow-hidden border border-line-strong bg-surface"
     >
       {thumbUrl ? (
         <CoverImage url={thumbUrl} alt={title} sizes="(min-width: 1024px) 28rem, 100vw" ratio="aspect-video" />
@@ -97,7 +97,7 @@ export function PlayInPlace({
 
       <span
         aria-hidden
-        className={`absolute bottom-0 left-0 grid size-11 place-items-center bg-ink text-paper transition-[colors,opacity] duration-200 group-hover/play:bg-accent-strong ${previewing && ready ? 'opacity-0' : ''}`}
+        className={`glass-play transition-opacity ${previewing && ready ? 'opacity-0' : ''}`}
       >
         <svg width="12" height="14" viewBox="0 0 8 9">
           <path d="M0 0l8 4.5L0 9z" fill="currentColor" />

@@ -171,7 +171,10 @@ export default async function HomePage() {
                   {identity.name}
                 </p>
 
-                <h1 className="enter mt-3 max-w-[16ch] text-hero font-medium text-ink lg:mt-4" style={stagger(2)}>
+                <h1 className="enter relative mt-3 max-w-[16ch] text-hero font-medium text-ink lg:mt-4" style={stagger(2)}>
+                  <svg aria-hidden className="sparkle size-8 lg:size-[51px]" viewBox="0 0 51 52" fill="none">
+                    <path fill="currentColor" d="M51 52h-4v-4h4zm-4-4h-4v-4h4zm-4-4h-4v-4h4zm-4-4h-4v-4h4zm12-16v4H35v-4zm-35-8h-4v-4h4zm12 0h-4V0h4zm11 0h-4v-4h4zm-27-4H8V8h4zm31 0h-4V8h4zM8 8H4V4h4zm39 0h-4V4h4zM4 4H0V0h4zm47 0h-4V0h4z" />
+                  </svg>
                   {statement}
                 </h1>
 

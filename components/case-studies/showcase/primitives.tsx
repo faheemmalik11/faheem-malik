@@ -132,7 +132,7 @@ export function Bars({ values, labels, caption }: { values: number[]; labels: st
           <div key={labels[i]} className="flex h-full flex-1 flex-col justify-end">
             <div
               className={`w-full rounded-[2px] transition-[height] duration-300 ${
-                i === values.length - 1 ? toneFill.accent : 'bg-[color-mix(in_oklab,var(--sc-accent)_22%,white)]'
+                i === values.length - 1 ? toneFill.accent : 'bg-[color-mix(in_oklab,var(--sc-accent)_22%,var(--color-window))]'
               }`}
               style={{ height: `${Math.max((value / max) * 100, 6)}%` }}
             />

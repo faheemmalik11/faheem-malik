@@ -4,6 +4,7 @@ import { Container } from '@/components/primitives/container'
 import { Arrow } from '@/components/primitives/arrow'
 import { BrandMark } from '@/components/site/brand-mark'
 import { CalendlyButton } from '@/components/site/calendly-button'
+import { ThemeToggle } from '@/components/site/theme-toggle'
 import { NavLinks } from '@/components/site/nav-links'
 
 // Three destinations is few enough to show them all at every width, so there is no
@@ -25,6 +26,7 @@ export function SiteHeader({ name }: { name: string }) {
 
           <div className="flex items-center gap-5 sm:gap-7">
             <NavLinks />
+            <ThemeToggle />
             {calendlyUrl ? (
               <CalendlyButton url={calendlyUrl} className="btn btn-quiet max-sm:hidden">
                 Book a call

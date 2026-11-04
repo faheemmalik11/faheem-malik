@@ -17,7 +17,7 @@ export function Plate({
   const edges = bleedOnMobile ? 'max-lg:rounded-none max-lg:border-x-0' : ''
   return (
     <div
-      className={`relative overflow-hidden rounded-md border border-line-strong bg-white shadow-[0_12px_32px_-8px_rgba(26,25,23,0.14)] ${edges} ${className}`.trim()}
+      className={`relative overflow-hidden rounded-md border border-line-strong bg-window shadow-[0_12px_32px_-8px_rgba(26,25,23,0.14)] ${edges} ${className}`.trim()}
     >
       {children}
     </div>

@@ -60,7 +60,7 @@ function Field({
 // keeps the site's outline and adds a soft accent wash; an invalid field keeps a firm
 // edge in the error tone until it is corrected.
 const inputClass =
-  'w-full rounded-[2px] border border-line-strong bg-white px-3.5 py-3 text-body text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-ink-muted hover:border-ink-subtle focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_10%,transparent)] focus-visible:outline-offset-1 aria-[invalid=true]:border-accent-strong'
+  'w-full rounded-[2px] border border-line-strong bg-window px-3.5 py-3 text-body text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-ink-muted hover:border-ink-subtle focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_10%,transparent)] focus-visible:outline-offset-1 aria-[invalid=true]:border-accent-strong'
 
 /**
  * The contact form. Progressive by construction: a plain form posting to a server
@@ -94,7 +94,7 @@ export function ContactForm({ children }: { children?: React.ReactNode }) {
         ref={successRef}
         role="status"
         tabIndex={-1}
-        className="crop border border-line-strong bg-white p-6 [--crop-color:var(--color-accent)]"
+        className="crop border border-line-strong bg-window p-6 [--crop-color:var(--color-accent)]"
       >
         <p className="label flex items-center gap-2.5 text-accent-strong">
           <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
