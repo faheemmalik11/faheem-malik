@@ -725,8 +725,17 @@
   display: inline-block;
   clip-path: inset(-0.2em -0.2em -0.22em -0.2em);
 }
-.brand-letter {
+.type-caret {
   display: inline-block;
+  width: 0.55ch;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: caret-blink 1.06s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
 }
 .brand-mark {
   display: flex;
@@ -869,10 +878,6 @@
   }
   .brand-triangle {
     animation: brand-tip-in 900ms var(--ease-out) 450ms backwards;
-  }
-  .brand-letter {
-    animation: brand-letter-in 520ms var(--ease-out) backwards;
-    animation-delay: calc(450ms + var(--i) * 34ms);
   }
 
   .btn[data-cued]:not(:disabled) {

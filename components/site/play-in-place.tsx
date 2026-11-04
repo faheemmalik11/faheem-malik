@@ -14,7 +14,14 @@ function previewUrl(src: string) {
   const params: Record<string, string> = { autoplay: '1', mute: '1', muted: '1', controls: '0', playsinline: '1' }
   if (url.hostname.includes('youtube')) {
     // YouTube only loops a single video when it is also its own playlist.
-    Object.assign(params, { loop: '1', playlist: url.pathname.split('/').pop() ?? '', modestbranding: '1', rel: '0', iv_load_policy: '3', disablekb: '1' })
+    Object.assign(params, {
+      loop: '1',
+      playlist: url.pathname.split('/').pop() ?? '',
+      modestbranding: '1',
+      rel: '0',
+      iv_load_policy: '3',
+      disablekb: '1',
+    })
   }
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value)
   return url.toString()
@@ -25,15 +32,7 @@ function previewUrl(src: string) {
  * leaving puts the thumbnail back; choosing it opens the full player with sound and controls.
  * Touch and keyboard visitors get the chosen-to-play behaviour only.
  */
-export function PlayInPlace({
-  source,
-  title,
-  thumbUrl,
-}: {
-  source: VideoSource
-  title: string
-  thumbUrl?: string
-}) {
+export function PlayInPlace({ source, title, thumbUrl }: { source: VideoSource; title: string; thumbUrl?: string }) {
   const [playing, setPlaying] = useState(false)
   const [previewing, setPreviewing] = useState(false)
   const [ready, setReady] = useState(false)
@@ -95,10 +94,7 @@ export function PlayInPlace({
         </span>
       ) : null}
 
-      <span
-        aria-hidden
-        className={`glass-play transition-opacity ${previewing && ready ? 'opacity-0' : ''}`}
-      >
+      <span aria-hidden className={`glass-play transition-opacity ${previewing && ready ? 'opacity-0' : ''}`}>
         <svg width="12" height="14" viewBox="0 0 8 9">
           <path d="M0 0l8 4.5L0 9z" fill="currentColor" />
         </svg>

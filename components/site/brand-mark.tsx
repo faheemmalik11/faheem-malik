@@ -1,6 +1,7 @@
-// The logo: an ink circle and an accent triangle, then the name. On a full page load the
-// circle rolls in, the triangle tips into place and the name is set letter by letter,
-// each rising out of a clipped line, as if typeset.
+import { TypedName } from '@/components/site/typed-name'
+
+// The logo: an ink circle and an accent triangle, then the name typed out in a terminal face
+// (see TypedName). On a full page load the circle rolls in and the triangle tips into place.
 // The rules live in globals.css (`.brand-*`) under no-preference motion; without
 // animation this is simply the finished logo.
 export function BrandMark({ name }: { name: string }) {
@@ -16,17 +17,8 @@ export function BrandMark({ name }: { name: string }) {
           <path d="M6 .8 11.4 10.8H.6z" fill="currentColor" />
         </svg>
       </span>
-      <span className="brand-name max-[440px]:sr-only" aria-label={name}>
-        {[...name].map((letter, i) => (
-          <span
-            key={i}
-            aria-hidden
-            className="brand-letter"
-            style={{ '--i': i } as React.CSSProperties}
-          >
-            {letter === ' ' ? '\u00a0' : letter}
-          </span>
-        ))}
+      <span className="brand-name max-[440px]:sr-only">
+        <TypedName name={name} />
       </span>
     </span>
   )

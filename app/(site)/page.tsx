@@ -101,7 +101,9 @@ export default async function HomePage() {
   }
 
   // Avatars are optional; the card falls back to initials. Same lazy import as above.
-  let testimonialItems: TestimonialItem[] = testimonials.map((testimonial) => ({ testimonial }))
+  let testimonialItems: TestimonialItem[] = testimonials.map((testimonial) => ({
+    testimonial,
+  }))
   if (testimonials.some((testimonial) => testimonial.authorAvatar)) {
     const { urlForImage } = await import('@/sanity/lib/image')
     testimonialItems = testimonials.map((testimonial) => ({
@@ -168,13 +170,23 @@ export default async function HomePage() {
 
                 {/* The warm voice. Smaller than the claim it introduces. */}
                 <p className="enter mt-7 font-serif text-display font-light italic text-ink lg:mt-9" style={stagger(1)}>
-                  {identity.name}
+                  <span className="relative inline-block">
+                    {identity.name}
+                    <svg
+                      aria-hidden
+                      className="sparkle top-[-0.15em] -right-[0.55em] size-4 lg:size-5"
+                      viewBox="0 0 51 52"
+                      fill="none"
+                    >
+                      <path
+                        fill="currentColor"
+                        d="M51 52h-4v-4h4zm-4-4h-4v-4h4zm-4-4h-4v-4h4zm-4-4h-4v-4h4zm12-16v4H35v-4zm-35-8h-4v-4h4zm12 0h-4V0h4zm11 0h-4v-4h4zm-27-4H8V8h4zm31 0h-4V8h4zM8 8H4V4h4zm39 0h-4V4h4zM4 4H0V0h4zm47 0h-4V0h4z"
+                      />
+                    </svg>
+                  </span>
                 </p>
 
-                <h1 className="enter relative mt-3 max-w-[16ch] text-hero font-medium text-ink lg:mt-4" style={stagger(2)}>
-                  <svg aria-hidden className="sparkle size-8 lg:size-[51px]" viewBox="0 0 51 52" fill="none">
-                    <path fill="currentColor" d="M51 52h-4v-4h4zm-4-4h-4v-4h4zm-4-4h-4v-4h4zm-4-4h-4v-4h4zm12-16v4H35v-4zm-35-8h-4v-4h4zm12 0h-4V0h4zm11 0h-4v-4h4zm-27-4H8V8h4zm31 0h-4V8h4zM8 8H4V4h4zm39 0h-4V4h4zM4 4H0V0h4zm47 0h-4V0h4z" />
-                  </svg>
+                <h1 className="enter mt-3 max-w-[16ch] text-hero font-medium text-ink lg:mt-4" style={stagger(2)}>
                   {statement}
                 </h1>
 
@@ -192,7 +204,10 @@ export default async function HomePage() {
                 </div>
 
                 {identity.interests?.length ? (
-                  <ul className="enter mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 lg:mt-14" style={stagger(4)}>
+                  <ul
+                    className="enter mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 lg:mt-14"
+                    style={stagger(4)}
+                  >
                     {identity.interests.map((interest) => (
                       <li key={interest} className="meta">
                         {interest}
