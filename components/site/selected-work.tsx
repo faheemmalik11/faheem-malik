@@ -57,10 +57,16 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
         </h3>
         {project.tagline ? <p className="mt-5 max-w-reading text-body text-ink-muted">{project.tagline}</p> : null}
         <ProjectFacts project={project} />
+        <p className="mt-6 lg:hidden">
+          <Link href={`/projects/${project.slug}`} className="btn btn-quiet">
+            View case study
+            <Arrow />
+          </Link>
+        </p>
       </div>
 
       <div
-        className={`settle min-w-0 lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}
+        className={`settle min-w-0 max-lg:hidden lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}
       >
         {interactive ? (
           <>

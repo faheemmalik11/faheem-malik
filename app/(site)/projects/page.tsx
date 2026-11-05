@@ -86,7 +86,7 @@ function Entry({ entry, index }: { entry: Entry; index: number }) {
           </div>
 
           <div
-            className={`settle min-w-0 lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}
+            className={`settle min-w-0 max-lg:hidden lg:col-span-8 lg:row-start-1 ${mediaFirst ? 'lg:col-start-1' : 'lg:col-start-5'}`}
           >
             {interactive ? (
               <>

@@ -60,7 +60,10 @@ export function ProjectFacts({ project }: { project: ProjectCard }) {
   return (
     <dl className="mt-8 border-t border-line">
       {rows.map((row) => (
-        <div key={row.label} className="grid grid-cols-[8rem_1fr] gap-x-4 border-b border-line py-2.5">
+        <div
+          key={row.label}
+          className={`grid gap-x-4 gap-y-1.5 border-b border-line py-2.5 sm:grid-cols-[8rem_1fr] ${row.label === 'Year' ? 'max-lg:hidden' : ''}`}
+        >
           <dt className="label">{row.label}</dt>
           <dd className="text-small text-ink">{row.value}</dd>
         </div>

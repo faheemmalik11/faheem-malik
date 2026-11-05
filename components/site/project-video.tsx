@@ -60,7 +60,7 @@ export function VideoFrame({
 }) {
   return (
     <div className="relative isolate">
-      <div aria-hidden className="dot-field dot-field-radial -inset-12 -z-10" />
+      <div aria-hidden className="dot-field dot-field-radial -inset-12 -z-10 max-sm:hidden" />
       <div className="player relative aspect-[16/9] overflow-hidden rounded-md border border-line-strong bg-ink">
         {source.kind === 'embed' ? (
           <iframe

@@ -58,7 +58,7 @@ export default async function ServicesPage() {
       <Section spacing="none" className="pb-(--space-section-compact)">
         <Container width="wide">
           {services.length ? (
-            <div className="grid gap-x-16 lg:grid-cols-[15rem_minmax(0,1fr)]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 lg:grid-cols-[15rem_minmax(0,1fr)]">
               <ServiceIndex
                 items={services.map((service) => ({
                   slug: service.slug,

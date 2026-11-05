@@ -24,7 +24,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
     <Section tone="strong" spacing="compact" className="grain" aria-labelledby="home-writing">
       <Container width="wide">
         <ChapterHead label="Blogs" id="home-writing" href="/writing" action="All blogs" />
-        <ul className="mt-6 lg:mt-8">
+        <ul className="mt-6 max-sm:[&>li:nth-child(n+3)]:hidden lg:mt-8">
           {items.map((item) => (
             <BlogEntry key={item.id} item={item} thumbUrl={thumbs[item.id]} />
           ))}
@@ -96,24 +96,24 @@ function Timeline({ entries }: { entries: JourneyEntry[] }) {
     <div className="relative col-span-4 lg:col-span-6 lg:col-start-7">
       <span
         aria-hidden
-        className="draw-y absolute top-[18px] bottom-0 left-[calc(6.5rem+1.25rem+4px)] w-px bg-linear-to-b from-line-strong from-80% to-transparent sm:left-[calc(7.5rem+1.25rem+4px)]"
+        className="draw-y absolute top-[18px] bottom-0 left-1 w-px bg-linear-to-b from-line-strong from-80% to-transparent sm:left-[calc(7.5rem+1.25rem+4px)]"
       />
       <ul>
         {entries.map((entry) => (
           <li
             key={entry._id}
-            className="grid grid-cols-[6.5rem_9px_1fr] items-start gap-x-5 py-4 first:pt-1 sm:grid-cols-[7.5rem_9px_1fr]"
+            className="grid grid-cols-[9px_1fr] items-start gap-x-5 py-4 first:pt-1 sm:grid-cols-[7.5rem_9px_1fr]"
           >
-            <span className="meta mt-[3px]">{entryYears(entry)}</span>
+            <span className="meta col-start-2 row-start-1 sm:col-start-1 sm:mt-[3px]">{entryYears(entry)}</span>
             <span
               aria-hidden
-              className={`mt-[10px] size-[9px] rounded-full border ${
+              className={`col-start-1 row-start-1 mt-[6px] size-[9px] rounded-full border sm:col-start-2 sm:mt-[10px] ${
                 entry.isCurrent
                   ? 'border-accent bg-accent shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_15%,transparent)]'
                   : 'border-ink-subtle bg-surface'
               }`}
             />
-            <span>
+            <span className="col-start-2 row-start-2 sm:col-start-3 sm:row-start-1">
               <span className="block text-body text-ink">{entry.title}</span>
               {entry.institution ? (
                 <span className="meta mt-0.5 block">{entry.institution}</span>

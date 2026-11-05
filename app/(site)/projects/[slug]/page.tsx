@@ -136,7 +136,7 @@ export default async function ProjectPage({ params }: Params) {
         </Container>
       </Section>
 
-      <Container width="wide" className="max-lg:px-0">
+      <Container width="wide" className={leadVisual ? 'max-lg:hidden' : 'max-lg:px-0'}>
         <div className="crop [--crop-gap:6px] max-lg:before:hidden">
           {leadVisual ?? (
             <Plate bleedOnMobile>

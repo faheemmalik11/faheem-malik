@@ -16,12 +16,12 @@ function apply(theme: 'light' | 'dark') {
  * the action, and both labels sit in the markup for CSS to choose between. It scrolls away
  * with the header; it is not a persistent control.
  */
-export function ThemeToggle() {
+export function ThemeToggle({ className = 'btn btn-quiet' }: { className?: string }) {
   return (
     <button
       type="button"
       onClick={() => apply(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')}
-      className="btn btn-quiet max-sm:hidden"
+      className={className}
     >
       <span className="theme-to-dark inline-flex items-center gap-2">
         <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-4">

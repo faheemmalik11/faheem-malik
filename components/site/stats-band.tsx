@@ -69,19 +69,19 @@ export function StatsBand({ stats }: { stats: Stat[] }) {
     <div className="relative border-b border-line">
       <Container width="wide">
         <dl
-          className="grid divide-x divide-line py-10 lg:py-14"
-          style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}
+          className="grid grid-cols-2 gap-y-8 py-8 sm:grid-cols-[repeat(var(--count),minmax(0,1fr))] sm:py-10 lg:py-14"
+          style={{ '--count': stats.length } as React.CSSProperties}
         >
           {stats.map((stat, i) => (
             <div
               key={stat.label}
-              className="settle min-w-0 px-3 first:pl-0 sm:px-8 sm:first:pl-0"
+              className="settle min-w-0 border-l border-line pl-5 max-sm:odd:border-l-0 max-sm:odd:pl-0 sm:px-8 sm:first:border-l-0 sm:first:pl-0"
               style={{ '--i': i } as React.CSSProperties}
             >
               <dd className="font-sans text-stat leading-none font-bold tracking-tight text-accent tabular-nums">
                 <CountUp figure={stat.value} />
               </dd>
-              <dt className="label mt-3 max-sm:tracking-label">{stat.label}</dt>
+              <dt className="label mt-3">{stat.label}</dt>
             </div>
           ))}
         </dl>

@@ -161,7 +161,7 @@ export default async function HomePage() {
           <HeroGrid className="inset-0" />
 
           <Container width="wide" className="relative">
-            <div className="grid grid-cols-4 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-x-8">
+            <div className="grid grid-cols-4 gap-x-6 lg:grid-cols-12 lg:gap-x-8">
               <div className="col-span-4 lg:col-span-8">
                 <p id="home-identity" className="label enter">
                   {identity.tagline}
@@ -205,7 +205,7 @@ export default async function HomePage() {
 
                 {identity.interests?.length ? (
                   <ul
-                    className="enter mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 lg:mt-14"
+                    className="enter mt-14 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 max-lg:hidden"
                     style={stagger(4)}
                   >
                     {identity.interests.map((interest) => (
@@ -222,7 +222,7 @@ export default async function HomePage() {
                 off the screen, a tall crop on desktop where it has a column of its own.
                 Crop marks set it on the drawing rather than floating over it.
               */}
-              <div className="enter col-span-4 lg:col-span-4 lg:col-start-9 lg:mt-16" style={stagger(3)}>
+              <div className="enter col-span-4 hidden lg:col-span-4 lg:col-start-9 lg:mt-16 lg:block" style={stagger(3)}>
                 <div className="crop drift">
                   <figure className="relative aspect-[3/2] overflow-hidden rounded-sm border border-line sm:aspect-[16/9] lg:aspect-[3/4]">
                     {avatarUrl ? (

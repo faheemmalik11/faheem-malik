@@ -97,7 +97,7 @@ export default async function PostPage({ params }: Params) {
             {video ? (
               <figure className="mt-10">
                 <VideoFrame source={video} label={post.video?.caption ?? `${post.title} video`} posterUrl={posterUrl} />
-                {post.video?.caption ? <figcaption className="meta mt-3">{post.video.caption}</figcaption> : null}
+                {post.video?.caption ? <figcaption className="mt-3 text-small text-ink-muted">{post.video.caption}</figcaption> : null}
               </figure>
             ) : coverUrl ? (
               <div className="mt-10">
@@ -133,7 +133,7 @@ export default async function PostPage({ params }: Params) {
         <Section tone="strong" spacing="compact" className="grain" aria-labelledby="more-blogs">
           <Container width="wide">
             <ChapterHead label="More blog posts" id="more-blogs" href="/writing" action="All blogs" />
-            <ul className="mt-6 border-b border-line-strong lg:mt-8">
+            <ul className="mt-6 border-b border-line-strong max-sm:[&>li:nth-child(n+3)]:hidden lg:mt-8">
               {moreItems.map((item) => (
                 <BlogEntry key={item.id} item={item} thumbUrl={moreThumbs[item.id]} />
               ))}
