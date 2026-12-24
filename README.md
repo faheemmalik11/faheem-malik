@@ -39,8 +39,9 @@ NEXT_PUBLIC_SANITY_DATASET=
 # Defaults to http://localhost:3000; set this in production.
 NEXT_PUBLIC_SITE_URL=
 
-# Contact form delivery. Without both, the form is hidden and the email
-# address shown in the Connection section remains the way to get in touch.
+# Contact form delivery, read at request time (a runtime secret on Cloudflare, never
+# a build variable). Without both, the form still shows but a submission explains that
+# it cannot be sent and points to the email address in the Connection section.
 RESEND_API_KEY=
 CONTACT_FROM_EMAIL=
 

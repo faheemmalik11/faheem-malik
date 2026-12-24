@@ -53,9 +53,14 @@ function isPreviewMode() {
   return process.env.NODE_ENV !== 'production' && process.env.CONTACT_PREVIEW === 'log'
 }
 
-/** True when the form should be offered at all. */
+/**
+ * True when the form should be offered at all. Deliberately independent of the Resend
+ * settings: the home page is prerendered at build time, where the runtime-only secret is
+ * absent, so checking it here would bake a missing form into the cached page. Sending
+ * checks the settings per request and falls back to the email address if they are unset.
+ */
 export function canAcceptMessages(recipient?: string) {
-  return Boolean(recipient) && (isContactConfigured() || isPreviewMode())
+  return Boolean(recipient)
 }
 
 /**
