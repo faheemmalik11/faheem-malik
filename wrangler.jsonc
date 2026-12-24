@@ -23,9 +23,10 @@
 	"kv_namespaces": [
 		{
 			// Incremental cache for prerendered pages and fetch data. KV rather than R2
-			// so the Free plan works without a payment method. No id: wrangler deploy
-			// provisions the namespace on first deploy and reuses it afterwards.
-			"binding": "NEXT_INC_CACHE_KV"
+			// so the Free plan works without a payment method. The id is explicit because
+			// OpenNext fills the cache before the Worker upload that would auto-provision it.
+			"binding": "NEXT_INC_CACHE_KV",
+			"id": "10ea82f884ef48f097bbf5217892f1dd"
 		}
 	],
 	"durable_objects": {
