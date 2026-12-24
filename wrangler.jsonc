@@ -1,0 +1,53 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Must match the Worker name in the Cloudflare dashboard (Workers Builds deploys to it).
+	"name": "faheem-malik",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-12-17",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	// Runtime variables and secrets are managed in the dashboard; without this a deploy
+	// would delete any variable not declared here.
+	"keep_vars": true,
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// OpenNext calls back into this Worker for ISR revalidation, so the service
+			// must be this Worker's own name.
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "faheem-malik"
+		}
+	],
+	"kv_namespaces": [
+		{
+			// Incremental cache for prerendered pages and fetch data. KV rather than R2
+			// so the Free plan works without a payment method. No id: wrangler deploy
+			// provisions the namespace on first deploy and reuses it afterwards.
+			"binding": "NEXT_INC_CACHE_KV"
+		}
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				// Queue for time-based revalidation (Sanity, Medium and services fetches).
+				"name": "NEXT_CACHE_DO_QUEUE",
+				"class_name": "DOQueueHandler"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["DOQueueHandler"]
+		}
+	],
+	"images": {
+		// next/image optimization for cdn.sanity.io images.
+		"binding": "IMAGES"
+	},
+	"observability": {
+		"enabled": true
+	}
+}

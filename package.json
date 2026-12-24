@@ -8,18 +8,23 @@
     "start": "next start",
     "lint": "eslint",
     "studio:build": "sanity build",
-    "studio:deploy": "sanity deploy --url faheem-portfolio"
+    "studio:deploy": "sanity deploy --url faheem-portfolio",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "1.21.2",
     "@portabletext/html": "1.0.3",
     "@portabletext/markdown": "1.4.1",
     "@portabletext/sanity-bridge": "3.1.5",
     "@sanity/image-url": "^2.1.1",
     "@sanity/vision": "^6.1.0",
-    "next": "16.2.9",
+    "next": "16.5.3",
     "next-sanity": "^13.1.1",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
     "rss-parser": "^3.13.0",
     "sanity": "^6.1.0",
     "shiki": "4.5.0",
@@ -32,8 +37,9 @@
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.177.0"
   }
 }

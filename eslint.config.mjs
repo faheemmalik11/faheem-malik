@@ -14,6 +14,10 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Hosted Sanity Studio build output (npm run studio:build).
     "dist/**",
+    // Cloudflare Workers build output and wrangler state.
+    ".open-next/**",
+    ".wrangler/**",
+    "cloudflare-env.d.ts",
   ]),
 ]);
 

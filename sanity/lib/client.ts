@@ -16,10 +16,11 @@ export const client = createClient({
   perspective: 'published',
 })
 
-// Content changes rarely and is edited by one person, so a short shared window keeps
-// pages fresh without per-query tuning. `cacheComponents` is off, so this is the
-// fetch-options caching model rather than `use cache`.
-export const CONTENT_REVALIDATE_SECONDS = 60
+// Content changes rarely and is edited by one person, so one shared window serves every
+// query. An hour keeps cache writes within the Workers KV free-tier daily limit; a
+// shorter window could exhaust it on a busy day. `cacheComponents` is off, so this is
+// the fetch-options caching model rather than `use cache`.
+export const CONTENT_REVALIDATE_SECONDS = 3600
 
 /**
  * Runs a GROQ query against the shared read client.
