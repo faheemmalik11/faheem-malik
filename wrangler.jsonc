@@ -8,6 +8,9 @@
 	// Runtime variables and secrets are managed in the dashboard; without this a deploy
 	// would delete any variable not declared here.
 	"keep_vars": true,
+	// The apex is the primary host. Cloudflare creates its DNS record and certificate;
+	// www redirects to it through a zone Redirect Rule, not through this Worker.
+	"routes": [{ "pattern": "faheemmalik.com", "custom_domain": true }],
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
