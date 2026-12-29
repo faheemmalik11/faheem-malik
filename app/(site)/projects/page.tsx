@@ -156,7 +156,7 @@ export default async function ProjectsPage() {
           <div className="mt-7 grid gap-x-12 gap-y-7 lg:grid-cols-12">
             <div className="lg:col-span-10">
               <h1 className="enter max-w-[20ch] text-display font-medium text-ink">
-                Projects I built, <span className="font-serif font-light italic">and why.</span>
+                Projects I built, <span className="font-serif font-light italic">and why..</span>
               </h1>
               <p
                 className="enter mt-4 max-w-reading text-lead text-ink-muted"
