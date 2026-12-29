@@ -1,54 +1,44 @@
-# Production deployment. The only path to production: every push to main (a merged
-# release PR from dev) is built and deployed to the existing Vercel project with the
-# Vercel CLI. Vercel's own Git deployments are disabled in vercel.json, so this is the
-# single deployment per push.
 name: Deploy production
 
 on:
   push:
     branches: [main]
-  # Manual re-run of the current main, e.g. after changing Vercel environment variables.
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# One production deployment at a time; a newer push waits rather than cancelling a
-# deployment that is already in flight.
 concurrency:
   group: production-deploy
   cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Build and deploy to Vercel
-    # Guards manual runs started from any other branch.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      NEXT_PUBLIC_SANITY_PROJECT_ID: cnrpz61q
+      NEXT_PUBLIC_SANITY_DATASET: production
+      NEXT_PUBLIC_SITE_URL: https://faheemmalik.com
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Install Vercel CLI
-        run: npm install --global vercel@64
-
-      # Production environment variables (Sanity, site URL, Resend) come from the Vercel
-      # project, so they are defined once, in Vercel, and never in this repository.
-      - name: Pull Vercel production configuration
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-
-      # Installs dependencies and runs `next build`. A failure stops here, and the
-      # current production deployment stays live.
-      - name: Build
-        run: vercel build --prod --token="$VERCEL_TOKEN"
-
-      - name: Deploy to production
-        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - name: Build OpenNext Worker
+        run: npm run cf:build
+      - name: Deploy faheem-malik to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN repository secret}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID repository secret}"
+          npm run cf:deploy
