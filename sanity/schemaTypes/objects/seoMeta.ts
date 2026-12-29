@@ -20,6 +20,21 @@ export default defineType({
       validation: (Rule) => Rule.max(160).warning('Longer descriptions may be truncated.'),
     }),
     defineField({
+      name: 'ogTitle',
+      title: 'Social Share Title',
+      type: 'string',
+      description: 'The title on LinkedIn, X and other sharing cards. Leave empty to use the Meta Title.',
+      validation: (Rule) => Rule.max(70).warning('Longer titles may be cut off on sharing cards.'),
+    }),
+    defineField({
+      name: 'ogDescription',
+      title: 'Social Share Description',
+      type: 'text',
+      rows: 2,
+      description: 'The description on sharing cards. Leave empty to use the Meta Description.',
+      validation: (Rule) => Rule.max(200).warning('Longer descriptions may be cut off on sharing cards.'),
+    }),
+    defineField({
       name: 'ogImage',
       title: 'Social Share Image (OG Image)',
       type: 'image',

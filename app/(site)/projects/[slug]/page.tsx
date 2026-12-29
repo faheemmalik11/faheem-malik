@@ -30,6 +30,8 @@ export async function generateMetadata({ params }: Params) {
       path: `/projects/${project.slug}`,
       title: project.seo?.metaTitle ?? project.title,
       description: project.seo?.metaDescription ?? project.tagline,
+      ogTitle: project.seo?.ogTitle,
+      ogDescription: project.seo?.ogDescription,
       image: await shareImageUrl(project.seo?.ogImage ?? project.coverImage),
       imageAlt: project.coverImage?.alt ?? project.title,
       noIndex: project.seo?.noIndex,

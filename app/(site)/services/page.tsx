@@ -4,7 +4,7 @@ import { ReturnLink } from '@/components/site/return-link'
 import { ServiceCta } from '@/components/site/service-cta'
 import { ServiceIndex } from '@/components/site/service-index'
 import { ServiceSection, groupId, serviceGroups } from '@/components/site/service-section'
-import { StructuredData, compact } from '@/components/site/structured-data'
+import { StructuredData, compact, personRef } from '@/components/site/structured-data'
 import { getIdentity } from '@/lib/dev-content'
 import { buildMetadata } from '@/lib/seo'
 import { getServiceEntries } from '@/lib/services'
@@ -32,7 +32,7 @@ export default async function ServicesPage() {
         name: service.title,
         description: service.description,
         url: absoluteUrl(`/services#service-${service.slug}`),
-        provider: identity?.name ? { '@type': 'Person', name: identity.name } : undefined,
+        provider: personRef(identity),
       }),
     ),
   }

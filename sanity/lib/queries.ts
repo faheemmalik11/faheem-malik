@@ -23,6 +23,8 @@ const SEO_FIELDS = /* groq */ `
   seo {
     metaTitle,
     metaDescription,
+    ogTitle,
+    ogDescription,
     ogImage,
     noIndex
   }
@@ -78,6 +80,8 @@ export const siteSettingsQuery = defineQuery(/* groq */ `
     name,
     tagline,
     heroStatement,
+    homeHeadline,
+    homeIntro,
     bio,
     avatar,
     availability,

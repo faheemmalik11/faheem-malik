@@ -28,6 +28,22 @@ export default defineType({
       rows: 3,
       description: 'The one paragraph that communicates the most with the least reading.',
     }),
+    // Homepage-only copy, so the homepage can change its positioning without rewriting the
+    // About page, which keeps using heroStatement and currentFocus.
+    defineField({
+      name: 'homeHeadline',
+      title: 'Homepage Headline',
+      type: 'string',
+      description: 'The main heading on the homepage. Leave empty to use the Hero Statement.',
+      validation: (Rule) => Rule.max(90).warning('A long headline wraps onto many lines.'),
+    }),
+    defineField({
+      name: 'homeIntro',
+      title: 'Homepage Introduction',
+      type: 'text',
+      rows: 3,
+      description: 'The paragraph under the homepage heading. Leave empty to use Current Focus.',
+    }),
     defineField({
       name: 'bio',
       title: 'Bio / About',

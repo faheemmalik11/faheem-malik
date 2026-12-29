@@ -25,6 +25,8 @@ export type DescribedImage = SanityImage & {
 export type SeoMeta = {
   metaTitle?: string
   metaDescription?: string
+  ogTitle?: string
+  ogDescription?: string
   ogImage?: SanityImage
   noIndex?: boolean
 }
@@ -39,6 +41,8 @@ export type SiteSettings = {
   name: string
   tagline: string
   heroStatement?: string
+  homeHeadline?: string
+  homeIntro?: string
   bio?: PortableTextBlock[]
   avatar?: SanityImage
   availability?: 'open' | 'freelance' | 'booked' | 'selective'

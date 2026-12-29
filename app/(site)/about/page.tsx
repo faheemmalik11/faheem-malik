@@ -7,6 +7,8 @@ import { ReturnLink } from '@/components/site/return-link'
 import { RichText } from '@/components/site/rich-text'
 import { CareerTimeline, type CareerEntry } from '@/components/site/career-timeline'
 import { SectionNav } from '@/components/site/section-nav'
+import { StructuredData, personSchema } from '@/components/site/structured-data'
+import { absoluteUrl } from '@/lib/site-config'
 import { skillIcons } from '@/lib/skill-icons'
 import { SkillsExplorer } from '@/components/site/skills-explorer'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
@@ -127,8 +129,18 @@ export default async function AboutPage() {
   ]
     .filter((chapter) => chapter.show)
 
+  // Google's ProfilePage guidance lists an About page as a valid example, since the page
+  // is primarily about the site's owner. The homepage refers to the same Person by id.
+  const profileSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: absoluteUrl('/about'),
+    mainEntity: personSchema(identity, { description: identity.heroStatement, image: avatarUrl }),
+  }
+
   return (
     <>
+      <StructuredData data={profileSchema} />
       <SectionNav sections={chapters} />
       <main id="main">
         <Section spacing="none" as="header" className="grain relative pt-10 pb-(--space-section-compact) lg:pt-12">

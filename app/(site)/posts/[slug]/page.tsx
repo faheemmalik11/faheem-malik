@@ -10,7 +10,7 @@ import { VideoFrame, resolveVideoSource } from '@/components/site/project-video'
 import { BlogEntry } from '@/components/site/blog-entry'
 import { formatWritingDateLong } from '@/components/site/writing-list'
 import { getWritingThumbs } from '@/lib/writing-thumbs'
-import { StructuredData, compact } from '@/components/site/structured-data'
+import { StructuredData, compact, personRef } from '@/components/site/structured-data'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site-config'
 import { getIdentity, getNativePost, getWritingItems, usingFixtures } from '@/lib/dev-content'
@@ -29,6 +29,8 @@ export async function generateMetadata({ params }: Params) {
       path: `/posts/${post.slug ?? slug}`,
       title: post.seo?.metaTitle ?? post.title,
       description: post.seo?.metaDescription ?? post.excerpt,
+      ogTitle: post.seo?.ogTitle,
+      ogDescription: post.seo?.ogDescription,
       image: await shareImageUrl(post.seo?.ogImage ?? post.coverImage ?? post.video?.thumbnail),
       imageAlt: post.title,
       noIndex: post.seo?.noIndex,
@@ -72,7 +74,7 @@ export default async function PostPage({ params }: Params) {
     description: post.excerpt,
     datePublished: post.publishedAt,
     keywords: post.tags,
-    author: identity?.name ? { '@type': 'Person', name: identity.name } : undefined,
+    author: personRef(identity),
   })
 
   return (

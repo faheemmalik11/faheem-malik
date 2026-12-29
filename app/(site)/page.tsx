@@ -5,7 +5,7 @@ import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
 import { HomeConnection, HomeJourney, HomeWriting } from '@/components/site/home-sections'
 import { SelectedWork, type FeaturedItem } from '@/components/site/selected-work'
 import { Testimonials, type TestimonialItem } from '@/components/site/testimonials'
-import { StructuredData, compact } from '@/components/site/structured-data'
+import { StructuredData, compact, personId, personSchema } from '@/components/site/structured-data'
 import { canAcceptMessages } from '@/lib/contact'
 import { buildMetadata } from '@/lib/seo'
 import { getWritingThumbs } from '@/lib/writing-thumbs'
@@ -69,8 +69,10 @@ export default async function HomePage() {
   }
 
   // The statement carries the hero; the role sits in the eyebrow where it reads quickly
-  // without becoming the largest thing on the page.
-  const statement = identity.heroStatement ?? identity.tagline
+  // without becoming the largest thing on the page. The homepage fields come first so
+  // the homepage can be repositioned without rewriting the About page.
+  const statement = identity.homeHeadline ?? identity.heroStatement ?? identity.tagline
+  const intro = identity.homeIntro ?? identity.currentFocus
 
   // The image builder reads Sanity environment variables at module load, so it is only
   // imported once there is actually an avatar to build a URL for. That keeps the
@@ -118,8 +120,8 @@ export default async function HomePage() {
 
   const heroActions = (
     <>
-      <a href="#contact" className="btn min-w-40 justify-center" data-cue>
-        Get in touch
+      <a href="#selected-work" className="btn min-w-40 justify-center" data-cue>
+        Explore my work
       </a>
       <CalendlyButton
         url={process.env.NEXT_PUBLIC_CALENDLY_URL}
@@ -132,21 +134,23 @@ export default async function HomePage() {
     </>
   )
 
-  const personSchema = compact({
+  const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: identity.name,
-    url: absoluteUrl('/'),
-    jobTitle: identity.tagline,
-    description: identity.heroStatement,
-    email: identity.email ? `mailto:${identity.email}` : undefined,
-    address: identity.location,
-    sameAs: (identity.socialLinks ?? []).map((link) => link.url),
-  })
+    '@graph': [
+      compact({
+        '@type': 'WebSite',
+        '@id': absoluteUrl('/#website'),
+        url: absoluteUrl('/'),
+        name: identity.name,
+        publisher: { '@id': personId },
+      }),
+      personSchema(identity, { description: statement, image: avatarUrl }),
+    ],
+  }
 
   return (
     <>
-      <StructuredData data={personSchema} />
+      <StructuredData data={structuredData} />
       <SectionNav sections={homeSections} />
       <main id="main">
         {/*
@@ -190,9 +194,9 @@ export default async function HomePage() {
                   {statement}
                 </h1>
 
-                {identity.currentFocus ? (
+                {intro ? (
                   <p className="enter mt-8 max-w-reading text-lead text-ink-muted lg:mt-10" style={stagger(3)}>
-                    <MarkdownText text={identity.currentFocus} />
+                    <MarkdownText text={intro} />
                   </p>
                 ) : null}
 

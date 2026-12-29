@@ -15,6 +15,9 @@ type PageMeta = {
   /** The page's own short title, e.g. "Projects". The site name is appended here. */
   title?: string
   description?: string
+  /** Sharing-card copy, when it should differ from the title and description. */
+  ogTitle?: string
+  ogDescription?: string
   /** Absolute or root-relative image URL for sharing cards. */
   image?: string | null
   imageAlt?: string
@@ -39,6 +42,11 @@ export async function buildMetadata(
   // tab, search result and sharing card all carry the same title.
   const title = withSiteName(page.title, siteName) ?? defaults?.metaTitle ?? siteName
   const description = page.description ?? defaults?.metaDescription ?? identity?.heroStatement
+  // The site-wide share copy is written for the homepage, so a page with a title or
+  // description of its own never inherits it.
+  const siteShare = page.title || page.description ? undefined : defaults
+  const shareTitle = page.ogTitle ?? siteShare?.ogTitle ?? title
+  const shareDescription = page.ogDescription ?? siteShare?.ogDescription ?? description
   const canonical = absoluteUrl(page.path)
   // Pages without their own image share the site-wide one; with neither, the card is
   // simply text-only.
@@ -51,16 +59,16 @@ export async function buildMetadata(
     openGraph: {
       type: page.type ?? 'website',
       url: canonical,
-      ...(title ? { title } : {}),
-      ...(description ? { description } : {}),
+      ...(shareTitle ? { title: shareTitle } : {}),
+      ...(shareDescription ? { description: shareDescription } : {}),
       ...(siteName ? { siteName } : {}),
       ...(image ? { images: [{ url: image, ...(imageAlt ? { alt: imageAlt } : {}) }] } : {}),
       ...(page.publishedTime ? { publishedTime: page.publishedTime } : {}),
     },
     twitter: {
       card: image ? 'summary_large_image' : 'summary',
-      ...(title ? { title } : {}),
-      ...(description ? { description } : {}),
+      ...(shareTitle ? { title: shareTitle } : {}),
+      ...(shareDescription ? { description: shareDescription } : {}),
       ...(image ? { images: [{ url: image, ...(imageAlt ? { alt: imageAlt } : {}) }] } : {}),
     },
   }
