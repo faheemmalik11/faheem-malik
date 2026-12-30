@@ -29,9 +29,10 @@ export default defineType({
     defineField({
       name: 'tagline',
       title: 'One-line Summary',
-      type: 'string',
+      type: 'text',
+      rows: 3,
       description: 'Shown on the card before someone clicks in. Make it count.',
-      validation: (Rule) => Rule.max(140),
+      validation: (Rule) => Rule.max(500),
     }),
     defineField({
       name: 'coverImage',
