@@ -2,11 +2,10 @@
 
 import { useState } from 'react'
 
-import { Checks, DetailList, Meter, Note, toneText } from '../showcase/primitives'
+import { Checks, DetailList, Note, toneText } from '../showcase/primitives'
 import { Showcase } from '../showcase/showcase'
 import type { Mark, Row, Selection, ShowcaseConfig, Tone } from '../showcase/types'
 import {
-  CONFIDENCE_FLOOR,
   invoices,
   stages,
   stateCopy,
@@ -16,15 +15,16 @@ import {
   type MatchState,
 } from './data'
 
-type FieldKey = 'vendor' | 'number' | 'date' | 'total'
-const fieldKeys: FieldKey[] = ['vendor', 'number', 'date', 'total']
+type FieldKey = 'supplier' | 'number' | 'date' | 'total'
+const fieldKeys: FieldKey[] = ['supplier', 'number', 'date', 'total']
 
 const byInvoice = new Map(invoices.map((invoice) => [invoice.id, invoice]))
-const stateTone: Record<MatchState, Tone> = { matched: 'positive', review: 'warning', unmatched: 'muted' }
-const stateMark: Record<MatchState, Mark> = { matched: 'done', review: 'review', unmatched: 'open' }
+const stateTone: Record<MatchState, Tone> = { confirmed: 'positive', suggested: 'warning', allocated: 'accent', open: 'muted' }
+const stateMark: Record<MatchState, Mark> = { confirmed: 'done', suggested: 'review', allocated: 'done', open: 'open' }
 const stageIcons = { ingest: 'file', extract: 'sparkle', sync: 'bank', reconcile: 'check' } as const
 
-const lowestConfidence = (invoice: Invoice) => Math.min(...fieldKeys.map((key) => invoice[key].confidence))
+const flaggedFields = (invoice: Invoice) => fieldKeys.filter((key) => invoice[key].flagged)
+const isApproved = (invoice: Invoice) => invoice.approval.every((step) => step.pass === true)
 
 /** The invoice a selection belongs to. Rent and other non-invoice payments have none. */
 const invoiceOf = (selection: Selection) => byInvoice.get(selection.thread) ?? null
@@ -57,22 +57,22 @@ const reconciliationRows: Row[] = invoices.map((invoice) => ({
   thread: invoice.id,
   title: invoice.number.value,
   titleMono: true,
-  meta: invoice.total.value.replace('CHF ', ''),
+  meta: invoice.total.value.replace(' €', ''),
   status: { label: stateCopy[invoice.state].label, tone: stateTone[invoice.state] },
   mark: stateMark[invoice.state],
 }))
 
 export const immonetzStay: ShowcaseConfig = {
   description:
-    'An interactive illustration of the Immonetz and Stäy finance workflow with fictional sample records: invoices are ingested, their fields extracted, bank transactions synced, and payments reconciled against invoices.',
+    'An interactive illustration of the Immonetz and Stäy finance workflow with fictional sample records: invoices arrive, AI extracts and checks their data, each invoice is approved, bank transactions sync, and a person confirms or allocates each payment.',
   window: {
     title: 'immonetz.stay',
-    context: { label: 'Tenant', value: 'Haus Bergsicht' },
+    context: { label: 'Company', value: 'Bergsicht Immobilien GmbH' },
     status: { label: 'Healthy', tone: 'positive' },
   },
   theme: { accent: '#15605c' },
   intro:
-    'A file becomes a record, a payment arrives, and the two are matched. Choose a stage, an invoice or a payment.',
+    'An invoice is read, checked and approved, a payment arrives, and a person confirms the match. Choose a stage, an invoice or a payment.',
   stages: stages.map((stage) => ({ ...stage, icon: stageIcons[stage.id] })),
   initialFocus: 'inv-1',
   panels: [
@@ -85,24 +85,26 @@ export const immonetzStay: ShowcaseConfig = {
         return invoice ? (
           <DetailList
             items={[
-              { label: 'Source', value: `${invoice.source} · ${invoice.size}` },
-              { label: 'SHA-256', value: `${invoice.hash}…` },
+              { label: 'Source', value: invoice.source, mono: false },
+              { label: 'Received', value: invoice.received },
               {
-                label: 'Resends',
-                value: invoice.duplicatesSkipped ? `${invoice.duplicatesSkipped} duplicate skipped by hash` : 'None',
+                label: 'Duplicates',
+                value: invoice.duplicatesSkipped
+                  ? `${invoice.duplicatesSkipped} resent copy skipped, same supplier and number`
+                  : 'None found',
                 tone: invoice.duplicatesSkipped ? 'accent' : 'muted',
                 mono: false,
               },
             ]}
           />
         ) : (
-          <Note>Not an invoice. Rent arrives through the bank, not the inbox.</Note>
+          <Note>Not a supplier invoice. Rent arrives through the bank, not the inbox.</Note>
         )
       },
     },
     {
       stage: 'extract',
-      title: 'Extracted',
+      title: 'Extracted and approved',
       tag: 'AI',
       count: 4,
       view: (selection) => {
@@ -125,7 +127,7 @@ export const immonetzStay: ShowcaseConfig = {
               { label: 'Account', value: tx.account },
               invoice
                 ? { label: 'Invoice', value: invoice.number.value, tone: 'accent' }
-                : { label: 'Invoice', value: 'Rent received, not an invoice payment', tone: 'muted', mono: false },
+                : { label: 'Invoice', value: 'Incoming rent, no supplier invoice', tone: 'muted', mono: false },
             ]}
           />
         )
@@ -137,7 +139,13 @@ export const immonetzStay: ShowcaseConfig = {
       rows: reconciliationRows,
       detail: (selection) => {
         const invoice = invoiceOf(selection)
-        if (!invoice) return <Note>Payments without an invoice are left to the ledger they belong to.</Note>
+        if (!invoice)
+          return (
+            <Note>
+              Payments with no invoice stay on the open-items list until someone requests a receipt or marks them as
+              not needing one.
+            </Note>
+          )
         return (
           <>
             <Note lead={`${stateCopy[invoice.state].label}.`} tone={stateTone[invoice.state]}>
@@ -154,17 +162,22 @@ export const immonetzStay: ShowcaseConfig = {
   trace: (selection) => {
     const invoice = invoiceOf(selection) ?? invoices[0]
     const tx = transactions.find((item) => item.invoiceId === invoice.id)
-    const lowest = lowestConfidence(invoice)
-    const flagged = lowest < CONFIDENCE_FLOOR
+    const flagged = flaggedFields(invoice).length
+    const approvedInFull = isApproved(invoice)
     return {
       title: `Trace · ${invoice.number.value}`,
       events: [
-        { name: 'invoice.received', note: invoice.file, done: true },
         {
-          name: flagged ? 'extract.flagged' : 'extract.completed',
-          note: `${Math.round(lowest * 100)}% lowest`,
+          name: flagged ? 'extract.flagged' : 'extract.checked',
+          note: flagged ? `${flagged} field to check` : 'all checks passed',
           done: true,
           tone: flagged ? 'warning' : undefined,
+        },
+        {
+          name: approvedInFull ? 'approval.final' : 'approval.pending',
+          note: approvedInFull ? 'supervisor' : 'waiting for supervisor',
+          done: approvedInFull,
+          tone: approvedInFull ? undefined : 'warning',
         },
         {
           name: tx ? 'bank.payment' : 'bank.waiting',
@@ -172,9 +185,9 @@ export const immonetzStay: ShowcaseConfig = {
           done: Boolean(tx),
         },
         {
-          name: `reconcile.${invoice.state}`,
+          name: `match.${invoice.state}`,
           note: invoice.number.value,
-          done: invoice.state === 'matched',
+          done: invoice.state === 'confirmed' || invoice.state === 'allocated',
           tone: stateTone[invoice.state],
         },
       ],
@@ -184,8 +197,7 @@ export const immonetzStay: ShowcaseConfig = {
 
 function Extraction({ invoice }: { invoice: Invoice }) {
   const [hovered, setHovered] = useState<FieldKey | null>(null)
-  const flagged = fieldKeys.filter((key) => invoice[key].confidence < CONFIDENCE_FLOOR)
-  const lowest = lowestConfidence(invoice)
+  const flagged = flaggedFields(invoice)
 
   return (
     <div key={invoice.id} className="swap flex flex-1 flex-col gap-4 px-4 py-3.5 @xl:px-5">
@@ -193,11 +205,9 @@ function Extraction({ invoice }: { invoice: Invoice }) {
         <span className={toneText.positive}>✓ parsed</span>
         <span aria-hidden>·</span>
         {flagged.length ? (
-          <span className={toneText.warning}>
-            {flagged.length} field below {CONFIDENCE_FLOOR.toFixed(2)}
-          </span>
+          <span className={toneText.warning}>{flagged.length} field to check</span>
         ) : (
-          <span className={toneText.positive}>✓ all fields trusted</span>
+          <span className={toneText.positive}>✓ all fields clear</span>
         )}
       </p>
 
@@ -207,12 +217,10 @@ function Extraction({ invoice }: { invoice: Invoice }) {
         ))}
       </dl>
 
-      <Meter
-        label="Lowest confidence"
-        value={lowest}
-        threshold={CONFIDENCE_FLOOR}
-        display={`${Math.round(lowest * 100)}%`}
-      />
+      <div className="space-y-2">
+        <Checks items={invoice.validation} />
+        <Checks items={invoice.approval} />
+      </div>
 
       <DocumentSketch invoice={invoice} highlight={hovered} />
     </div>
@@ -220,7 +228,6 @@ function Extraction({ invoice }: { invoice: Invoice }) {
 }
 
 function FieldRow({ field, active, onHover }: { field: Field; active: boolean; onHover: () => void }) {
-  const low = field.confidence < CONFIDENCE_FLOOR
   return (
     <div
       onMouseEnter={onHover}
@@ -229,12 +236,11 @@ function FieldRow({ field, active, onHover }: { field: Field; active: boolean; o
       }`}
     >
       <dt className="text-caption text-ink-muted">{field.label}</dt>
-      <dd className={`truncate text-caption font-medium ${low ? toneText.warning : 'text-ink'}`}>{field.value}</dd>
-      <dd
-        className={`font-mono text-caption tabular-nums ${low ? toneText.warning : 'text-ink-muted'}`}
-        aria-label={`confidence ${Math.round(field.confidence * 100)} percent`}
-      >
-        {field.confidence.toFixed(2)}
+      <dd className={`truncate text-caption font-medium ${field.flagged ? toneText.warning : 'text-ink'}`}>
+        {field.value}
+      </dd>
+      <dd className={`font-mono text-caption ${field.flagged ? toneText.warning : toneText.positive}`}>
+        {field.flagged ? 'check' : '✓'}
       </dd>
     </div>
   )
@@ -251,7 +257,7 @@ function DocumentSketch({ invoice, highlight }: { invoice: Invoice; highlight: F
       aria-hidden
       className="mt-auto rounded-[3px] border border-line bg-window p-3 font-mono text-caption leading-tight text-ink-muted shadow-[0_6px_16px_-10px_rgba(26,25,23,0.25)]"
     >
-      <span className={`block truncate p-1 font-sans font-medium text-ink ${box('vendor')}`}>{invoice.vendor.value}</span>
+      <span className={`block truncate p-1 font-sans font-medium text-ink ${box('supplier')}`}>{invoice.supplier.value}</span>
       <div className="flex justify-between gap-2">
         <span className={`p-1 ${box('number')}`}>{invoice.number.value}</span>
         <span className={`p-1 ${box('date')}`}>{invoice.date.value}</span>

@@ -1,6 +1,6 @@
 // Fictional records for the Immonetz & Stäy illustration. None of this is client data.
-// They are invented to agree with each other: every amount, reference and date on an
-// invoice lines up with its bank transaction and with the reconciliation outcome.
+// They are invented to agree with each other: net plus VAT equals gross on every invoice,
+// and each amount, reference and date lines up with its bank transaction and match state.
 
 export type StageId = 'ingest' | 'extract' | 'sync' | 'reconcile'
 
@@ -15,56 +15,59 @@ export const stages: Stage[] = [
   {
     id: 'ingest',
     command: 'invoice.ingest',
-    summary: 'Email, upload or API',
+    summary: 'Email, Drive, upload, scan',
     detail:
-      'Invoices arrive per tenant by email, upload or API. Each file is hashed on arrival, so a PDF sent twice is stored once.',
+      'Invoices arrive by email, Google Drive, upload or scanned post. A resent copy with the same supplier and invoice number is caught before it becomes a second invoice.',
   },
   {
     id: 'extract',
     command: 'ai.extract',
-    summary: 'Fields with confidence',
+    summary: 'Read, checked, approved',
     detail:
-      'A model reads vendor, number, date and total. Every field keeps its own confidence, and anything under 0.90 goes to a person instead of the ledger.',
+      'AI reads the supplier, number, date and amounts. Accounting checks run on the result, uncertain fields are flagged, and the invoice passes its approval chain before it can be paid.',
   },
   {
     id: 'sync',
     command: 'bank.sync',
-    summary: 'Nightly, per account',
+    summary: 'Hourly, per account',
     detail:
-      "Transactions are pulled from each property's bank account overnight and de-duplicated by the bank's booking ID, so a re-run never doubles a payment.",
+      'Transactions sync every hour from each connected account. Each one carries a fingerprint, so a repeated sync never stores a payment twice.',
   },
   {
     id: 'reconcile',
     command: 'reconcile',
-    summary: 'Match, review, close',
+    summary: 'Score, confirm, allocate',
     detail:
-      'Payments are matched to invoices by amount, reference and date. Exact matches close themselves; near matches wait for review. Nothing is guessed.',
+      'Payments are scored against open invoices on amount, reference, IBAN and payee. A person confirms every match, and partial or split payments are allocated by hand.',
   },
 ]
 
-export type MatchState = 'matched' | 'review' | 'unmatched'
+export type MatchState = 'confirmed' | 'suggested' | 'allocated' | 'open'
 
-export type Field = { label: string; value: string; confidence: number }
+export type Field = { label: string; value: string; flagged?: boolean }
+
+export type Check = { label: string; pass: boolean | null }
 
 export type Invoice = {
   id: string
   file: string
   received: string
-  source: 'Email' | 'Upload' | 'API'
-  size: string
-  /** First characters of the file's SHA-256, the key that makes a resend harmless. */
-  hash: string
+  source: 'Email' | 'Drive' | 'Upload' | 'Scan'
+  /** Earlier copies with the same supplier and invoice number that were not imported again. */
   duplicatesSkipped: number
-  vendor: Field
+  supplier: Field
   number: Field
   date: Field
   total: Field
-  /** What the invoice bills for. The amounts add up to the total. */
+  /** Net lines plus the VAT line. The amounts add up to the gross total. */
   lines: Array<[description: string, amount: string]>
+  /** Accounting checks run on the extracted data. */
+  validation: Check[]
+  approval: Check[]
   transactionId: string | null
   state: MatchState
-  /** Why reconciliation reached its state, as the checks it ran. */
-  checks: Array<{ label: string; pass: boolean | null }>
+  /** Why reconciliation reached its state. */
+  checks: Check[]
 }
 
 export type Transaction = {
@@ -77,115 +80,129 @@ export type Transaction = {
   invoiceId: string | null
 }
 
-const field = (label: string, value: string, confidence: number): Field => ({
-  label,
-  value,
-  confidence,
-})
+const field = (label: string, value: string, flagged = false): Field => ({ label, value, flagged })
+
+const passed = (vatRate = 'VAT rate valid'): Check[] => [
+  { label: 'Net + VAT = gross', pass: true },
+  { label: vatRate, pass: true },
+  { label: 'Supplier IBAN valid', pass: true },
+  { label: 'Date not in the future', pass: true },
+]
+
+const approved: Check[] = [
+  { label: 'Approved by assistant', pass: true },
+  { label: 'Final approval by supervisor', pass: true },
+]
 
 export const invoices: Invoice[] = [
   {
     id: 'inv-1',
     file: 'elektro-mueller.pdf',
-    received: '09:14',
+    received: '12.08.2026',
     source: 'Email',
-    size: '184 KB',
-    hash: '9f2c41e07a',
     duplicatesSkipped: 0,
-    vendor: field('Vendor', 'Elektro Müller AG', 0.99),
-    number: field('Invoice', 'RE-45821', 0.99),
-    date: field('Date', '12.08.2026', 0.97),
-    total: field('Total', "CHF 1'240.50", 0.98),
-    lines: [['Material Verteilung','980.00'],['Arbeit 4.5 h','260.50']],
+    supplier: field('Supplier', 'Elektro Müller GmbH'),
+    number: field('Invoice', 'RE-45821'),
+    date: field('Date', '12.08.2026'),
+    total: field('Gross', '1.476,20 €'),
+    lines: [['Material Verteilung', '980,00'], ['Arbeit 4,5 h', '260,50'], ['USt. 19 %', '235,70']],
+    validation: passed(),
+    approval: approved,
     transactionId: 'tx-1',
-    state: 'matched',
+    state: 'confirmed',
     checks: [
       { label: 'Amount equal', pass: true },
       { label: 'Reference contains RE-45821', pass: true },
-      { label: 'Paid 1 day after invoice', pass: true },
+      { label: 'IBAN matches supplier', pass: true },
+      { label: 'Confirmed by J. Hoffmann', pass: true },
     ],
   },
   {
     id: 'inv-2',
     file: 'reinigung-brunner.pdf',
-    received: '08:47',
-    source: 'API',
-    size: '96 KB',
-    hash: '41b7d0c3e8',
+    received: '11.08.2026',
+    source: 'Drive',
     duplicatesSkipped: 0,
-    vendor: field('Vendor', 'Reinigung Brunner GmbH', 0.98),
-    number: field('Invoice', 'RB-77105', 0.96),
-    date: field('Date', '11.08.2026', 0.98),
-    total: field('Total', 'CHF 320.00', 0.99),
-    lines: [['Unterhaltsreinigung','280.00'],['Reinigungsmittel','40.00']],
+    supplier: field('Supplier', 'Reinigung Brunner GmbH'),
+    number: field('Invoice', 'RB-77105'),
+    date: field('Date', '11.08.2026'),
+    total: field('Gross', '380,80 €'),
+    lines: [['Unterhaltsreinigung', '280,00'], ['Reinigungsmittel', '40,00'], ['USt. 19 %', '60,80']],
+    validation: passed(),
+    approval: approved,
     transactionId: 'tx-2',
-    state: 'matched',
+    state: 'suggested',
     checks: [
       { label: 'Amount equal', pass: true },
       { label: 'Reference contains 77105', pass: true },
-      { label: 'Paid same day', pass: true },
+      { label: 'IBAN matches supplier', pass: true },
+      { label: 'Waiting for confirmation', pass: null },
     ],
   },
   {
     id: 'inv-3',
-    file: 'hauswartung-staey.pdf',
-    received: 'Aug 12',
+    file: 'hausmeister-weber.pdf',
+    received: '10.08.2026',
     source: 'Email',
-    size: '212 KB',
-    hash: 'c03e9a6b15',
     duplicatesSkipped: 1,
-    vendor: field('Vendor', 'Hauswartung Stäy', 0.97),
-    number: field('Invoice', 'HW-2026-031', 0.93),
-    date: field('Date', '10.08.2026', 0.96),
-    total: field('Total', "CHF 2'450.00", 0.99),
-    lines: [['Hauswartung August',"2'100.00"],['Winterdienst-Pauschale','350.00']],
+    supplier: field('Supplier', 'Hausmeisterdienst Weber'),
+    number: field('Invoice', 'HW-2026-031'),
+    date: field('Date', '10.08.2026'),
+    total: field('Gross', '2.915,50 €'),
+    lines: [['Hausmeisterdienst August', '2.100,00'], ['Winterdienst-Pauschale', '350,00'], ['USt. 19 %', '465,50']],
+    validation: passed(),
+    approval: approved,
     transactionId: 'tx-3',
-    state: 'review',
+    state: 'suggested',
     checks: [
       { label: 'Amount equal', pass: true },
       { label: 'Reference names no invoice', pass: false },
-      { label: 'Score 0.72, below 0.90 to close', pass: null },
+      { label: 'IBAN matches supplier', pass: true },
+      { label: 'Needs a closer look before confirming', pass: null },
     ],
   },
   {
     id: 'inv-4',
     file: 'gartenbau-fischer.pdf',
-    received: 'Aug 11',
+    received: '09.08.2026',
     source: 'Upload',
-    size: '138 KB',
-    hash: '7ad5f21c90',
     duplicatesSkipped: 0,
-    vendor: field('Vendor', 'Gartenbau Fischer', 0.98),
-    number: field('Invoice', 'GF-1129', 0.97),
-    date: field('Date', '09.08.2026', 0.95),
-    total: field('Total', 'CHF 612.40', 0.97),
-    lines: [['Rasen- und Heckenpflege','480.00'],['Grünabfuhr','132.40']],
+    supplier: field('Supplier', 'Gartenbau Fischer'),
+    number: field('Invoice', 'GF-1129'),
+    date: field('Date', '09.08.2026'),
+    total: field('Gross', '728,76 €'),
+    lines: [['Rasen- und Heckenpflege', '480,00'], ['Grünabfuhr', '132,40'], ['USt. 19 %', '116,36']],
+    validation: passed(),
+    approval: approved,
     transactionId: 'tx-4',
-    state: 'review',
+    state: 'allocated',
     checks: [
-      { label: 'Reference contains GF-1129', pass: true },
-      { label: 'Paid CHF 600.15, 2.0% less', pass: false },
-      { label: 'Within early-payment discount', pass: null },
+      { label: 'Paid 714,18 €, 2 % early-payment discount', pass: false },
+      { label: 'Allocated by hand to GF-1129', pass: true },
+      { label: 'Shortfall within tolerance, marked paid', pass: true },
     ],
   },
   {
     id: 'inv-5',
-    file: 'alpina-versicherung.pdf',
-    received: 'Aug 11',
-    source: 'Email',
-    size: '402 KB',
-    hash: 'e81b6c47d2',
+    file: 'aufzug-nord-scan.pdf',
+    received: '08.08.2026',
+    source: 'Scan',
     duplicatesSkipped: 0,
-    vendor: field('Vendor', 'Alpina Versicherung AG', 0.97),
-    number: field('Policy', 'POL-88213', 0.94),
-    date: field('Date', '05.08.2026', 0.81),
-    total: field('Total', "CHF 1'865.00", 0.96),
-    lines: [['Gebäudeversicherung',"1'700.00"],['Policengebühr','165.00']],
+    supplier: field('Supplier', 'Aufzug Service Nord GmbH'),
+    number: field('Invoice', 'AS-88213'),
+    date: field('Date', '05.08.2026', true),
+    total: field('Gross', '2.219,35 €'),
+    lines: [['Wartung Aufzug Q3', '1.700,00'], ['Anfahrt', '165,00'], ['USt. 19 %', '354,35']],
+    validation: passed(),
+    approval: [
+      { label: 'Approved by assistant', pass: true },
+      { label: 'Final approval by supervisor', pass: null },
+    ],
     transactionId: null,
-    state: 'unmatched',
+    state: 'open',
     checks: [
-      { label: 'No payment found in 30 days', pass: false },
-      { label: 'Due 04.09.2026, not yet late', pass: null },
+      { label: 'No payment yet', pass: null },
+      { label: 'Payment waits for final approval', pass: null },
     ],
   },
 ]
@@ -194,64 +211,65 @@ export const transactions: Transaction[] = [
   {
     id: 'tx-1',
     booked: '13.08.2026',
-    amount: "−1'240.50",
-    counterparty: 'Elektro Müller AG',
+    amount: '−1.476,20',
+    counterparty: 'Elektro Müller GmbH',
     reference: 'RE-45821 Elektro Mueller',
-    account: 'CH93 •••• 4021',
+    account: 'DE89 •••• 4021',
     invoiceId: 'inv-1',
   },
   {
     id: 'tx-2',
-    booked: '11.08.2026',
-    amount: '−320.00',
+    booked: '12.08.2026',
+    amount: '−380,80',
     counterparty: 'Reinigung Brunner GmbH',
     reference: 'Rechnung 77105',
-    account: 'CH93 •••• 4021',
+    account: 'DE89 •••• 4021',
     invoiceId: 'inv-2',
   },
   {
     id: 'tx-3',
-    booked: '10.08.2026',
-    amount: "−2'450.00",
-    counterparty: 'Hauswartung Stäy',
-    reference: 'Hauswartung August',
-    account: 'CH93 •••• 4021',
+    booked: '11.08.2026',
+    amount: '−2.915,50',
+    counterparty: 'Hausmeisterdienst Weber',
+    reference: 'Hausmeister August',
+    account: 'DE89 •••• 4021',
     invoiceId: 'inv-3',
   },
   {
     id: 'tx-4',
-    booked: '10.08.2026',
-    amount: '−600.15',
+    booked: '11.08.2026',
+    amount: '−714,18',
     counterparty: 'Gartenbau Fischer',
     reference: 'GF-1129 abzgl. 2% Skonto',
-    account: 'CH93 •••• 4021',
+    account: 'DE89 •••• 4021',
     invoiceId: 'inv-4',
   },
   {
     id: 'tx-5',
-    booked: '09.08.2026',
-    amount: "+2'150.00",
+    booked: '10.08.2026',
+    amount: '+2.150,00',
     counterparty: 'L. Keller',
     reference: 'Miete Wohnung 2.1',
-    account: 'CH93 •••• 4021',
+    account: 'DE89 •••• 4021',
     invoiceId: null,
   },
 ]
 
 export const stateCopy: Record<MatchState, { label: string; meaning: string }> = {
-  matched: {
-    label: 'Matched',
-    meaning: 'Amount and reference agree with one payment. Closed without anyone touching it.',
+  confirmed: {
+    label: 'Confirmed',
+    meaning: 'Someone with payment rights confirmed the match, so the invoice is marked paid.',
   },
-  review: {
-    label: 'Needs review',
-    meaning: 'A likely payment exists, but one check failed. A person confirms or rejects it.',
+  suggested: {
+    label: 'Suggested',
+    meaning: 'A likely payment was found. It waits for someone with payment rights to confirm or decline it.',
   },
-  unmatched: {
-    label: 'Unmatched',
-    meaning: 'No candidate payment yet. It stays open and is checked again after each sync.',
+  allocated: {
+    label: 'Allocated',
+    meaning: 'The amounts differ, so nothing was suggested. Finance allocated the payment by hand.',
+  },
+  open: {
+    label: 'Open',
+    meaning: 'No payment yet. It stays open and is checked again after each sync.',
   },
 }
-
-/** Confidence below this is flagged rather than written to the ledger. */
-export const CONFIDENCE_FLOOR = 0.9
