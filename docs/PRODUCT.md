@@ -50,8 +50,9 @@ Primary routes:
 -   `/`
 -   `/projects`
 -   `/projects/[slug]`
--   `/writing`
+-   `/blog` (`/writing` redirects here)
 -   `/posts/[slug]`
+-   `/talks` (noindex until talks are published)
 -   `/about`
 
 Navigation should stay quiet and exploratory. Start with:
@@ -137,7 +138,7 @@ Different kinds of writing may have different presentation. A long
 technical article does not need to look identical to a short external
 thought.
 
-The homepage shows a small curated or recent selection. `/writing` is
+The homepage shows a small curated or recent selection. `/blog` is
 the main browsing destination.
 
 **The thinking is the product, not the platform.**
@@ -325,7 +326,7 @@ Prefer simple human-readable URLs.
 Examples:
 
 -   `/projects/project-name`
--   `/writing`
+-   `/blog`
 -   `/posts/article-name`
 -   `/about`
 

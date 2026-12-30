@@ -10,7 +10,7 @@ export async function generateMetadata() {
   const identity = await getIdentity()
   return buildMetadata(
     {
-      path: '/writing',
+      path: '/blog',
       title: 'Blogs',
       description: 'Blog posts about building software, written here and on other sites.',
     },
@@ -18,7 +18,7 @@ export async function generateMetadata() {
   )
 }
 
-export default async function WritingPage() {
+export default async function BlogPage() {
   const items = await getWritingItems()
   const thumbs = await getWritingThumbs(items)
 

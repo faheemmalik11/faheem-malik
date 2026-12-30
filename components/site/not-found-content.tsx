@@ -6,7 +6,7 @@ import { Section } from '@/components/primitives/section'
 const destinations = [
   { href: '/', label: 'Home' },
   { href: '/projects', label: 'All projects' },
-  { href: '/writing', label: 'All blogs' },
+  { href: '/blog', label: 'All blogs' },
   { href: '/services', label: 'Services' },
   { href: '/about', label: 'About me' },
 ]

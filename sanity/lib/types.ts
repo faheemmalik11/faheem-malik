@@ -91,6 +91,20 @@ export type VideoMedia = {
   embedUrl?: string
   thumbnail?: SanityImage
   caption?: string
+  /** Minutes and seconds, e.g. "1:36". */
+  duration?: string
+  /** A date (YYYY-MM-DD): when the talk was given. */
+  deliveredAt?: string
+}
+
+/** A video in the /talks library, taken from the blog post that carries it. */
+export type Talk = {
+  _id: string
+  title: string
+  excerpt?: string
+  publishedAt: string
+  thumbnail?: SanityImage
+  video: VideoMedia
 }
 
 /** A quote shown in context, e.g. inside the project it refers to. */

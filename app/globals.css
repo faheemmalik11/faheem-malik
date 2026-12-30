@@ -243,6 +243,16 @@
   border-radius: 2px;
 }
 
+/* Round controls keep their shape when focused; the player's ring is white on dark. */
+.talk-expand:focus-visible {
+  border-radius: 9999px;
+}
+.theatre :focus-visible {
+  outline-color: #fff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 /* Restrained link treatment: underlines that sit away from the text, and a colour
    shift on hover rather than movement. */
 @utility link {
@@ -698,6 +708,304 @@
   .group\/play:hover .glass-play::after {
     opacity: 1;
     animation: spin-slow 8s linear infinite;
+  }
+
+  /* Two lines, the second fading out. Open, it grows to the full text where supported. */
+  .talk-summary {
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--color-ink-muted);
+    height: 2lh;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 50%, rgb(0 0 0 / 0.65) 72%, transparent 100%);
+    interpolate-size: allow-keywords;
+    transition: height 280ms var(--ease-out);
+  }
+  .talk-summary.is-open {
+    height: auto;
+    mask-image: none;
+  }
+  .talk-summary.fits {
+    mask-image: none;
+  }
+  .talk-expand {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 9999px;
+    color: var(--color-ink-muted);
+    transition:
+      color 150ms,
+      border-color 150ms;
+  }
+  .talk-expand:hover {
+    color: var(--color-ink);
+    border-color: var(--color-ink-subtle);
+  }
+
+  /*
+    Theatre: a frameless, always-dark layer over the whole viewport. The video is as large
+    as the screen allows while the control bar and the title still fit below it; the
+    description can scroll into view. Controls run edge to edge under the video, never
+    over it (YouTube forbids covering its player).
+  */
+  .theatre {
+    --theatre-x: clamp(1rem, 2.2vw, 2.5rem);
+    --theatre-top: 3.25rem;
+    --theatre-controls: 4.25rem;
+    --theatre-info: 10rem;
+    --theatre-accent: #a78bfa;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+    color: #fff;
+    background: #000;
+    opacity: 0;
+    transition:
+      opacity 240ms var(--ease-out),
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
+  }
+  .theatre[open] {
+    display: block;
+    opacity: 1;
+  }
+  .theatre::backdrop {
+    background: transparent;
+  }
+  @starting-style {
+    .theatre[open] {
+      opacity: 0;
+    }
+  }
+  .theatre-top {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: var(--theatre-top);
+    padding-inline: calc(var(--theatre-x) - 0.5rem);
+  }
+  .theatre-close {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: rgb(255 255 255 / 0.8);
+    transition: color 150ms;
+  }
+  .theatre-close:hover {
+    color: #fff;
+  }
+  .theatre-stage {
+    background: #000;
+  }
+  .theatre-video {
+    display: flex;
+    justify-content: center;
+    height: max(12rem, min(100vw * 9 / 16, 100dvh - var(--theatre-top) - var(--theatre-controls) - var(--theatre-info)));
+  }
+  .theatre-screen {
+    position: relative;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+  .theatre-screen iframe,
+  .theatre-screen video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: contain;
+  }
+  .theatre-stage:fullscreen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .theatre-stage:fullscreen .theatre-video {
+    height: calc(100dvh - var(--theatre-controls));
+  }
+  .theatre-controls {
+    min-height: var(--theatre-controls);
+    padding: 0.25rem var(--theatre-x) 0.5rem;
+  }
+  .theatre-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-inline: -0.5rem;
+  }
+  .theatre-button {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 6px;
+    color: rgb(255 255 255 / 0.9);
+    transition:
+      color 150ms,
+      background-color 150ms;
+  }
+  .theatre-button:hover {
+    color: #fff;
+    background: rgb(255 255 255 / 0.08);
+  }
+  .theatre-button[aria-pressed='true'] {
+    color: var(--theatre-accent);
+  }
+  .theatre-time {
+    padding-left: 0.5rem;
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .theatre-volume {
+    display: flex;
+    align-items: center;
+  }
+  .theatre-volume-range {
+    width: 0;
+    opacity: 0;
+    transition:
+      width 200ms var(--ease-out),
+      opacity 200ms;
+  }
+  .theatre-volume:hover .theatre-volume-range,
+  .theatre-volume:focus-within .theatre-volume-range {
+    width: 5rem;
+    opacity: 1;
+    margin-inline: 0.25rem 0.5rem;
+  }
+  /* Range inputs drawn as thin bars; --fill is the played or set share. */
+  .theatre-range {
+    --fill: 0%;
+    appearance: none;
+    height: 1.25rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .theatre-seek {
+    display: block;
+    width: 100%;
+  }
+  .theatre-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--theatre-accent) var(--fill), rgb(255 255 255 / 0.3) var(--fill));
+  }
+  .theatre-range::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--theatre-accent) var(--fill), rgb(255 255 255 / 0.3) var(--fill));
+  }
+  .theatre-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .theatre-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .theatre-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    z-index: 1;
+    min-width: 9rem;
+    padding: 0.375rem;
+    border-radius: 8px;
+    background: rgb(28 28 32 / 0.96);
+  }
+  .theatre-menu-label {
+    padding: 0.375rem 0.625rem;
+    font-size: var(--text-caption);
+    color: rgb(255 255 255 / 0.55);
+  }
+  .theatre-menu-item {
+    display: block;
+    width: 100%;
+    padding: 0.4375rem 0.625rem;
+    border-radius: 5px;
+    text-align: left;
+    font-size: var(--text-small);
+    color: rgb(255 255 255 / 0.9);
+  }
+  .theatre-menu-item:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .theatre-menu-item[aria-checked='true'] {
+    color: var(--theatre-accent);
+  }
+  .theatre-info {
+    max-width: 64rem;
+    padding: 0.75rem var(--theatre-x) 2.5rem;
+  }
+  .theatre-title {
+    font-size: var(--text-title);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-weight: 500;
+  }
+  .theatre .talk-summary {
+    max-width: 60ch;
+    font-size: var(--text-body);
+    color: rgb(255 255 255 / 0.82);
+  }
+  .talk-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding-block: 0.25rem;
+    font-size: var(--text-small);
+    color: rgb(255 255 255 / 0.85);
+    transition: color 150ms;
+  }
+  .talk-more:hover {
+    color: #fff;
+  }
+  /* Phone in landscape: the video takes the height; the title scrolls in below. */
+  @media (max-height: 30rem) {
+    .theatre {
+      --theatre-top: 2.75rem;
+      --theatre-info: 0rem;
+    }
+  }
+
+  /* The page behind stays where it was and does not scroll; the gutter stops a width jump. */
+  html:has(.theatre[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .talk-summary,
+    .theatre,
+    .theatre-volume-range {
+      transition: none;
+    }
   }
 
   /* Cards answer the pointer: a small lift, and a soft accent glow that follows it (see Sheen). */

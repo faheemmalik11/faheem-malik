@@ -7,6 +7,7 @@ import type {
   Service,
   SiteSettings,
   Skill,
+  Talk,
   Testimonial,
 } from '@/sanity/lib/types'
 
@@ -104,6 +105,14 @@ export async function getFeaturedWritingItems(limit = 3): Promise<WritingItem[]>
 
   const { getFeaturedWritingFeed } = await import('@/lib/writing')
   return getFeaturedWritingFeed(limit)
+}
+
+/** Fixtures have no talks; the page shows its empty state. */
+export async function getTalkItems(): Promise<Talk[]> {
+  if (useFixtures) return []
+
+  const { getTalks } = await import('@/sanity/lib/content')
+  return getTalks()
 }
 
 export async function getNativePost(slug: string): Promise<Post | null> {

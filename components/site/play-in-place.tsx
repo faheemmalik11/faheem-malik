@@ -31,8 +31,21 @@ function previewUrl(src: string) {
  * A video's thumbnail. Hovering it (with a fine pointer) plays a silent preview in place and
  * leaving puts the thumbnail back; choosing it opens the full player with sound and controls.
  * Touch and keyboard visitors get the chosen-to-play behaviour only.
+ *
+ * `onPlay` hands the chosen-to-play step to the caller instead, such as the Talks page's
+ * cinema player. It receives the button so focus can return there.
  */
-export function PlayInPlace({ source, title, thumbUrl }: { source: VideoSource; title: string; thumbUrl?: string }) {
+export function PlayInPlace({
+  source,
+  title,
+  thumbUrl,
+  onPlay,
+}: {
+  source: VideoSource
+  title: string
+  thumbUrl?: string
+  onPlay?: (trigger: HTMLButtonElement) => void
+}) {
   const [playing, setPlaying] = useState(false)
   const [previewing, setPreviewing] = useState(false)
   const [ready, setReady] = useState(false)
@@ -55,7 +68,11 @@ export function PlayInPlace({ source, title, thumbUrl }: { source: VideoSource; 
   return (
     <button
       type="button"
-      onClick={() => setPlaying(true)}
+      onClick={(event) => {
+        if (!onPlay) return setPlaying(true)
+        stopPreview()
+        onPlay(event.currentTarget)
+      }}
       onPointerEnter={startPreview}
       onPointerLeave={stopPreview}
       aria-label={`Play video: ${title}`}

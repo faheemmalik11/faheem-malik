@@ -16,7 +16,7 @@ import { absoluteUrl } from '@/lib/site-config'
  * is only set where the content records a real change.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticRoutes: MetadataRoute.Sitemap = ['/', '/projects', '/writing', '/services', '/about'].map(
+  const staticRoutes: MetadataRoute.Sitemap = ['/', '/projects', '/blog', '/services', '/about'].map(
     (path) => ({ url: absoluteUrl(path) }),
   )
 

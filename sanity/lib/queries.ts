@@ -169,12 +169,35 @@ export const featuredWritingQuery = defineQuery(/* groq */ `
 `)
 
 /**
- * The `/writing` collection. Includes externally-sourced entries so the original
+ * The `/blog` collection. Includes externally-sourced entries so the original
  * source is preserved; the application unifies presentation, not the query.
  */
 export const writingQuery = defineQuery(/* groq */ `
   *[_type == "post" && ${VISIBLE}] | ${POST_ORDER} {
     ${POST_CARD_FIELDS}
+  }
+`)
+
+/**
+ * The /talks library: blog posts with a playable video. Talk-specific fields (length,
+ * delivery date) live on the video; everything else is the post's own content.
+ */
+export const talksQuery = defineQuery(/* groq */ `
+  *[_type == "post" && ${VISIBLE} && (defined(video.embedUrl) || defined(video.videoFile.asset))]
+    | order(coalesce(video.deliveredAt, publishedAt) desc) {
+    _id,
+    title,
+    excerpt,
+    publishedAt,
+    "thumbnail": coalesce(video.thumbnail, coverImage),
+    video {
+      videoType,
+      "fileUrl": videoFile.asset->url,
+      embedUrl,
+      caption,
+      duration,
+      deliveredAt
+    }
   }
 `)
 

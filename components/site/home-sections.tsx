@@ -15,7 +15,7 @@ import type { JourneyEntry, SiteSettings } from '@/sanity/lib/types'
 
 /**
  * A short reading list with the work shown, not just named: each entry leads with its
- * thumbnail, which plays right here for videos. The full list lives at /writing.
+ * thumbnail, which plays right here for videos. The full list lives at /blog.
  */
 export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thumbs?: Record<string, string> }) {
   if (!items.length) return null
@@ -23,7 +23,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
   return (
     <Section tone="strong" spacing="compact" className="grain" aria-labelledby="home-writing">
       <Container width="wide">
-        <ChapterHead label="Blogs" id="home-writing" href="/writing" action="All blogs" />
+        <ChapterHead label="Blogs" id="home-writing" href="/blog" action="All blogs" />
         <ul className="mt-6 max-sm:[&>li:nth-child(n+3)]:hidden lg:mt-8">
           {items.map((item) => (
             <BlogEntry key={item.id} item={item} thumbUrl={thumbs[item.id]} />

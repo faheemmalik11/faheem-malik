@@ -158,7 +158,7 @@ async function mediumUsername(): Promise<string | null> {
   }
 }
 
-/** The unified `/writing` feed: Sanity writing plus Medium, newest first. */
+/** The unified `/blog` feed: Sanity writing plus Medium, newest first. */
 export async function getWritingFeed(): Promise<WritingItem[]> {
   const [posts, username] = await Promise.all([getWriting(), mediumUsername()])
   const externalItems = await externalWritingItems(username)

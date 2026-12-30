@@ -9,6 +9,7 @@ import {
   servicesQuery,
   siteSettingsQuery,
   skillsQuery,
+  talksQuery,
   testimonialsQuery,
   writingQuery,
 } from './queries'
@@ -21,6 +22,7 @@ import type {
   Service,
   SiteSettings,
   Skill,
+  Talk,
   Testimonial,
 } from './types'
 
@@ -80,6 +82,10 @@ export async function getFeaturedWriting(
 ): Promise<PostCard[]> {
   const posts = await sanityFetch<PostCard[]>(featuredWritingQuery)
   return posts.slice(0, limit)
+}
+
+export function getTalks(): Promise<Talk[]> {
+  return sanityFetch<Talk[]>(talksQuery)
 }
 
 export function getWriting(): Promise<PostCard[]> {

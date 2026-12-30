@@ -82,7 +82,7 @@ export default async function PostPage({ params }: Params) {
       <StructuredData data={schema} />
       <Section spacing="none" as="div" className="pt-8 pb-16 lg:pt-8 lg:pb-24">
         <Container width="text">
-          <ReturnLink href="/writing" label="All blogs" />
+          <ReturnLink href="/blog" label="All blogs" />
 
           <article className="mt-8 lg:mt-10">
             <header>
@@ -134,7 +134,7 @@ export default async function PostPage({ params }: Params) {
       {moreItems.length ? (
         <Section tone="strong" spacing="compact" className="grain" aria-labelledby="more-blogs">
           <Container width="wide">
-            <ChapterHead label="More blog posts" id="more-blogs" href="/writing" action="All blogs" />
+            <ChapterHead label="More blog posts" id="more-blogs" href="/blog" action="All blogs" />
             <ul className="mt-6 border-b border-line-strong max-sm:[&>li:nth-child(n+3)]:hidden lg:mt-8">
               {moreItems.map((item) => (
                 <BlogEntry key={item.id} item={item} thumbUrl={moreThumbs[item.id]} />
