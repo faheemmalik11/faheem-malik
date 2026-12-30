@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { Container } from '@/components/primitives/container'
@@ -11,7 +12,8 @@ import { ReturnLink } from '@/components/site/return-link'
 import { CoverImage, MediaFallback, Plate } from '@/components/site/project-media'
 import { ProjectVideo, resolveVideoSource } from '@/components/site/project-video'
 import { RichText } from '@/components/site/rich-text'
-import { StructuredData, compact } from '@/components/site/structured-data'
+import { StructuredData, compact, personRef } from '@/components/site/structured-data'
+import { slugify } from '@/lib/services'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site-config'
 import { getAllWork, getIdentity, getWorkBySlug, usingFixtures } from '@/lib/dev-content'
@@ -49,7 +51,7 @@ function yearOf(project: Project) {
 
 export default async function ProjectPage({ params }: Params) {
   const { slug } = await params
-  const project = await getWorkBySlug(slug)
+  const [project, identity] = await Promise.all([getWorkBySlug(slug), getIdentity()])
   if (!project) notFound()
 
   const year = yearOf(project)
@@ -115,7 +117,9 @@ export default async function ProjectPage({ params }: Params) {
     url: absoluteUrl(`/projects/${project.slug}`),
     abstract: project.tagline,
     dateCreated: project.completedAt,
+    dateModified: project.updatedAt,
     keywords: project.techStack,
+    creator: personRef(identity),
   })
 
   return (
@@ -211,6 +215,20 @@ export default async function ProjectPage({ params }: Params) {
                       <RichText value={section.body} className="mt-5" />
                     </section>
                   ))}
+                  {project.services?.length ? (
+                    <ul className="mt-14 space-y-2 border-t border-line pt-6 text-body">
+                      {project.services.map((service) => (
+                        <li key={service.title}>
+                          <Link
+                            href={`/services#service-${service.slug ?? slugify(service.title)}`}
+                            className="link font-medium"
+                          >
+                            See the {service.title} service
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
               ) : null}
             </div>

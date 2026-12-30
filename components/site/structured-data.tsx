@@ -43,14 +43,23 @@ export function personSchema(
     '@type': 'Person',
     '@id': personId,
     name: identity.name,
+    alternateName: identity.alternateName,
     url: absoluteUrl('/'),
     jobTitle: identity.tagline,
     description,
     image,
     email: identity.email ? `mailto:${identity.email}` : undefined,
     address: identity.location,
-    sameAs: (identity.socialLinks ?? []).map((link) => link.url),
+    sameAs: profileUrls(identity),
   })
+}
+
+/** Public profile URLs for `sameAs`: web links only, each listed once. */
+export function profileUrls(identity: SiteSettings) {
+  const urls = (identity.socialLinks ?? [])
+    .map((link) => link.url?.trim())
+    .filter((url): url is string => Boolean(url) && /^https?:\/\//.test(url))
+  return [...new Set(urls)]
 }
 
 /** A pointer to that Person, for authorship on every other page. */

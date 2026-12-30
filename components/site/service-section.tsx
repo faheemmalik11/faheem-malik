@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { MarkdownText } from '@/components/site/markdown-text'
 import { ServiceIcon } from '@/components/site/service-icon'
 import type { ServiceEntry } from '@/lib/services'
@@ -52,6 +54,13 @@ export function ServiceSection({ service }: { service: ServiceEntry }) {
           {paragraph}
         </p>
       ))}
+      {service.caseStudy ? (
+        <p className="mt-6 text-body">
+          <Link href={`/projects/${service.caseStudy.slug}`} className="link font-medium">
+            Read the {service.caseStudy.title} case study
+          </Link>
+        </p>
+      ) : null}
       {filled.length ? (
         <div className="mt-10 space-y-10">
           {filled.map((group) => (

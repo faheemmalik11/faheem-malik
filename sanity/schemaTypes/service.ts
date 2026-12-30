@@ -67,6 +67,13 @@ export default defineType({
       of: [{ type: 'servicePoint' }],
     }),
     defineField({
+      name: 'caseStudy',
+      title: 'Case Study',
+      type: 'reference',
+      to: [{ type: 'project' }],
+      description: 'A project that shows this service in practice. Both pages link to each other.',
+    }),
+    defineField({
       name: 'order',
       title: 'Display Order',
       type: 'number',

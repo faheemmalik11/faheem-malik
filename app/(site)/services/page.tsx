@@ -15,8 +15,9 @@ export async function generateMetadata() {
   return buildMetadata(
     {
       path: '/services',
-      title: 'Services',
-      description: 'Full-stack, backend, AI and architecture work for teams that need software built well.',
+      title: 'Software and Financial Automation Services',
+      description:
+        'Full-stack, backend and AI development, including financial automation for real estate businesses: invoice intake, bank reconciliation, approvals and DATEV.',
     },
     identity,
   )

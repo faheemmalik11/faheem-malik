@@ -13,19 +13,32 @@ import { skillIcons } from '@/lib/skill-icons'
 import { SkillsExplorer } from '@/components/site/skills-explorer'
 import { buildMetadata, shareImageUrl } from '@/lib/seo'
 import { getIdentity, getJourney, getSkillList, usingFixtures } from '@/lib/dev-content'
+import type { PortableTextBlock } from 'next-sanity'
+
 import type { JourneyEntry } from '@/sanity/lib/types'
 
 export async function generateMetadata() {
   const identity = await getIdentity()
+  const seo = identity?.aboutSeo
   return buildMetadata(
     {
       path: '/about',
-      title: 'About me',
-      description: identity?.heroStatement,
+      title: seo?.metaTitle ?? 'About me',
+      description: seo?.metaDescription ?? (identity ? openingParagraph(identity.bio) : undefined) ?? identity?.heroStatement,
+      ogTitle: seo?.ogTitle,
+      ogDescription: seo?.ogDescription,
       image: await shareImageUrl(identity?.avatar),
     },
     identity,
   )
+}
+
+/** The bio's first paragraph as plain text: what the page itself says first about the person. */
+function openingParagraph(bio?: PortableTextBlock[]) {
+  const first = bio?.find((block) => block._type === 'block')
+  const children = (first as { children?: Array<{ text?: string }> } | undefined)?.children
+  const text = children?.map((child) => child.text ?? '').join('').trim()
+  return text || undefined
 }
 
 const typeLabels: Record<string, string> = {
@@ -135,7 +148,10 @@ export default async function AboutPage() {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
     url: absoluteUrl('/about'),
-    mainEntity: personSchema(identity, { description: identity.heroStatement, image: avatarUrl }),
+    mainEntity: personSchema(identity, {
+      description: openingParagraph(identity.bio) ?? identity.heroStatement,
+      image: avatarUrl,
+    }),
   }
 
   return (

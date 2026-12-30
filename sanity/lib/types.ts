@@ -39,6 +39,7 @@ export type SocialLink = {
 
 export type SiteSettings = {
   name: string
+  alternateName?: string
   tagline: string
   heroStatement?: string
   homeHeadline?: string
@@ -58,6 +59,7 @@ export type SiteSettings = {
   socialLinks?: SocialLink[]
   mediumUsername?: string
   seo?: SeoMeta
+  aboutSeo?: SeoMeta
 }
 
 export type ProjectCard = {
@@ -71,6 +73,8 @@ export type ProjectCard = {
   isClientWork?: boolean
   completedAt?: string
   role?: string
+  /** When the published document last changed. */
+  updatedAt?: string
   noIndex?: boolean
 }
 
@@ -108,6 +112,8 @@ export type Project = ProjectCard & {
   video?: VideoMedia
   storySections?: StorySection[]
   testimonials?: ProjectTestimonial[]
+  /** Services that point at this project as their case study. */
+  services?: Array<{ title: string; slug?: string }>
   seo?: SeoMeta
 }
 
@@ -189,4 +195,5 @@ export type Service = {
   painPoints?: ServicePoint[]
   fixes?: ServicePoint[]
   risks?: ServicePoint[]
+  caseStudy?: { title: string; slug: string } | null
 }

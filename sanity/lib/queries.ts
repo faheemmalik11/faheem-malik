@@ -41,6 +41,7 @@ const PROJECT_CARD_FIELDS = /* groq */ `
   isClientWork,
   completedAt,
   role,
+  "updatedAt": _updatedAt,
   "noIndex": seo.noIndex == true
 `
 
@@ -78,6 +79,7 @@ const POST_ORDER = /* groq */ `order(publishedAt desc, _createdAt desc)`
 export const siteSettingsQuery = defineQuery(/* groq */ `
   *[_id == "siteSettings"][0] {
     name,
+    alternateName,
     tagline,
     heroStatement,
     homeHeadline,
@@ -100,7 +102,8 @@ export const siteSettingsQuery = defineQuery(/* groq */ `
       url
     },
     "mediumUsername": integrations.mediumUsername,
-    ${SEO_FIELDS}
+    ${SEO_FIELDS},
+    "aboutSeo": aboutSeo { metaTitle, metaDescription, ogTitle, ogDescription }
   }
 `)
 
@@ -149,6 +152,10 @@ export const projectBySlugQuery = defineQuery(/* groq */ `
       authorAvatar,
       content,
       sourcePlatform
+    },
+    "services": *[_type == "service" && ${VISIBLE} && caseStudy._ref == ^._id] | order(coalesce(order, ${ORDER_LAST}) asc) {
+      title,
+      "slug": slug.current
     },
     ${SEO_FIELDS}
   }
@@ -242,6 +249,7 @@ export const servicesQuery = defineQuery(/* groq */ `
     description,
     painPoints[] { title, text },
     fixes[] { title, text },
-    risks[] { title, text }
+    risks[] { title, text },
+    "caseStudy": select(caseStudy->isVisible == true => caseStudy->{ title, "slug": slug.current })
   }
 `)

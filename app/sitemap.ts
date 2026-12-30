@@ -8,36 +8,25 @@ import { absoluteUrl } from '@/lib/site-config'
  * deliberately excluded: those pages live on someone else's domain, and so is anything
  * its author marked noIndex.
  *
- * A Sanity failure must not produce a sitemap that silently claims the site has no
- * content, so content reads are isolated and the static routes are always listed.
+ * Content reads are allowed to throw. A Sanity outage then fails this regeneration and
+ * the last complete sitemap keeps being served, instead of a short one that tells
+ * crawlers most of the site has gone.
+ *
+ * Google ignores `priority` and `changeFrequency`, so they are left out. `lastModified`
+ * is only set where the content records a real change.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: absoluteUrl('/'), changeFrequency: 'monthly', priority: 1 },
-    { url: absoluteUrl('/projects'), changeFrequency: 'monthly', priority: 0.8 },
-    { url: absoluteUrl('/writing'), changeFrequency: 'weekly', priority: 0.8 },
-    { url: absoluteUrl('/services'), changeFrequency: 'monthly', priority: 0.8 },
-    { url: absoluteUrl('/about'), changeFrequency: 'yearly', priority: 0.6 },
-  ]
+  const staticRoutes: MetadataRoute.Sitemap = ['/', '/projects', '/writing', '/services', '/about'].map(
+    (path) => ({ url: absoluteUrl(path) }),
+  )
 
-  const [projects, writing] = await Promise.all([
-    getAllWork().catch((error) => {
-      console.error('[sitemap] could not list projects:', error)
-      return []
-    }),
-    getWritingItems().catch((error) => {
-      console.error('[sitemap] could not list writing:', error)
-      return []
-    }),
-  ])
+  const [projects, writing] = await Promise.all([getAllWork(), getWritingItems()])
 
   const projectRoutes: MetadataRoute.Sitemap = projects
     .filter((project) => !project.noIndex)
     .map((project) => ({
       url: absoluteUrl(`/projects/${project.slug}`),
-      lastModified: project.completedAt ? new Date(project.completedAt) : undefined,
-      changeFrequency: 'yearly',
-      priority: 0.7,
+      lastModified: project.updatedAt ? new Date(project.updatedAt) : undefined,
     }))
 
   const postRoutes: MetadataRoute.Sitemap = writing
@@ -45,8 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .map((item) => ({
       url: absoluteUrl(`/posts/${item.slug}`),
       lastModified: new Date(item.publishedAt),
-      changeFrequency: 'yearly',
-      priority: 0.6,
     }))
 
   return [...staticRoutes, ...projectRoutes, ...postRoutes]

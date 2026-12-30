@@ -15,6 +15,13 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'alternateName',
+      title: 'Other Name',
+      type: 'string',
+      description:
+        'Another name people search for, such as your full formal name. Search engines read it from the structured data; it is not shown on the page.',
+    }),
+    defineField({
       name: 'tagline',
       title: 'Tagline / Title',
       type: 'string',
@@ -243,6 +250,12 @@ export default defineType({
       name: 'seo',
       title: 'Default SEO',
       type: 'seoMeta',
+    }),
+    defineField({
+      name: 'aboutSeo',
+      title: 'About Page SEO',
+      type: 'seoMeta',
+      description: 'Title and descriptions for the About page. Leave empty to use the defaults.',
     }),
   ],
   preview: {

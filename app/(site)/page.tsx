@@ -142,9 +142,11 @@ export default async function HomePage() {
         '@id': absoluteUrl('/#website'),
         url: absoluteUrl('/'),
         name: identity.name,
+        alternateName: identity.alternateName,
         publisher: { '@id': personId },
       }),
-      personSchema(identity, { description: statement, image: avatarUrl }),
+      // The intro says what the work is; the headline alone is too broad to describe a person.
+      personSchema(identity, { description: intro ?? statement, image: avatarUrl }),
     ],
   }
 

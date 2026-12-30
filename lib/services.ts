@@ -3,7 +3,8 @@ import type { Service } from '@/sanity/lib/types'
 
 export type ServiceEntry = Omit<Service, 'slug'> & { slug: string; iconUrl: string | null }
 
-const slugify = (title: string) =>
+/** The fallback service anchor when a service has no slug of its own. */
+export const slugify = (title: string) =>
   title
     .toLowerCase()
     .replace(/&/g, ' and ')
