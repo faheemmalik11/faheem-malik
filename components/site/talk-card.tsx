@@ -3,7 +3,7 @@ import { resolveVideoSource } from '@/components/site/project-video'
 import { TalkSummary } from '@/components/site/talk-summary'
 import { TalkVideo } from '@/components/site/talk-video'
 import { formatWritingDateLong } from '@/components/site/writing-list'
-import { isoDuration } from '@/lib/talks'
+import { isoDuration, readableDuration } from '@/lib/talks'
 import type { Talk } from '@/sanity/lib/types'
 
 /**
@@ -27,7 +27,7 @@ export function TalkCard({ talk, thumbUrl }: { talk: Talk; thumbUrl?: string }) 
         />
       </div>
       <p className="meta mt-5 flex items-center justify-between gap-4">
-        {duration ? <time dateTime={isoDuration(duration)}>{duration}</time> : <span />}
+        {duration ? <time dateTime={isoDuration(duration)}>{readableDuration(duration)}</time> : <span />}
         <time dateTime={date.slice(0, 10)}>{formatWritingDateLong(date)}</time>
       </p>
       <h2 className="mt-1.5 max-w-[32ch] text-h3 font-medium text-ink">{talk.title}</h2>
