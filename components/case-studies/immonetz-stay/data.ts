@@ -90,8 +90,8 @@ const passed = (vatRate = 'VAT rate valid'): Check[] => [
 ]
 
 const approved: Check[] = [
-  { label: 'Approved by assistant', pass: true },
-  { label: 'Final approval by supervisor', pass: true },
+  { label: 'Assistant approved', pass: true },
+  { label: 'Supervisor approved', pass: true },
 ]
 
 export const invoices: Invoice[] = [
@@ -195,8 +195,8 @@ export const invoices: Invoice[] = [
     lines: [['Wartung Aufzug Q3', '1.700,00'], ['Anfahrt', '165,00'], ['USt. 19 %', '354,35']],
     validation: passed(),
     approval: [
-      { label: 'Approved by assistant', pass: true },
-      { label: 'Final approval by supervisor', pass: null },
+      { label: 'Assistant approved', pass: true },
+      { label: 'Supervisor approved', pass: null },
     ],
     transactionId: null,
     state: 'open',

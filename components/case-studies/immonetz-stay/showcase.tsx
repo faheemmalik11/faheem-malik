@@ -104,7 +104,7 @@ export const immonetzStay: ShowcaseConfig = {
     },
     {
       stage: 'extract',
-      title: 'Extracted and approved',
+      title: 'Extracted',
       tag: 'AI',
       count: 4,
       view: (selection) => {
@@ -201,13 +201,13 @@ function Extraction({ invoice }: { invoice: Invoice }) {
 
   return (
     <div key={invoice.id} className="swap flex flex-1 flex-col gap-4 px-4 py-3.5 @xl:px-5">
-      <p className="flex items-center gap-2 font-mono text-caption text-ink-muted">
+      <p className="flex flex-wrap items-center gap-x-2 font-mono text-caption whitespace-nowrap text-ink-muted">
         <span className={toneText.positive}>✓ parsed</span>
         <span aria-hidden>·</span>
         {flagged.length ? (
-          <span className={toneText.warning}>{flagged.length} field to check</span>
+          <span className={toneText.warning}>{flagged.length} to check</span>
         ) : (
-          <span className={toneText.positive}>✓ all fields clear</span>
+          <span className={toneText.positive}>all clear</span>
         )}
       </p>
 
