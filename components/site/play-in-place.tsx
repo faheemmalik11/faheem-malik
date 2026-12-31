@@ -39,11 +39,15 @@ export function PlayInPlace({
   source,
   title,
   thumbUrl,
+  sizes = '(min-width: 1024px) 28rem, 100vw',
+  className = '',
   onPlay,
 }: {
   source: VideoSource
   title: string
   thumbUrl?: string
+  sizes?: string
+  className?: string
   onPlay?: (trigger: HTMLButtonElement) => void
 }) {
   const [playing, setPlaying] = useState(false)
@@ -76,10 +80,10 @@ export function PlayInPlace({
       onPointerEnter={startPreview}
       onPointerLeave={stopPreview}
       aria-label={`Play video: ${title}`}
-      className="group/play player relative block aspect-video w-full overflow-hidden border border-line-strong bg-surface"
+      className={`group/play player relative isolate block aspect-video w-full overflow-hidden border border-line-strong bg-surface ${className}`.trim()}
     >
       {thumbUrl ? (
-        <CoverImage url={thumbUrl} alt={title} sizes="(min-width: 1024px) 28rem, 100vw" ratio="aspect-video" />
+        <CoverImage url={thumbUrl} alt={title} sizes={sizes} ratio="aspect-video" />
       ) : null}
 
       {previewing ? (

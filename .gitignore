@@ -49,3 +49,7 @@ next-env.d.ts
 /.wrangler
 cloudflare-env.d.ts
 .dev.vars*
+
+# claude code (personal settings and temporary worktrees stay local)
+.claude/settings.local.json
+.claude/worktrees/
