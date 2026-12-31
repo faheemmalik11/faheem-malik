@@ -23,7 +23,7 @@ export type { ContactFieldErrors, ContactInput, ContactState } from '@/lib/conta
 const FROM_ADDRESS = 'contact@faheemmalik.com'
 
 type EmailBinding = {
-  send(message: { to: string; from: string; replyTo: string; subject: string; text: string }): Promise<unknown>
+  send(message: { to: string; from: { email: string; name: string }; replyTo: string; subject: string; text: string }): Promise<unknown>
 }
 
 /** The send_email binding, absent under `next dev`, which runs outside the Worker. */
@@ -84,8 +84,9 @@ export async function sendContactMessage(
   input: ContactInput,
   to: string,
 ): Promise<{ ok: true; previewed: boolean } | { ok: false; reason: 'not-configured' | 'send-failed' }> {
-  // Line breaks would end the Subject header early.
-  const subject = `Portfolio enquiry from ${input.name.replace(/[\r\n]+/g, ' ')}`
+  // Line breaks would end the Subject and From headers early.
+  const name = input.name.replace(/[\r\n]+/g, ' ')
+  const subject = `Portfolio enquiry from ${name}`
   const text = `From: ${input.name} <${input.email}>\n\n${input.message}`
 
   if (isPreviewMode()) {
@@ -102,7 +103,8 @@ export async function sendContactMessage(
   try {
     await email.send({
       to,
-      from: FROM_ADDRESS,
+      // The inbox row shows who wrote, while the address stays the site's own.
+      from: { email: FROM_ADDRESS, name: `${name} via faheemmalik.com` },
       replyTo: input.email,
       subject,
       text,
