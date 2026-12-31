@@ -158,12 +158,15 @@ async function mediumUsername(): Promise<string | null> {
   }
 }
 
-/** The unified `/blog` feed: Sanity writing plus Medium, newest first. */
+/** The unified `/blog` feed: written Sanity posts plus Medium, newest first. */
 export async function getWritingFeed(): Promise<WritingItem[]> {
   const [posts, username] = await Promise.all([getWriting(), mediumUsername()])
   const externalItems = await externalWritingItems(username)
 
-  return mergeWriting(posts.map(normalizeSanityPost), externalItems)
+  // A post with a video is a talk: it is listed on /talks and nowhere else.
+  const written = posts.filter((post) => !post.hasVideo)
+
+  return mergeWriting(written.map(normalizeSanityPost), externalItems)
 }
 
 /** Homepage preview: editorially featured writing first, then most recent. */

@@ -62,7 +62,7 @@ export default defineType({
       title: 'Video',
       type: 'videoMedia',
       description:
-        'Optional. For a video-first post: the player sits under the title and the body below becomes the commentary. YouTube and Vimeo links play on the site. The thumbnail is shown beside the post on the Writing page.',
+        'Optional. Adding a video makes this post a talk: it is listed on the Talks page and not on the Blogs page. YouTube and Vimeo links play on the site.',
     }),
     defineField({
       name: 'body',
