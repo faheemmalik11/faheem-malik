@@ -182,30 +182,59 @@ export default async function HomePage() {
           <Container width="wide" className="relative">
             <div className="grid grid-cols-4 gap-x-6 lg:grid-cols-12 lg:gap-x-8">
               <div className="col-span-4 lg:col-span-8">
-                <p id="home-identity" className="label enter">
-                  {identity.tagline}
-                  {identity.location ? <span className="text-ink-muted"> · {identity.location}</span> : null}
-                </p>
+                {/*
+                  Below lg the portrait column is hidden, so the portrait, name and role form one
+                  lockup and the claim stays high. From lg the role sits above the name as an eyebrow.
+                  The role is written once: the section bar scrolls to it at every width.
+                */}
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-5 lg:flex lg:flex-col lg:items-start">
+                  <div className="enter crop row-span-2 lg:hidden">
+                    <figure className="relative size-24 overflow-hidden rounded-sm border border-line max-[22.5rem]:size-20 sm:size-32">
+                      {avatarUrl ? (
+                        <Image
+                          src={avatarUrl}
+                          alt={`${identity.name}`}
+                          fill
+                          sizes="(min-width: 1024px) 1px, (min-width: 640px) 128px, 96px"
+                          className="object-cover object-top"
+                          priority
+                        />
+                      ) : (
+                        <PortraitPlaceholder />
+                      )}
+                    </figure>
+                  </div>
 
-                {/* The warm voice. Smaller than the claim it introduces. */}
-                <p className="enter mt-7 font-serif text-display font-light italic text-ink lg:mt-9" style={stagger(1)}>
-                  <span className="relative inline-block">
-                    {identity.name}
-                    <svg
-                      aria-hidden
-                      className="sparkle drift-spin top-[-0.15em] -right-[0.55em] size-4 lg:size-5"
-                      viewBox="0 0 51 52"
-                      fill="none"
-                    >
-                      <path
-                        fill="currentColor"
-                        d="M51 52h-4v-4h4zm-4-4h-4v-4h4zm-4-4h-4v-4h4zm-4-4h-4v-4h4zm12-16v4H35v-4zm-35-8h-4v-4h4zm12 0h-4V0h4zm11 0h-4v-4h4zm-27-4H8V8h4zm31 0h-4V8h4zM8 8H4V4h4zm39 0h-4V4h4zM4 4H0V0h4zm47 0h-4V0h4z"
-                      />
-                    </svg>
-                  </span>
-                </p>
+                  {/* The warm voice. Smaller than the claim it introduces. */}
+                  <p className="enter self-end font-serif text-display font-light italic text-ink lg:mt-9 lg:self-start" style={stagger(1)}>
+                    <span className="relative inline-block">
+                      {identity.name}
+                        <svg
+                          aria-hidden
+                          className="sparkle drift-spin top-[-0.15em] -right-[0.55em] size-4 max-lg:hidden lg:size-5"
+                          viewBox="0 0 51 52"
+                          fill="none"
+                        >
+                          <path
+                            fill="currentColor"
+                            d="M51 52h-4v-4h4zm-4-4h-4v-4h4zm-4-4h-4v-4h4zm-4-4h-4v-4h4zm12-16v4H35v-4zm-35-8h-4v-4h4zm12 0h-4V0h4zm11 0h-4v-4h4zm-27-4H8V8h4zm31 0h-4V8h4zM8 8H4V4h4zm39 0h-4V4h4zM4 4H0V0h4zm47 0h-4V0h4z"
+                          />
+                        </svg>
+                    </span>
+                  </p>
 
-                <h1 className="enter mt-3 max-w-[16ch] text-hero font-medium text-ink lg:mt-4" style={stagger(2)}>
+                  <p id="home-identity" className="label enter mt-2 self-start max-lg:font-sans max-lg:text-small max-lg:tracking-normal max-lg:normal-case lg:order-first lg:mt-0">
+                    <span className="max-lg:text-ink">{identity.tagline}</span>
+                    {identity.location ? (
+                      <span className="text-ink-muted max-lg:block">
+                        <span className="max-lg:hidden"> · </span>
+                        {identity.location}
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+
+                <h1 className="enter mt-8 max-w-[16ch] text-hero font-medium text-ink lg:mt-4" style={stagger(2)}>
                   {statement}
                 </h1>
 
@@ -237,19 +266,18 @@ export default async function HomePage() {
               </div>
 
               {/*
-                Portrait. A wide crop on mobile where a tall one would push the words
-                off the screen, a tall crop on desktop where it has a column of its own.
-                Crop marks set it on the drawing rather than floating over it.
+                Portrait, from lg up, in a column of its own. Crop marks set it on the
+                drawing rather than floating over it.
               */}
               <div className="enter col-span-4 hidden lg:col-span-4 lg:col-start-9 lg:mt-16 lg:block" style={stagger(3)}>
                 <div className="crop drift">
-                  <figure className="relative aspect-[3/2] overflow-hidden rounded-sm border border-line sm:aspect-[16/9] lg:aspect-[3/4]">
+                  <figure className="relative aspect-[3/4] overflow-hidden rounded-sm border border-line">
                     {avatarUrl ? (
                       <Image
                         src={avatarUrl}
                         alt={`${identity.name}`}
                         fill
-                        sizes="(min-width: 1024px) 33vw, 100vw"
+                        sizes="(min-width: 1024px) 33vw, 1px"
                         className="object-cover"
                         priority
                       />
