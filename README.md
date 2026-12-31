@@ -50,10 +50,12 @@ NEXT_PUBLIC_CALENDLY_URL=
 
 Contact messages are sent through the Worker's Cloudflare Email Service binding
 (`EMAIL` in `wrangler.jsonc`) from contact@faheemmalik.com, with Reply-To set to the
-visitor. Under `next dev` there is no binding, so use `CONTACT_PREVIEW=log`. Spam
+visitor, to the inbox in the `CONTACT_TO_EMAIL` Worker variable (set in the Cloudflare
+dashboard, and a verified Email Routing destination). Under `next dev` there is no
+binding, so use `CONTACT_PREVIEW=log`. Spam
 protection is a honeypot field plus a Workers rate limit of three sends per IP a minute.
 
-Messages are sent to the email address in Sanity site settings, and scheduling uses the
+The email address shown on the site comes from Sanity site settings, and scheduling uses the
 Cal.com link stored there — neither is configured through the environment. Never commit
 real values; `.env*` is already ignored.
 

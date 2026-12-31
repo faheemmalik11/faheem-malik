@@ -71,10 +71,11 @@ export async function submitContact(
     }
   }
 
-  const identity = await getIdentity()
-  const recipient = identity?.email
+  // The inbox is a Worker variable, not the public address in site settings: Email Service
+  // only delivers to verified destinations, and the shown address is a routing alias.
+  const recipient = process.env.CONTACT_TO_EMAIL || (await getIdentity())?.email
   if (!recipient) {
-    console.error('[contact] no recipient address in site settings')
+    console.error('[contact] no recipient: set CONTACT_TO_EMAIL or the site settings email')
     return { status: 'error', message: 'The contact form is not available right now.', values: input }
   }
 
