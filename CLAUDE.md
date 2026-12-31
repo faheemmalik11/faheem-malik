@@ -46,6 +46,12 @@ Stop and ask only when a missing decision would materially change
 product behavior, scope, experience, design direction, or approved
 technology.
 
+## Writing Rule
+
+All writing for this site goes through the `faheem-homepage` and
+`no-ai-slop` skills. Invoke both before drafting or editing any copy,
+including case studies, showcase text, metadata and Sanity content.
+
 ## Context Rule
 
 **Read the smallest authoritative source needed for the current task.**
@@ -89,8 +95,13 @@ Use Conventional Commit-style messages such as:
 -   `feat(projects): add project detail page`
 -   `fix(nav): restore mobile focus state`
 
-Never add `Co-authored-by: Claude`, AI attribution, or generated-by
-metadata.
+These rules always apply, without being asked:
+
+-   Commit messages are a single line, with no body.
+-   Never add `Co-authored-by: Claude`, AI attribution, or generated-by
+    metadata.
+-   When told to push, push directly to `main`, without a task branch or
+    PR. Never push unprompted.
 
 The project owner handles GitHub PR creation/merging and other external
 GitHub actions unless explicitly requested otherwise.

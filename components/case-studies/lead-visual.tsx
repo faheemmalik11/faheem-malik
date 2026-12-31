@@ -5,6 +5,7 @@ import { MbeShowcase } from './mbe/showcase'
 import { OpenOnDoubleClick } from './open-on-double-click'
 import { ProFootballAcademyShowcase } from './pro-football-academy/showcase'
 import { ShowcaseFrame } from './showcase/showcase'
+import { VanOepenShowcase } from './van-oepen/showcase'
 
 // Case studies told as a working product instead of a cover image. Keyed by slug; the
 // Sanity cover still serves share images, and any project not listed keeps its cover.
@@ -12,6 +13,7 @@ const showcases: Record<string, () => ReactNode> = {
   'immonetz-stay': () => <ImmonetzStayShowcase />,
   'mbe-salestech-platform': () => <MbeShowcase />,
   'pro-football-academy': () => <ProFootballAcademyShowcase />,
+  'van-oepen': () => <VanOepenShowcase />,
 }
 
 /** The project page's lead visual, framed on the page. */
