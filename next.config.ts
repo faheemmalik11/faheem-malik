@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
       {
         source: '/:path*',
         headers: [
+          // Sent here because the zone's HSTS setting does not reach this Worker's responses.
+          { key: 'Strict-Transport-Security', value: 'max-age=15552000; includeSubDomains' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
