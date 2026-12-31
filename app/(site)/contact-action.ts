@@ -1,5 +1,8 @@
 'use server'
 
+import { getCloudflareContext } from '@opennextjs/cloudflare'
+import { headers } from 'next/headers'
+
 import { LIMITS, type ContactState } from '@/lib/contact-schema'
 import { sendContactMessage, validateContact } from '@/lib/contact'
 import { getIdentity } from '@/lib/dev-content'
@@ -8,6 +11,27 @@ import { getIdentity } from '@/lib/dev-content'
 function field(data: FormData, key: string, max: number) {
   const raw = data.get(key)
   return typeof raw === 'string' ? raw.trim().slice(0, max + 1) : ''
+}
+
+type RateLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> }
+
+/**
+ * Three sends per IP a minute, through the Workers rate limiting binding. Counts are kept
+ * per Cloudflare location, which is enough to stop an inbox flood. Local dev has no
+ * binding and no client IP, so it is not limited there.
+ */
+async function withinRateLimit() {
+  const ip = (await headers()).get('cf-connecting-ip')
+  if (!ip) return true
+  let limiter: RateLimiter | undefined
+  try {
+    limiter = (getCloudflareContext().env as { CONTACT_RATE_LIMITER?: RateLimiter }).CONTACT_RATE_LIMITER
+  } catch {
+    return true
+  }
+  if (!limiter) return true
+  const { success } = await limiter.limit({ key: ip })
+  return success
 }
 
 /**
@@ -36,14 +60,22 @@ export async function submitContact(
 
   const fieldErrors = validateContact(input)
   if (Object.keys(fieldErrors).length > 0) {
-    return { status: 'error', message: 'Please check the highlighted fields.', fieldErrors }
+    return { status: 'error', message: 'Please check the highlighted fields.', fieldErrors, values: input }
+  }
+
+  if (!(await withinRateLimit())) {
+    return {
+      status: 'error',
+      message: 'Several messages were sent from here in the last minute. Please wait a minute and send again.',
+      values: input,
+    }
   }
 
   const identity = await getIdentity()
   const recipient = identity?.email
   if (!recipient) {
     console.error('[contact] no recipient address in site settings')
-    return { status: 'error', message: 'The contact form is not available right now.' }
+    return { status: 'error', message: 'The contact form is not available right now.', values: input }
   }
 
   const result = await sendContactMessage(input, recipient)
@@ -54,6 +86,7 @@ export async function submitContact(
         result.reason === 'not-configured'
           ? 'The contact form is not available right now. Email works in the meantime.'
           : 'The message could not be sent. Please try again, or email directly.',
+      values: input,
     }
   }
 

@@ -15,4 +15,6 @@ export type ContactInput = { name: string; email: string; message: string }
 export type ContactState =
   | { status: 'idle' }
   | { status: 'success' }
-  | { status: 'error'; message: string; fieldErrors?: ContactFieldErrors }
+  // values come back with every error: React resets the form after an action, and the
+  // fields refill from them so nothing the visitor wrote is lost.
+  | { status: 'error'; message: string; fieldErrors?: ContactFieldErrors; values?: ContactInput }

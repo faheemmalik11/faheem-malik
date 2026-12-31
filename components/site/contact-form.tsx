@@ -74,6 +74,7 @@ export function ContactForm({ children }: { children?: React.ReactNode }) {
   const [state, formAction] = useActionState(submitContact, initialState)
   const base = useId()
   const errors = state.status === 'error' ? state.fieldErrors : undefined
+  const values = state.status === 'error' ? state.values : undefined
   const formRef = useRef<HTMLFormElement>(null)
   const messageRef = useRef<HTMLParagraphElement>(null)
   const successRef = useRef<HTMLDivElement>(null)
@@ -129,6 +130,7 @@ export function ContactForm({ children }: { children?: React.ReactNode }) {
               required
               autoComplete="name"
               maxLength={LIMITS.name}
+              defaultValue={values?.name}
               aria-invalid={invalid}
               aria-describedby={describedBy}
               className={inputClass}
@@ -145,6 +147,7 @@ export function ContactForm({ children }: { children?: React.ReactNode }) {
               required
               autoComplete="email"
               maxLength={LIMITS.email}
+              defaultValue={values?.email}
               aria-invalid={invalid}
               aria-describedby={describedBy}
               className={inputClass}
@@ -160,6 +163,7 @@ export function ContactForm({ children }: { children?: React.ReactNode }) {
               required
               rows={6}
               maxLength={LIMITS.message}
+              defaultValue={values?.message}
               aria-invalid={invalid}
               aria-describedby={describedBy}
               className={`${inputClass} min-h-40 flex-1 resize-y`}

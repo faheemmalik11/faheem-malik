@@ -47,6 +47,15 @@
 			"new_sqlite_classes": ["DOQueueHandler"]
 		}
 	],
+	"ratelimits": [
+		{
+			// Contact form: three sends per IP a minute (period must be 10 or 60 seconds).
+			// namespace_id only has to be unique within this Cloudflare account.
+			"name": "CONTACT_RATE_LIMITER",
+			"namespace_id": "1001",
+			"simple": { "limit": 3, "period": 60 }
+		}
+	],
 	"images": {
 		// next/image optimization for cdn.sanity.io images.
 		"binding": "IMAGES"
