@@ -360,18 +360,21 @@ request.
 Pull requests into `dev` and `main` run `.github/workflows/ci.yml`: typecheck, lint
 and build. CI never deploys.
 
-Every push to `main` runs `.github/workflows/deploy-production.yml`, which builds and
-deploys to the existing Vercel project with the Vercel CLI. Production changes only
-when that deployment succeeds. Nothing else deploys the website: `vercel.json` disables
-Vercel's own Git deployments, and `dev` and feature branches are never deployed.
+Every push to `main` runs `.github/workflows/deploy-production.yml`: typecheck, lint,
+an OpenNext build, then `npm run cf:deploy` to the `faheem-malik` Cloudflare Worker,
+served at faheemmalik.com. Production changes only when that deployment succeeds.
+Nothing else deploys the website, and `dev` and feature branches are never deployed.
 
-Production environment variables live in the Vercel project, not in the repository:
+The workflow needs two repository secrets, `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`. The public build values (`NEXT_PUBLIC_SANITY_PROJECT_ID`,
+`NEXT_PUBLIC_SANITY_DATASET` and `NEXT_PUBLIC_SITE_URL`) are set in the workflow itself.
 
--   `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` --- the same
-    project and dataset as the hosted Studio
--   `NEXT_PUBLIC_SITE_URL` --- the production origin
--   `CONTACT_TO_EMAIL` --- the inbox for contact messages, which must be
-    a verified Email Routing destination
+Bindings (incremental cache, revalidation queue, images, the contact rate limiter and
+the email sender) are declared in `wrangler.jsonc`. Runtime variables and secrets live
+on the Worker in the Cloudflare dashboard, not in the repository, and deploys keep them:
+
+-   `CONTACT_TO_EMAIL` --- the inbox for contact messages, which must be a verified
+    Email Routing destination
 
 `PORTFOLIO_FIXTURES` and `CONTACT_PREVIEW` must never be set in production.
 
