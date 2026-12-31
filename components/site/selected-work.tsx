@@ -90,7 +90,7 @@ function ProjectRow({ item, index }: { item: FeaturedItem; index: number }) {
                       url={coverUrl}
                       alt={project.coverImage?.alt ?? project.title}
                       sizes="(min-width: 1024px) 60vw, 100vw"
-                      ratio="absolute inset-0"
+                      ratio="h-full"
                     />
                   ) : null)}
               </div>
