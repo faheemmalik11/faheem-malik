@@ -370,8 +370,8 @@ Production environment variables live in the Vercel project, not in the reposito
 -   `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` --- the same
     project and dataset as the hosted Studio
 -   `NEXT_PUBLIC_SITE_URL` --- the production origin
--   `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` --- only when live contact delivery is
-    enabled
+-   `CONTACT_TO_EMAIL` --- the inbox for contact messages, which must be
+    a verified Email Routing destination
 
 `PORTFOLIO_FIXTURES` and `CONTACT_PREVIEW` must never be set in production.
 

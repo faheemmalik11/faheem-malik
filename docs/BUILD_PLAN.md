@@ -269,7 +269,7 @@ Complete the open-door ending and contact behavior.
 
 -   direct contact paths
 -   contact form
--   Resend integration
+-   email delivery through Cloudflare Email Service
 -   validation and failure states
 -   optional Cal.com scheduling
 -   relevant external profile links

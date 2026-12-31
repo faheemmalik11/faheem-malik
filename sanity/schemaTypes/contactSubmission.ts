@@ -1,8 +1,7 @@
 import { defineField, defineType } from 'sanity'
 
 // Written by the live site's contact-form API route via a Sanity write token.
-// You read these in Studio as a simple inbox. Consider also wiring Resend for email notifications
-// in addition to storing here, so you don't have to keep checking Studio.
+// You read these in Studio as a simple inbox.
 export default defineType({
   name: 'contactSubmission',
   title: 'Contact Submissions',
