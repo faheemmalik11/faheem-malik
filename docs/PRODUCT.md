@@ -34,9 +34,10 @@ The homepage follows this narrative:
 
 1.  Identity
 2.  Selected Work
-3.  Writing
-4.  Journey / Background
-5.  Connection
+3.  Talks
+4.  Writing
+5.  Journey / Background
+6.  Connection
 
 The homepage is an editorial overview, not a database dump.
 

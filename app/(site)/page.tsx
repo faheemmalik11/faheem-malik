@@ -2,7 +2,7 @@ import Image from 'next/image'
 import type { CSSProperties } from 'react'
 
 import { PortraitPlaceholder } from '@/components/site/portrait-placeholder'
-import { HomeConnection, HomeJourney, HomeWriting } from '@/components/site/home-sections'
+import { HomeConnection, HomeJourney, HomeTalks, HomeWriting } from '@/components/site/home-sections'
 import { SelectedWork, type FeaturedItem } from '@/components/site/selected-work'
 import { Testimonials, type TestimonialItem } from '@/components/site/testimonials'
 import { StructuredData, compact, personId, personSchema } from '@/components/site/structured-data'
@@ -18,6 +18,7 @@ import {
   getFeaturedWritingItems,
   getIdentity,
   getJourney,
+  getTalkItems,
   getTestimonialList,
   usingFixtures,
 } from '@/lib/dev-content'
@@ -42,18 +43,20 @@ const homeSections: NavSection[] = [
   { id: 'home-identity', label: 'Intro' },
   { id: 'selected-work', label: 'Selected projects' },
   { id: 'home-testimonials', label: 'Testimonials' },
+  { id: 'home-talks', label: 'Talks' },
   { id: 'home-writing', label: 'Blogs' },
   { id: 'home-journey', label: 'Career' },
   { id: 'home-connection', label: 'Contact' },
 ]
 
 export default async function HomePage() {
-  const [identity, featured, writing, journey, testimonials] = await Promise.all([
+  const [identity, featured, writing, journey, testimonials, allTalks] = await Promise.all([
     getIdentity(),
     getFeaturedWork(),
     getFeaturedWritingItems(),
     getJourney(),
     getTestimonialList(),
+    getTalkItems(),
   ])
 
   // An unpublished singleton is a configuration state, not content. Say so plainly
@@ -115,6 +118,16 @@ export default async function HomePage() {
   }
 
   const writingThumbs = await getWritingThumbs(writing)
+
+  const talks = allTalks.slice(0, 3)
+  const talkThumbs: Record<string, string> = {}
+  if (talks.some((talk) => talk.thumbnail)) {
+    const { urlForImage } = await import('@/sanity/lib/image')
+    for (const talk of talks) {
+      const url = talk.thumbnail ? urlForImage(talk.thumbnail)?.width(960).url() : null
+      if (url) talkThumbs[talk._id] = url
+    }
+  }
 
   const stats = identity.stats ?? []
 
@@ -256,6 +269,7 @@ export default async function HomePage() {
         <StatsBand stats={stats} />
         <SelectedWork items={items} />
         <Testimonials items={testimonialItems} />
+        <HomeTalks talks={talks} thumbs={talkThumbs} />
         <HomeWriting items={writing} thumbs={writingThumbs} />
         <HomeJourney identity={identity} entries={journey} />
         <HomeConnection identity={identity} canSendMessages={canAcceptMessages(identity.email)} />

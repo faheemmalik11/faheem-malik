@@ -8,10 +8,30 @@ import { ContactForm } from '@/components/site/contact-form'
 import { RichText } from '@/components/site/rich-text'
 import { PlatformIcon } from '@/components/site/platform-icon'
 import { BlogEntry } from '@/components/site/blog-entry'
+import { CinemaPlayer } from '@/components/site/cinema-player'
+import { TalkCard } from '@/components/site/talk-card'
 import { socialLinkLabel } from '@/lib/social'
 import type { WritingItem } from '@/lib/writing'
-import type { JourneyEntry, SiteSettings } from '@/sanity/lib/types'
+import type { JourneyEntry, SiteSettings, Talk } from '@/sanity/lib/types'
 
+/** The newest talks in one row, in the order /talks lists them. */
+export function HomeTalks({ talks, thumbs = {} }: { talks: Talk[]; thumbs?: Record<string, string> }) {
+  if (!talks.length) return null
+
+  return (
+    <Section tone="surface" spacing="compact" className="grain" aria-labelledby="home-talks">
+      <Container width="wide">
+        <ChapterHead label="Talks" id="home-talks" href="/talks" action="All talks" />
+        <ul className="mt-6 grid gap-x-8 md:grid-cols-3 lg:mt-8 [&>li]:pb-8 md:[&>li]:pb-0">
+          {talks.map((talk) => (
+            <TalkCard key={talk._id} talk={talk} thumbUrl={thumbs[talk._id]} heading="h3" />
+          ))}
+        </ul>
+      </Container>
+      <CinemaPlayer />
+    </Section>
+  )
+}
 
 /**
  * A short reading list with the work shown, not just named: each entry leads with its
@@ -24,7 +44,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
     <Section tone="strong" spacing="compact" className="grain" aria-labelledby="home-writing">
       <Container width="wide">
         <ChapterHead label="Blogs" id="home-writing" href="/blog" action="All blogs" />
-        <ul className="mt-6 max-sm:[&>li:nth-child(n+3)]:hidden lg:mt-8">
+        <ul className="mt-6 lg:mt-8">
           {items.map((item) => (
             <BlogEntry key={item.id} item={item} thumbUrl={thumbs[item.id]} />
           ))}

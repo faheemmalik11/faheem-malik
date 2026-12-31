@@ -64,7 +64,15 @@ export function FeaturedTalk({ talk, thumbUrl }: { talk: Talk; thumbUrl?: string
  * One talk. Its four parts sit on the grid's shared rows (subgrid), so the details,
  * titles and descriptions line up across a row without fixed heights.
  */
-export function TalkCard({ talk, thumbUrl }: { talk: Talk; thumbUrl?: string }) {
+export function TalkCard({
+  talk,
+  thumbUrl,
+  heading: Heading = 'h2',
+}: {
+  talk: Talk
+  thumbUrl?: string
+  heading?: 'h2' | 'h3'
+}) {
   const source = resolveVideoSource(talk.video)
   if (!source) return null
   const duration = talk.video.duration
@@ -83,7 +91,7 @@ export function TalkCard({ talk, thumbUrl }: { talk: Talk; thumbUrl?: string }) 
         {duration ? <Length duration={duration} /> : <span />}
         <TalkDate talk={talk} />
       </p>
-      <h2 className="mt-1.5 max-w-[32ch] text-h3 font-medium text-ink">{talk.title}</h2>
+      <Heading className="mt-1.5 max-w-[32ch] text-h3 font-medium text-ink">{talk.title}</Heading>
       <div className="mt-2 max-w-[60ch]">
         {talk.excerpt ? (
           <TalkSummary>
