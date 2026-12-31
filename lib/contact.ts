@@ -2,13 +2,14 @@
  * Contact form validation and delivery.
  *
  * Server-only by construction: this module is imported solely by a `'use server'`
- * action, reads credentials from the server environment, and refuses to run in a
- * browser. Resend is called through its documented HTTP endpoint rather than its SDK —
- * one request does not justify a dependency.
+ * action and refuses to run in a browser. Messages go out through the Worker's
+ * Cloudflare Email Service binding, so there is no API key to manage.
  */
 if (typeof window !== 'undefined') {
   throw new Error('lib/contact.ts is server-only and must not be imported by client code')
 }
+
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 
 import {
   LIMITS,
@@ -18,8 +19,21 @@ import {
 
 export type { ContactFieldErrors, ContactInput, ContactState } from '@/lib/contact-schema'
 
-const RESEND_ENDPOINT = 'https://api.resend.com/emails'
-const SEND_TIMEOUT_MS = 10_000
+// Must stay in step with allowed_sender_addresses in wrangler.jsonc.
+const FROM_ADDRESS = 'contact@faheemmalik.com'
+
+type EmailBinding = {
+  send(message: { to: string; from: string; replyTo: string; subject: string; text: string }): Promise<unknown>
+}
+
+/** The send_email binding, absent under `next dev`, which runs outside the Worker. */
+function emailBinding() {
+  try {
+    return (getCloudflareContext().env as { EMAIL?: EmailBinding }).EMAIL
+  } catch {
+    return undefined
+  }
+}
 
 // Deliberately permissive: the only real test of an address is sending to it, and a
 // strict pattern rejects valid addresses.
@@ -43,10 +57,6 @@ export function validateContact(input: ContactInput): ContactFieldErrors {
   return errors
 }
 
-export function isContactConfigured() {
-  return Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL)
-}
-
 // Preview can never apply to a production build (Vercel previews included), so a stray
 // CONTACT_PREVIEW there cannot turn a dropped message into a "sent" confirmation.
 function isPreviewMode() {
@@ -54,10 +64,9 @@ function isPreviewMode() {
 }
 
 /**
- * True when the form should be offered at all. Deliberately independent of the Resend
- * settings: the home page is prerendered at build time, where the runtime-only secret is
- * absent, so checking it here would bake a missing form into the cached page. Sending
- * checks the settings per request and falls back to the email address if they are unset.
+ * True when the form should be offered at all. Deliberately independent of the email
+ * binding: the home page is prerendered at build time, outside the Worker, so checking
+ * it here would bake a missing form into the cached page. Sending checks per request.
  */
 export function canAcceptMessages(recipient?: string) {
   return Boolean(recipient)
@@ -75,7 +84,8 @@ export async function sendContactMessage(
   input: ContactInput,
   to: string,
 ): Promise<{ ok: true; previewed: boolean } | { ok: false; reason: 'not-configured' | 'send-failed' }> {
-  const subject = `Portfolio enquiry from ${input.name}`
+  // Line breaks would end the Subject header early.
+  const subject = `Portfolio enquiry from ${input.name.replace(/[\r\n]+/g, ' ')}`
   const text = `From: ${input.name} <${input.email}>\n\n${input.message}`
 
   if (isPreviewMode()) {
@@ -83,37 +93,24 @@ export async function sendContactMessage(
     return { ok: true, previewed: true }
   }
 
-  if (!isContactConfigured()) {
-    console.error('[contact] RESEND_API_KEY or CONTACT_FROM_EMAIL is not set')
+  const email = emailBinding()
+  if (!email) {
+    console.error('[contact] the EMAIL send_email binding is not available')
     return { ok: false, reason: 'not-configured' }
   }
 
   try {
-    const response = await fetch(RESEND_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: process.env.CONTACT_FROM_EMAIL,
-        to: [to],
-        reply_to: input.email,
-        subject,
-        text,
-      }),
-      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-      cache: 'no-store',
+    await email.send({
+      to,
+      from: FROM_ADDRESS,
+      replyTo: input.email,
+      subject,
+      text,
     })
-
-    if (!response.ok) {
-      console.error(`[contact] Resend returned ${response.status}: ${await response.text()}`)
-      return { ok: false, reason: 'send-failed' }
-    }
-
     return { ok: true, previewed: false }
   } catch (error) {
-    console.error('[contact] could not reach Resend:', error)
+    // Email Service errors carry a code, e.g. E_SENDER_DOMAIN_NOT_AVAILABLE.
+    console.error('[contact] send failed:', (error as { code?: string }).code ?? error)
     return { ok: false, reason: 'send-failed' }
   }
 }

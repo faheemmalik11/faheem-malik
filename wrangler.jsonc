@@ -56,6 +56,14 @@
 			"simple": { "limit": 3, "period": 60 }
 		}
 	],
+	"send_email": [
+		{
+			// Contact form delivery. The recipient comes from Sanity site settings at runtime;
+			// on the Free plan it must be a verified destination address.
+			"name": "EMAIL",
+			"allowed_sender_addresses": ["contact@faheemmalik.com"]
+		}
+	],
 	"images": {
 		// next/image optimization for cdn.sanity.io images.
 		"binding": "IMAGES"

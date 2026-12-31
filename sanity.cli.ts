@@ -4,8 +4,8 @@ import {apiVersion, dataset, projectId} from './sanity/env'
 
 /**
  * Config for the Sanity CLI (`npx sanity ...`), e.g. `sanity schema deploy`, and for the
- * hosted Studio (`npm run studio:deploy`) — the same sanity.config.ts the Next.js app
- * embeds at /studio, built by Sanity and served from the root of its own domain.
+ * hosted Studio (`npm run studio:deploy`), built by Sanity from sanity.config.ts and
+ * served from the root of its own domain.
  * The CLI loads .env.local automatically, so the NEXT_PUBLIC_* values resolve here.
  */
 export default defineCliConfig({
@@ -23,7 +23,6 @@ export default defineCliConfig({
       'process.env.NEXT_PUBLIC_SANITY_PROJECT_ID': JSON.stringify(projectId),
       'process.env.NEXT_PUBLIC_SANITY_DATASET': JSON.stringify(dataset),
       'process.env.NEXT_PUBLIC_SANITY_API_VERSION': JSON.stringify(apiVersion),
-      'process.env.SANITY_STUDIO_BASEPATH': JSON.stringify('/'),
     },
   }),
 })

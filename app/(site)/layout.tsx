@@ -15,10 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     : {}
 }
 
-/**
- * Chrome for the public site. Kept in a route group so it never wraps /studio, which
- * renders Sanity's own full-screen application.
- */
+/** Chrome for the public site. */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const identity = await getIdentity()
 

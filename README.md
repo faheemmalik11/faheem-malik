@@ -8,8 +8,8 @@ freelance sales site, résumé clone, or SaaS landing page.
 -   Next.js 16 (App Router) + React 19
 -   TypeScript
 -   Tailwind CSS 4
--   Sanity (embedded Studio at `/studio`)
--   Deployment target: Vercel
+-   Sanity (hosted Studio)
+-   Deployment target: Cloudflare Workers
 
 ## Documentation
 
@@ -39,12 +39,6 @@ NEXT_PUBLIC_SANITY_DATASET=
 # Defaults to http://localhost:3000; set this in production.
 NEXT_PUBLIC_SITE_URL=
 
-# Contact form delivery, read at request time (a runtime secret on Cloudflare, never
-# a build variable). Without both, the form still shows but a submission explains that
-# it cannot be sent and points to the email address in the Connection section.
-RESEND_API_KEY=
-CONTACT_FROM_EMAIL=
-
 # Calendly scheduling link (e.g. https://calendly.com/your-name/intro). Without it,
 # every call button, including the one in the header, is hidden.
 NEXT_PUBLIC_CALENDLY_URL=
@@ -54,9 +48,10 @@ NEXT_PUBLIC_CALENDLY_URL=
 # CONTACT_PREVIEW=log
 ```
 
-Spam protection in code is a honeypot field only. If the form attracts abuse, add a
-rate limit for the contact action at the hosting layer (e.g. a Vercel Firewall rule)
-rather than in the application.
+Contact messages are sent through the Worker's Cloudflare Email Service binding
+(`EMAIL` in `wrangler.jsonc`) from contact@faheemmalik.com, with Reply-To set to the
+visitor. Under `next dev` there is no binding, so use `CONTACT_PREVIEW=log`. Spam
+protection is a honeypot field plus a Workers rate limit of three sends per IP a minute.
 
 Messages are sent to the email address in Sanity site settings, and scheduling uses the
 Cal.com link stored there — neither is configured through the environment. Never commit
@@ -64,7 +59,7 @@ real values; `.env*` is already ignored.
 
 ```bash
 npm install
-npm run dev     # dev server at http://localhost:3000 (Studio at /studio)
+npm run dev     # dev server at http://localhost:3000
 npm run build   # production build
 npm run start   # serve a production build
 npm run lint    # eslint
@@ -84,9 +79,9 @@ invented content.
 
 ## Hosted Studio
 
-The same Studio config (`sanity.config.ts`, schemas in `sanity/schemaTypes`) is embedded
-at `/studio` and deployed on Sanity's hosting at https://faheem-portfolio.sanity.studio.
-Both, and the website, use the project and dataset from `.env.local`.
+The Studio config (`sanity.config.ts`, schemas in `sanity/schemaTypes`) is deployed on
+Sanity's hosting at https://faheem-portfolio.sanity.studio. It and the website use the
+project and dataset from `.env.local`.
 
 ```bash
 npx sanity login        # once per machine
