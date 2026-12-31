@@ -73,7 +73,10 @@ export function getProjects(): Promise<ProjectCard[]> {
 }
 
 /** Returns null when no visible project matches the slug, so routes can 404. */
-export function getProjectBySlug(slug: string): Promise<Project | null> {
+export async function getProjectBySlug(slug: string): Promise<Project | null> {
+  // Checked against the cached list first, so each made-up URL doesn't add its own cache entry.
+  const projects = await getProjects()
+  if (!projects.some((project) => project.slug === slug)) return null
   return sanityFetch<Project | null>(projectBySlugQuery, { slug })
 }
 
@@ -93,7 +96,10 @@ export function getWriting(): Promise<PostCard[]> {
 }
 
 /** Returns null when no visible native post matches the slug, so routes can 404. */
-export function getNativePostBySlug(slug: string): Promise<Post | null> {
+export async function getNativePostBySlug(slug: string): Promise<Post | null> {
+  // Checked against the cached list first, so each made-up URL doesn't add its own cache entry.
+  const posts = await getWriting()
+  if (!posts.some((post) => post.source === 'native' && post.slug === slug)) return null
   return sanityFetch<Post | null>(nativePostBySlugQuery, { slug })
 }
 
