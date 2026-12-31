@@ -21,7 +21,7 @@ export function MobileMenu({ children }: { children?: ReactNode }) {
   }, [open])
 
   return (
-    <div className="sm:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         aria-expanded={open}

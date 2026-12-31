@@ -19,7 +19,7 @@ export function NavLinks() {
   const pathname = usePathname()
 
   return (
-    <ul className="-mx-2 flex items-center gap-1.5 max-sm:hidden">
+    <ul className="-mx-2 flex items-center gap-1.5 max-lg:hidden">
       {navLinks.map((link) => (
         <li key={link.href}>
           <Link
