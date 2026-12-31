@@ -107,7 +107,7 @@ function Entry({ entry, index }: { entry: Entry; index: number }) {
                           url={coverUrl}
                           alt={project.coverImage?.alt ?? project.title}
                           sizes="(min-width: 1024px) 60vw, 100vw"
-                          ratio="absolute inset-0"
+                          ratio="h-full"
                         />
                       ) : (
                         <MediaFallback ratio="absolute inset-0" />
