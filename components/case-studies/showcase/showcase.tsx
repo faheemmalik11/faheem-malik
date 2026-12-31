@@ -89,54 +89,62 @@ export function Showcase({ config }: { config: ShowcaseConfig }) {
       style={{ '--sc-accent': config.theme.accent, ...windowTokens } as CSSProperties}
     >
       <p className="sr-only">{config.description}</p>
-      <TitleBar window={config.window} />
+      <div className={windowBody}>
+        <TitleBar window={config.window} />
 
-      <StageRail
-        stages={config.stages}
-        active={activeStage}
-        shownOnMobile={mobileStage}
-        onSelect={(id) =>
-          // In the compact layout the chosen stage is the whole view, so it is never cleared.
-          setActiveStage((current) =>
-            current === id && (root.current?.clientWidth ?? 0) >= COMPACT_BELOW ? null : id,
-          )
-        }
-        onPreview={setPreviewStage}
-      />
+        <StageRail
+          stages={config.stages}
+          active={activeStage}
+          shownOnMobile={mobileStage}
+          onSelect={(id) =>
+            // In the compact layout the chosen stage is the whole view, so it is never cleared.
+            setActiveStage((current) =>
+              current === id && (root.current?.clientWidth ?? 0) >= COMPACT_BELOW ? null : id,
+            )
+          }
+          onPreview={setPreviewStage}
+        />
 
-      <p
-        aria-live="polite"
-        className="flex min-h-[4.25rem] items-start gap-3 border-b border-line bg-paper/60 px-4 py-3 text-caption leading-relaxed text-ink-muted @xl:min-h-[3.25rem] @xl:px-6"
-      >
-        <span className="mt-[3px] shrink-0 font-mono text-caption uppercase tracking-label text-ink-muted">
-          {described
-            ? described.command
-            : playing
-              ? `live ${recordIds.indexOf(focus) + 1}/${recordIds.length}`
-              : 'flow'}
-        </span>
-        <span>{described ? described.detail : config.intro}</span>
-      </p>
+        <p
+          aria-live="polite"
+          className="flex min-h-[4.25rem] items-start gap-3 border-b border-line bg-paper/60 px-4 py-3 text-caption leading-relaxed text-ink-muted @xl:min-h-[3.25rem] @xl:px-6"
+        >
+          <span className="mt-[3px] shrink-0 font-mono text-caption uppercase tracking-label text-ink-muted">
+            {described
+              ? described.command
+              : playing
+                ? `live ${recordIds.indexOf(focus) + 1}/${recordIds.length}`
+                : 'flow'}
+          </span>
+          <span>{described ? described.detail : config.intro}</span>
+        </p>
 
-      <div className={`grid @3xl:grid-cols-2 ${columns}`}>
-        {config.panels.map((panel, position) => (
-          <Panel
-            key={panel.stage}
-            panel={panel}
-            position={position}
-            count={config.panels.length}
-            selection={selection}
-            hiddenOnMobile={panel.stage !== mobileStage}
-            dimmed={activeStage !== null && activeStage !== panel.stage}
-            previewed={previewStage === panel.stage}
-          />
-        ))}
+        <div className={`grid flex-1 @3xl:grid-cols-2 ${columns}`}>
+          {config.panels.map((panel, position) => (
+            <Panel
+              key={panel.stage}
+              panel={panel}
+              position={position}
+              count={config.panels.length}
+              selection={selection}
+              hiddenOnMobile={panel.stage !== mobileStage}
+              dimmed={activeStage !== null && activeStage !== panel.stage}
+              previewed={previewStage === panel.stage}
+            />
+          ))}
+        </div>
+
+        {trace ? <Trace title={trace.title} events={trace.events} /> : null}
       </div>
-
-      {trace ? <Trace title={trace.title} events={trace.events} /> : null}
     </div>
   )
 }
+
+/**
+ * Every case study window is the same height in its four-column layout, whatever it holds.
+ * The figure is the tallest window's content; give the spare room to its main area.
+ */
+export const windowBody = 'flex flex-col @5xl:min-h-[53.35rem]'
 
 function TitleBar({ window }: { window: ShowcaseConfig['window'] }) {
   return (

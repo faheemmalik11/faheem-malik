@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { AlbaHomesShowcase } from './alba-homes/showcase'
 import { ImmonetzStayShowcase } from './immonetz-stay/showcase'
 import { MbeShowcase } from './mbe/showcase'
 import { OpenOnDoubleClick } from './open-on-double-click'
@@ -10,6 +11,7 @@ import { VanOepenShowcase } from './van-oepen/showcase'
 // Case studies told as a working product instead of a cover image. Keyed by slug; the
 // Sanity cover still serves share images, and any project not listed keeps its cover.
 const showcases: Record<string, () => ReactNode> = {
+  'alba-homes': () => <AlbaHomesShowcase />,
   'immonetz-stay': () => <ImmonetzStayShowcase />,
   'mbe-salestech-platform': () => <MbeShowcase />,
   'pro-football-academy': () => <ProFootballAcademyShowcase />,

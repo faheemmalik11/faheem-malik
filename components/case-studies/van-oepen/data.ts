@@ -61,12 +61,45 @@ export const sales: Sale[] = [
     seller: 'Emil Haas',
     ratePercent: 3,
   },
+  {
+    id: 'sale-4',
+    address: 'Lindenstieg 9',
+    city: 'One buyer',
+    notary: '09.12.2026',
+    priceCents: 275_000_00,
+    buyers: ['Nils Petersen'],
+    seller: 'Greta Falk',
+    ratePercent: 3,
+  },
+  {
+    id: 'sale-5',
+    address: 'Hafenring 3',
+    city: 'Two buyers',
+    notary: '04.12.2026',
+    priceCents: 410_000_00,
+    buyers: ['Ida Brook', 'Oskar Brook'],
+    seller: 'Theo Arndt',
+    ratePercent: 3,
+  },
+  {
+    id: 'sale-6',
+    address: 'Wiesengrund 15',
+    city: 'One buyer',
+    notary: '02.12.2026',
+    priceCents: 189_000_00,
+    buyers: ['Clara Hinz'],
+    seller: 'Anton Weiss',
+    ratePercent: 3,
+  },
 ]
 
 export const initialTerms: Record<string, Terms> = {
   'sale-1': { buyerPays: true, sellerPays: true, firstShare: 60, discount: true, step: 'ready' },
   'sale-2': { buyerPays: true, sellerPays: true, firstShare: 50, discount: false, step: 'sent' },
   'sale-3': { buyerPays: true, sellerPays: true, firstShare: 50, discount: false, step: 'ready' },
+  'sale-4': { buyerPays: true, sellerPays: true, firstShare: 50, discount: false, step: 'approved' },
+  'sale-5': { buyerPays: true, sellerPays: true, firstShare: 50, discount: false, step: 'invoiced' },
+  'sale-6': { buyerPays: true, sellerPays: true, firstShare: 50, discount: false, step: 'sent' },
 }
 
 export type Invoice = {

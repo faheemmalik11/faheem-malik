@@ -195,3 +195,31 @@ export function Note({ lead, tone = 'ink', children }: { lead?: string; tone?: T
     </p>
   )
 }
+
+// The card on the homepage opens the case study on double-click; two quick clicks on a
+// control must not count as that.
+export function Controls({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap gap-1.5" onDoubleClick={(event) => event.stopPropagation()}>
+      {children}
+    </div>
+  )
+}
+
+export function ActionButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <Controls>
+      <button
+        type="button"
+        onClick={onClick}
+        className="min-h-11 w-full rounded-[3px] bg-(--sc-accent) px-3 text-caption font-medium text-window transition-opacity duration-150 hover:opacity-90"
+      >
+        {children}
+      </button>
+    </Controls>
+  )
+}
+
+export function PanelLabel({ children }: { children: ReactNode }) {
+  return <p className="mb-1.5 font-mono text-caption uppercase tracking-label text-ink-muted">{children}</p>
+}

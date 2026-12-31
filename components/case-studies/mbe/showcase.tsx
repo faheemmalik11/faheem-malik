@@ -4,7 +4,7 @@ import { useReducer, type CSSProperties, type ReactNode } from 'react'
 
 import { Icon, type IconName } from '../showcase/icons'
 import { Checks, toneFill, toneText } from '../showcase/primitives'
-import { windowTokens } from '../showcase/showcase'
+import { windowTokens, windowBody } from '../showcase/showcase'
 import {
   campaign,
   initialDeals,
@@ -285,119 +285,121 @@ export function MbeShowcase() {
         quoted, won and follow-up. Moving a deal matches its quote to a sale, enrols the customer in a campaign when
         they qualify and consent, and credits the win to a salesperson.
       </p>
+      <div className={windowBody}>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 @xl:px-6">
-        <span className="text-body font-bold leading-none tracking-tight text-(--sc-accent)">MBE</span>
-        <span className="text-caption text-ink-muted">Active deals</span>
-        <span className="ml-auto hidden items-center gap-2 @xl:flex">
-          <span className="font-mono text-caption uppercase tracking-label text-ink-muted">{tenant.label}</span>
-          <span className="rounded-[3px] border border-line px-2 py-0.5 font-mono text-caption">{tenant.value}</span>
-        </span>
-        <span className={`flex items-center gap-1.5 font-mono text-caption uppercase tracking-label ${toneText.positive}`}>
-          <span aria-hidden className={`size-1.5 rounded-full ${toneFill.positive}`} />
-          Mailbox synced
-        </span>
-      </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 @xl:px-6">
+          <span className="text-body font-bold leading-none tracking-tight text-(--sc-accent)">MBE</span>
+          <span className="text-caption text-ink-muted">Active deals</span>
+          <span className="ml-auto hidden items-center gap-2 @xl:flex">
+            <span className="font-mono text-caption uppercase tracking-label text-ink-muted">{tenant.label}</span>
+            <span className="rounded-[3px] border border-line px-2 py-0.5 font-mono text-caption">{tenant.value}</span>
+          </span>
+          <span className={`flex items-center gap-1.5 font-mono text-caption uppercase tracking-label ${toneText.positive}`}>
+            <span aria-hidden className={`size-1.5 rounded-full ${toneFill.positive}`} />
+            Mailbox synced
+          </span>
+        </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5 @xl:px-6">
-        <div role="group" aria-label="Filter by salesperson" className="flex flex-wrap gap-1.5">
-          {[{ id: null, name: 'All' }, ...salespeople].map((person) => {
-            const active = state.filter === person.id
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5 @xl:px-6">
+          <div role="group" aria-label="Filter by salesperson" className="flex flex-wrap gap-1.5">
+            {[{ id: null, name: 'All' }, ...salespeople].map((person) => {
+              const active = state.filter === person.id
+              return (
+                <button
+                  key={person.id ?? 'all'}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => dispatch({ type: 'filter', person: person.id })}
+                  className={`min-h-8 rounded-full border px-3 text-caption transition-colors duration-150 ${
+                    active
+                      ? 'border-(--sc-accent) bg-(--sc-accent) text-white'
+                      : 'border-line text-ink-muted hover:border-line-strong hover:text-ink'
+                  }`}
+                >
+                  {person.name}
+                </button>
+              )
+            })}
+          </div>
+          <p className="ml-auto font-mono text-caption tabular-nums text-ink-muted">
+            {open.length} open · {money(pipeline)} in pipeline
+          </p>
+        </div>
+
+        <div className="grid flex-1 grid-cols-2 @3xl:grid-cols-4">
+          {lanes.map((lane, position) => {
+            const inLane = state.deals.filter((item) => item.lane === lane.id)
             return (
-              <button
-                key={person.id ?? 'all'}
-                type="button"
-                aria-pressed={active}
-                onClick={() => dispatch({ type: 'filter', person: person.id })}
-                className={`min-h-8 rounded-full border px-3 text-caption transition-colors duration-150 ${
-                  active
-                    ? 'border-(--sc-accent) bg-(--sc-accent) text-white'
-                    : 'border-line text-ink-muted hover:border-line-strong hover:text-ink'
-                }`}
+              <section
+                key={lane.id}
+                aria-label={lane.label}
+                className={`min-w-0 border-line bg-paper/50 ${position % 2 === 1 ? 'border-l' : ''} ${
+                  position > 0 ? '@3xl:border-l' : ''
+                } border-b px-3 pb-3 pt-2.5`}
               >
-                {person.name}
-              </button>
+                <header className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                  <h3 className="whitespace-nowrap font-mono text-caption font-normal uppercase tracking-label text-ink-muted">
+                    <span className="mr-1.5 text-ink-muted">0{position + 1}</span>
+                    {lane.label}
+                  </h3>
+                  <span className="font-mono text-caption tabular-nums text-ink-muted">
+                    {inLane.length} · {short(inLane.reduce((sum, item) => sum + item.value, 0))}
+                  </span>
+                </header>
+                <ul className="min-h-[3rem] space-y-2">
+                  {inLane.map((item) => (
+                    <DealCard
+                      key={item.id}
+                      deal={item}
+                      selected={item.id === state.selected}
+                      dimmed={state.filter !== null && item.salesperson !== state.filter}
+                      onSelect={() => dispatch({ type: 'select', id: item.id })}
+                    />
+                  ))}
+                </ul>
+              </section>
             )
           })}
         </div>
-        <p className="ml-auto font-mono text-caption tabular-nums text-ink-muted">
-          {open.length} open · {money(pipeline)} in pipeline
-        </p>
-      </div>
 
-      <div className="grid grid-cols-2 @3xl:grid-cols-4">
-        {lanes.map((lane, position) => {
-          const inLane = state.deals.filter((item) => item.lane === lane.id)
-          return (
-            <section
-              key={lane.id}
-              aria-label={lane.label}
-              className={`min-w-0 border-line bg-paper/50 ${position % 2 === 1 ? 'border-l' : ''} ${
-                position > 0 ? '@3xl:border-l' : ''
-              } border-b px-3 pb-3 pt-2.5`}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-paper/60 px-4 py-3 @xl:px-6">
+          <p className="min-w-0 text-caption">
+            <span className="mr-2 font-mono text-caption uppercase tracking-label text-ink-muted">Following</span>
+            <span className="font-medium text-ink">{deal.customer}</span>
+            <span className="text-ink-muted"> · {laneLabel(deal.lane)}</span>
+          </p>
+          <div className="ml-auto flex gap-2">
+            <button
+              type="button"
+              disabled={!to}
+              onClick={() => dispatch({ type: 'advance' })}
+              className={`${button} border-(--sc-accent) bg-(--sc-accent) text-white enabled:hover:opacity-90`}
             >
-              <header className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                <h3 className="whitespace-nowrap font-mono text-caption font-normal uppercase tracking-label text-ink-muted">
-                  <span className="mr-1.5 text-ink-muted">0{position + 1}</span>
-                  {lane.label}
-                </h3>
-                <span className="font-mono text-caption tabular-nums text-ink-muted">
-                  {inLane.length} · {short(inLane.reduce((sum, item) => sum + item.value, 0))}
-                </span>
-              </header>
-              <ul className="min-h-[3rem] space-y-2">
-                {inLane.map((item) => (
-                  <DealCard
-                    key={item.id}
-                    deal={item}
-                    selected={item.id === state.selected}
-                    dimmed={state.filter !== null && item.salesperson !== state.filter}
-                    onSelect={() => dispatch({ type: 'select', id: item.id })}
-                  />
-                ))}
-              </ul>
-            </section>
-          )
-        })}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-paper/60 px-4 py-3 @xl:px-6">
-        <p className="min-w-0 text-caption">
-          <span className="mr-2 font-mono text-caption uppercase tracking-label text-ink-muted">Following</span>
-          <span className="font-medium text-ink">{deal.customer}</span>
-          <span className="text-ink-muted"> · {laneLabel(deal.lane)}</span>
-        </p>
-        <div className="ml-auto flex gap-2">
-          <button
-            type="button"
-            disabled={!to}
-            onClick={() => dispatch({ type: 'advance' })}
-            className={`${button} border-(--sc-accent) bg-(--sc-accent) text-white enabled:hover:opacity-90`}
-          >
-            {to ? `Move to ${laneLabel(to)} →` : 'In follow-up'}
-          </button>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: 'reset' })}
-            className={`${button} border-line text-ink-muted hover:border-line-strong hover:text-ink`}
-          >
-            Reset
-          </button>
+              {to ? `Move to ${laneLabel(to)} →` : 'In follow-up'}
+            </button>
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'reset' })}
+              className={`${button} border-line text-ink-muted hover:border-line-strong hover:text-ink`}
+            >
+              Reset
+            </button>
+          </div>
         </div>
-      </div>
 
-      <Chain deal={deal} deals={state.deals} />
+        <Chain deal={deal} deals={state.deals} />
 
-      <div role="log" aria-live="polite" className="border-t border-line px-4 py-3 @xl:px-6">
-        <p className="font-mono text-caption uppercase tracking-label text-ink-muted">Automation log</p>
-        <ul className="mt-2 space-y-1">
-          {state.log.map((entry) => (
-            <li key={`${entry.at}-${entry.text}`} className="flex gap-3 font-mono text-caption">
-              <span className="shrink-0 tabular-nums text-ink-muted">{entry.at}</span>
-              <span className="min-w-0 truncate text-ink-muted">{entry.text}</span>
-            </li>
-          ))}
-        </ul>
+        <div role="log" aria-live="polite" className="border-t border-line px-4 py-3 @xl:px-6">
+          <p className="font-mono text-caption uppercase tracking-label text-ink-muted">Automation log</p>
+          <ul className="mt-2 space-y-1">
+            {state.log.map((entry) => (
+              <li key={`${entry.at}-${entry.text}`} className="flex gap-3 font-mono text-caption">
+                <span className="shrink-0 tabular-nums text-ink-muted">{entry.at}</span>
+                <span className="min-w-0 truncate text-ink-muted">{entry.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   )

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react'
 
-import { DetailList, MarkIcon, Note, accentWash, toneText } from '../showcase/primitives'
+import { ActionButton, Checks, Controls, DetailList, MarkIcon, Note, PanelLabel, accentWash, toneText } from '../showcase/primitives'
 import { Showcase } from '../showcase/showcase'
 import type { Row, Selection, ShowcaseConfig } from '../showcase/types'
 import {
@@ -108,6 +108,8 @@ function buildConfig(all: Record<string, Terms>, update: Update): ShowcaseConfig
               items={[
                 { label: 'Notary', value: sale.notary },
                 { label: 'Price', value: money(sale.priceCents) },
+                { label: 'Buyer', value: sale.buyers.join(', ') },
+                { label: 'Seller', value: sale.seller },
                 { label: 'Rate', value: `${sale.ratePercent} % per side + VAT` },
               ]}
             />
@@ -180,16 +182,6 @@ function buildConfig(all: Record<string, Terms>, update: Update): ShowcaseConfig
 
 type PanelProps = { sale: Sale; terms: Terms; change: (next: Partial<Terms>) => void }
 
-// The card on the homepage opens the case study on double-click; two quick clicks on a
-// control must not count as that.
-function Controls({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap gap-1.5" onDoubleClick={(event) => event.stopPropagation()}>
-      {children}
-    </div>
-  )
-}
-
 function Toggle({
   pressed,
   disabled,
@@ -221,6 +213,7 @@ function Calculation({ sale, terms, change }: PanelProps) {
   const invoices = invoicesFor(sale, terms)
   // Editing an approved sale clears its approval.
   const edit = (next: Partial<Terms>) => change({ ...next, step: 'ready' })
+  const sideNet = Math.round(((sale.priceCents ?? 0) * sale.ratePercent) / 100)
   const total = (key: 'netCents' | 'vatCents' | 'grossCents') => invoices.reduce((sum, item) => sum + item[key], 0)
 
   return (
@@ -250,6 +243,29 @@ function Calculation({ sale, terms, change }: PanelProps) {
             {money(DISCOUNT_CENTS).replace(',00', '')} off: {DISCOUNT_REASON.toLowerCase()}
           </Toggle>
         </Controls>
+      ) : null}
+
+      {sale.priceCents !== null && invoices.length > 0 ? (
+        <div>
+          <PanelLabel>Workings, before VAT</PanelLabel>
+          <DetailList
+            items={[
+              ...(terms.buyerPays
+                ? sale.buyers.map((name, index) => ({
+                    label: name.split(' ')[0],
+                    value:
+                      sale.buyers.length > 1
+                        ? `${index === 0 ? terms.firstShare : 100 - terms.firstShare} % of ${money(sideNet)}`
+                        : money(sideNet),
+                  }))
+                : []),
+              ...(terms.sellerPays ? [{ label: 'Seller', value: money(sideNet) }] : []),
+              ...(terms.buyerPays && terms.discount
+                ? [{ label: 'Discount', value: `−${money(DISCOUNT_CENTS)} gross`, tone: 'accent' as const }]
+                : []),
+            ]}
+          />
+        </div>
       ) : null}
 
       {sale.priceCents === null ? (
@@ -284,20 +300,6 @@ const progress: Array<{ step: Step; label: string }> = [
   { step: 'invoiced', label: 'Invoices created' },
 ]
 
-function ActionButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <Controls>
-      <button
-        type="button"
-        onClick={onClick}
-        className="min-h-11 w-full rounded-[3px] bg-(--sc-accent) px-3 text-caption font-medium text-window transition-opacity duration-150 hover:opacity-90"
-      >
-        {children}
-      </button>
-    </Controls>
-  )
-}
-
 function Approval({ sale, terms, change }: PanelProps) {
   const priced = sale.priceCents !== null
   const billable = invoicesFor(sale, terms).length > 0
@@ -315,6 +317,26 @@ function Approval({ sale, terms, change }: PanelProps) {
           )
         })}
       </ol>
+      <div>
+        <PanelLabel>Checked before approval</PanelLabel>
+        <Checks
+          items={[
+            { label: 'Sale price present', pass: priced },
+            { label: 'At least one side pays', pass: terms.buyerPays || terms.sellerPays },
+            { label: 'Shares add up to 100 %', pass: priced ? true : null },
+            { label: 'Discount within the fee', pass: priced ? true : null },
+          ]}
+        />
+      </div>
+      <div>
+        <PanelLabel>History</PanelLabel>
+        <ul className="space-y-1 text-caption text-ink-muted">
+          <li>Synced from Propstack</li>
+          {priced && reached(terms.step, 'approved') ? <li>Approved by management</li> : null}
+          {priced && reached(terms.step, 'invoiced') ? <li>Invoices created</li> : null}
+          {priced && terms.step === 'sent' ? <li>Checked by accounting and sent</li> : null}
+        </ul>
+      </div>
       <div className="mt-auto">
         {!priced ? (
           <Note lead="Information missing." tone="warning">
@@ -335,13 +357,14 @@ function Approval({ sale, terms, change }: PanelProps) {
 }
 
 function Invoices({ sale, terms, change }: PanelProps) {
-  const invoices: Invoice[] = reached(terms.step, 'invoiced') ? invoicesFor(sale, terms) : []
+  const invoices: Invoice[] = invoicesFor(sale, terms)
+  const created = reached(terms.step, 'invoiced')
   const sent = terms.step === 'sent'
 
   if (invoices.length === 0)
     return (
       <div className="px-4 py-3.5 @xl:px-5">
-        <Note>Invoices appear here after the sale is approved and they are created.</Note>
+        <Note>Invoices can be previewed once the sale has a price and someone pays.</Note>
       </div>
     )
 
@@ -349,23 +372,34 @@ function Invoices({ sale, terms, change }: PanelProps) {
     <div key={sale.id} className="swap flex flex-1 flex-col gap-3 px-4 py-3.5 @xl:px-5">
       <ul className="space-y-2.5">
         {invoices.map((invoice) => (
-          <li key={invoice.payer} className="rounded-[3px] border border-line px-2.5 py-2">
+          <li
+            key={invoice.payer}
+            className={`rounded-[3px] border px-2.5 py-2 ${created ? 'border-line' : 'border-dashed border-line-strong'}`}
+          >
             <span className="flex items-baseline justify-between gap-3 text-caption">
               <span className="truncate font-medium text-ink">{invoice.payer}</span>
               <span className="shrink-0 font-mono tabular-nums text-ink">{money(invoice.grossCents)}</span>
             </span>
+            <span className="mt-0.5 flex justify-between gap-3 font-mono text-caption tabular-nums text-ink-muted">
+              <span>VAT {money(invoice.vatCents)}</span>
+              <span>net {money(invoice.netCents)}</span>
+            </span>
             <span className="mt-0.5 flex justify-between gap-3 text-caption">
               <span className="text-ink-muted">{invoice.side}</span>
-              <span className={toneText[sent ? 'positive' : 'warning']}>{sent ? '✓ Sent to Lexware' : 'Needs a check'}</span>
+              <span className={toneText[sent ? 'positive' : created ? 'warning' : 'muted']}>
+                {sent ? '✓ Sent to Lexware' : created ? 'Needs a check' : 'Preview'}
+              </span>
             </span>
           </li>
         ))}
       </ul>
-      {sent ? null : (
-        <div className="mt-auto">
+      <div className="mt-auto">
+        {created && !sent ? (
           <ActionButton onClick={() => change({ step: 'sent' })}>Mark as checked and send</ActionButton>
-        </div>
-      )}
+        ) : (
+          <Note>{sent ? 'Payment status is read back from Lexware Office.' : 'Nothing is created until the sale is approved.'}</Note>
+        )}
+      </div>
     </div>
   )
 }
