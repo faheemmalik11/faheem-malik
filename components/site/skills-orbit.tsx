@@ -103,7 +103,7 @@ export function SkillsOrbit({ icons }: { icons: Record<string, SkillIcon> }) {
   })
 
   return (
-    <Section tone="strong" spacing="compact" className="grain" aria-labelledby="home-skills">
+    <Section tone="paper" spacing="compact" className="grain" aria-labelledby="home-skills">
       <Container width="wide">
         <ChapterHead label="Skills" id="home-skills" href="/about#about-skills" action="All skills" />
 

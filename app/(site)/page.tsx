@@ -46,9 +46,9 @@ export async function generateMetadata() {
 const homeSections: NavSection[] = [
   { id: 'home-identity', label: 'Intro' },
   { id: 'selected-work', label: 'Selected projects' },
-  { id: 'home-skills', label: 'Skills' },
   { id: 'home-testimonials', label: 'Testimonials' },
   { id: 'home-talks', label: 'Talks' },
+  { id: 'home-skills', label: 'Skills' },
   { id: 'home-writing', label: 'Blogs' },
   { id: 'home-journey', label: 'Career' },
   { id: 'home-connection', label: 'Contact' },
@@ -147,7 +147,7 @@ export default async function HomePage() {
       <CalendlyButton
         url={process.env.NEXT_PUBLIC_CALENDLY_URL}
         cue
-        className="btn btn-quiet min-h-11 min-w-40 justify-center px-[1.125rem] font-sans text-small font-medium text-ink"
+        className="btn btn-solid min-w-40 justify-center"
       >
         Book a call
         <span className="sr-only"> (opens the scheduling widget)</span>
@@ -305,9 +305,9 @@ export default async function HomePage() {
         <div className="home-chapters">
           <StatsBand stats={stats} />
           <SelectedWork items={items} />
-          <SkillsOrbit icons={skillIcons(orbitSkills)} />
           <Testimonials items={testimonialItems} />
           <HomeTalks talks={talks} thumbs={talkThumbs} />
+          <SkillsOrbit icons={skillIcons(orbitSkills)} />
           <HomeWriting items={writing} thumbs={writingThumbs} />
           <HomeJourney identity={identity} entries={journey} />
           <HomeConnection identity={identity} canSendMessages={canAcceptMessages(identity.email)} />

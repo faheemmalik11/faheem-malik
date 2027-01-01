@@ -1336,6 +1336,12 @@
   opacity: 0.55;
 }
 
+/* The home page already offers a call in its opening and beside its contact form, so the
+   header and footer copies are left to the other pages. */
+body:has(.home-chapters) .book-repeat {
+  display: none;
+}
+
 /*
  * Motion that exists only when the visitor has not asked for less. Without these
  * rules every element is simply in its final state, so nothing depends on animation

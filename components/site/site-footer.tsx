@@ -58,7 +58,7 @@ export function SiteFooter({ identity }: { identity: SiteSettings }) {
               </p>
             ) : null}
             {calendlyUrl ? (
-              <p className="mt-6">
+              <p className="book-repeat mt-6">
                 <CalendlyButton url={calendlyUrl} className="btn btn-quiet" cue>
                   Book a call
                   <span className="sr-only"> (opens the scheduling page)</span>

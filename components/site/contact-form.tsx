@@ -60,7 +60,7 @@ function Field({
 // keeps the site's outline and adds a soft accent wash; an invalid field keeps a firm
 // edge in the error tone until it is corrected.
 const inputClass =
-  'w-full rounded-[2px] border border-line-strong bg-window px-3.5 py-3 text-body text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-ink-muted hover:border-ink-subtle focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_10%,transparent)] focus-visible:outline-offset-1 aria-[invalid=true]:border-accent-strong'
+  'w-full rounded-[2px] border border-line-strong bg-window px-3.5 py-3 text-body text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-ink-subtle hover:border-ink-subtle focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_10%,transparent)] focus-visible:outline-offset-1 aria-[invalid=true]:border-accent-strong'
 
 /**
  * The contact form. Progressive by construction: a plain form posting to a server
@@ -70,7 +70,7 @@ const inputClass =
  * repeated, identical error is not re-read by most screen readers, and a region that
  * mounts with its content (the success panel) often is not read at all.
  */
-export function ContactForm({ children }: { children?: React.ReactNode }) {
+export function ContactForm() {
   const [state, formAction] = useActionState(submitContact, initialState)
   const base = useId()
   const errors = state.status === 'error' ? state.fieldErrors : undefined
@@ -129,6 +129,7 @@ export function ContactForm({ children }: { children?: React.ReactNode }) {
               type="text"
               required
               autoComplete="name"
+              placeholder="Your name"
               maxLength={LIMITS.name}
               defaultValue={values?.name}
               aria-invalid={invalid}
@@ -146,6 +147,7 @@ export function ContactForm({ children }: { children?: React.ReactNode }) {
               type="email"
               required
               autoComplete="email"
+              placeholder="you@company.com"
               maxLength={LIMITS.email}
               defaultValue={values?.email}
               aria-invalid={invalid}
@@ -162,6 +164,7 @@ export function ContactForm({ children }: { children?: React.ReactNode }) {
               name={name}
               required
               rows={6}
+              placeholder="What are you building, and what slows your team down?"
               maxLength={LIMITS.message}
               defaultValue={values?.message}
               aria-invalid={invalid}
@@ -181,7 +184,6 @@ export function ContactForm({ children }: { children?: React.ReactNode }) {
         >
           {state.status === 'error' ? state.message : ''}
         </p>
-        {children}
         <SubmitButton />
       </div>
     </form>

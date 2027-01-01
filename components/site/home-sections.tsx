@@ -234,7 +234,7 @@ export function HomeConnection({
               </p>
             ) : null}
 
-            {!canSendMessages ? <div className="mt-7">{bookCall}</div> : null}
+            {bookCall ? <div className="mt-7">{bookCall}</div> : null}
 
             {canSendMessages && elsewhereList ? <div className="mt-12 lg:mt-auto lg:pt-12">{elsewhereList}</div> : null}
           </div>
@@ -246,7 +246,7 @@ export function HomeConnection({
             <div className="col-span-4 flex flex-col lg:col-span-6 lg:col-start-7">
               <p className="label">Send a message</p>
               <div className="mt-5 flex flex-1 flex-col">
-                <ContactForm>{bookCall}</ContactForm>
+                <ContactForm />
               </div>
             </div>
           ) : elsewhereList ? (

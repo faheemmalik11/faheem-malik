@@ -26,7 +26,7 @@ export function SiteHeader({ name }: { name: string }) {
             <NavLinks />
             <ThemeToggle className="btn btn-quiet max-lg:hidden" />
             {calendlyUrl ? (
-              <CalendlyButton url={calendlyUrl} className="btn btn-quiet max-lg:hidden">
+              <CalendlyButton url={calendlyUrl} className="btn btn-quiet book-repeat max-lg:hidden">
                 Book a call
                 <span className="sr-only"> (opens the scheduling page)</span>
                 <Arrow direction="up-right" />
