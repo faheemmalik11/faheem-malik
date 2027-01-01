@@ -21,6 +21,7 @@ jobs:
       NEXT_PUBLIC_SANITY_PROJECT_ID: cnrpz61q
       NEXT_PUBLIC_SANITY_DATASET: production
       NEXT_PUBLIC_SITE_URL: https://faheemmalik.com
+      NEXT_PUBLIC_CALENDLY_URL: https://calendly.com/faheemmalik3002/30min
     steps:
       - uses: actions/checkout@v4
         with:
