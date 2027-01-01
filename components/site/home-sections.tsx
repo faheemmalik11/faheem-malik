@@ -44,7 +44,7 @@ export function HomeWriting({ items, thumbs = {} }: { items: WritingItem[]; thum
     <Section tone="strong" spacing="compact" className="grain" aria-labelledby="home-writing">
       <Container width="wide">
         <ChapterHead label="Blogs" id="home-writing" href="/blog" action="All blogs" />
-        <ul className="mt-6 lg:mt-8">
+        <ul className="mt-6 lg:mt-8 lg:-mb-8">
           {items.map((item) => (
             <BlogEntry key={item.id} item={item} thumbUrl={thumbs[item.id]} />
           ))}
@@ -118,7 +118,7 @@ function Timeline({ entries }: { entries: JourneyEntry[] }) {
         aria-hidden
         className="draw-y absolute top-[18px] bottom-0 left-1 w-px bg-linear-to-b from-line-strong from-80% to-transparent sm:left-[calc(7.5rem+1.25rem+4px)]"
       />
-      <ul>
+      <ul className="lg:-mb-4">
         {entries.map((entry) => (
           <li
             key={entry._id}

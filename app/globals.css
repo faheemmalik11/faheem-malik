@@ -126,6 +126,15 @@
   }
 }
 
+/* The home page stacks many short chapters, each padding both sides of a tone change, so on
+   desktop they sit closer than the shared rhythm. Scoped so other pages keep theirs. */
+@media (width >= 64rem) {
+  .home-chapters {
+    --space-section-compact: 4rem;
+    --space-section: 4rem;
+  }
+}
+
 /* Very large screens: let the wide frame and its gutter grow rather than float in margin. */
 @media (width >= 120rem) {
   :root {
@@ -1174,6 +1183,157 @@
   from {
     transform: scaleY(0);
   }
+}
+
+/*
+ * The home page skills orbit. Each ring is a square the size of the stage that rotates as
+ * one layer; every node counter-rotates on the same clock so its icon stays upright.
+ */
+.orbit {
+  --node: 2rem;
+  position: relative;
+  width: min(100%, 26rem);
+  aspect-ratio: 1;
+  justify-self: center;
+  container-type: inline-size;
+  /* A turning layer's bounding box outgrows the circle it draws, which would scroll phones
+     sideways. The margin leaves room for the enlarged active node. */
+  overflow: clip;
+  overflow-clip-margin: 0.75rem;
+}
+@media (width >= 40rem) {
+  .orbit {
+    --node: 2.5rem;
+  }
+}
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 300ms var(--ease-out);
+}
+.orbit-inner {
+  --r: 21cqi;
+  --turn: 60s;
+  --way: normal;
+  --back: reverse;
+}
+.orbit-middle {
+  --r: 33cqi;
+  --turn: 90s;
+  --way: reverse;
+  --back: normal;
+}
+.orbit-outer {
+  --r: 45cqi;
+  --turn: 120s;
+  --way: normal;
+  --back: reverse;
+}
+.orbit-line {
+  position: absolute;
+  inset: calc(50% - var(--r));
+  border: 1px solid color-mix(in oklab, var(--color-ink-subtle) 35%, transparent);
+  border-radius: 50%;
+  transition:
+    border-color 300ms,
+    box-shadow 300ms;
+}
+.orbit-ring[data-lit] .orbit-line {
+  border-color: var(--color-accent);
+  box-shadow:
+    0 0 0 4px color-mix(in oklab, var(--color-accent) 10%, transparent),
+    inset 0 0 0 4px color-mix(in oklab, var(--color-accent) 10%, transparent);
+}
+.orbit-ring[data-dimmed] {
+  opacity: 0.25;
+}
+/* A point at the centre, so rotating it never widens the page as a turning square would. */
+.orbit-ring > .orbit-turn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.orbit-slot {
+  position: absolute;
+  left: calc(var(--r) * var(--x));
+  top: calc(var(--r) * var(--y));
+  width: var(--node);
+  height: var(--node);
+  translate: -50% -50%;
+}
+.orbit-upright {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.orbit-node {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  background: var(--color-window);
+  color: var(--color-ink);
+  box-shadow: 0 4px 12px -6px rgba(26, 25, 23, 0.25);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    scale 300ms var(--ease-out),
+    border-color 300ms,
+    box-shadow 300ms;
+}
+.orbit-ring[data-lit] .orbit-node {
+  border-color: var(--color-accent);
+}
+.orbit-node[data-active] {
+  scale: 1.3;
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-accent) 22%, transparent);
+}
+.orbit-core {
+  position: absolute;
+  inset: calc(50% - 21cqi + var(--node) / 2 + 0.25rem);
+  display: grid;
+  place-items: center;
+  padding: 0.25rem;
+  border-radius: 50%;
+  background: var(--color-window);
+  text-align: center;
+  line-height: 1.15;
+  box-shadow: 0 16px 40px -20px rgba(26, 25, 23, 0.3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-turn {
+    animation: orbit-turn var(--turn) linear infinite var(--way);
+    will-change: transform;
+  }
+  .orbit-upright {
+    animation-direction: var(--back);
+  }
+}
+@keyframes orbit-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* The list beside the orbit. */
+.orbit-group {
+  border-inline-start: 2px solid var(--color-line-strong);
+  padding: 0.875rem 1.25rem;
+  transition:
+    border-color 300ms,
+    background-color 300ms,
+    opacity 300ms;
+}
+.orbit-group[data-lit] {
+  border-color: var(--color-accent);
+  background: var(--color-window);
+}
+.orbit-group[data-dimmed] {
+  opacity: 0.55;
 }
 
 /*

@@ -21,7 +21,11 @@ import {
   getTalkItems,
   getTestimonialList,
   usingFixtures,
+  getSkillList,
 } from '@/lib/dev-content'
+import { skillIcons } from '@/lib/skill-icons'
+import { orbitSkillNames } from '@/lib/skill-rings'
+import { SkillsOrbit } from '@/components/site/skills-orbit'
 import { MarkdownText } from '@/components/site/markdown-text'
 import { CalendlyButton } from '@/components/site/calendly-button'
 import { HeroGrid } from '@/components/site/hero-grid'
@@ -42,6 +46,7 @@ export async function generateMetadata() {
 const homeSections: NavSection[] = [
   { id: 'home-identity', label: 'Intro' },
   { id: 'selected-work', label: 'Selected projects' },
+  { id: 'home-skills', label: 'Skills' },
   { id: 'home-testimonials', label: 'Testimonials' },
   { id: 'home-talks', label: 'Talks' },
   { id: 'home-writing', label: 'Blogs' },
@@ -50,13 +55,14 @@ const homeSections: NavSection[] = [
 ]
 
 export default async function HomePage() {
-  const [identity, featured, writing, journey, testimonials, allTalks] = await Promise.all([
+  const [identity, featured, writing, journey, testimonials, allTalks, skills] = await Promise.all([
     getIdentity(),
     getFeaturedWork(),
     getFeaturedWritingItems(),
     getJourney(),
     getTestimonialList(),
     getTalkItems(),
+    getSkillList(),
   ])
 
   // An unpublished singleton is a configuration state, not content. Say so plainly
@@ -130,6 +136,8 @@ export default async function HomePage() {
   }
 
   const stats = identity.stats ?? []
+  const orbitSkills = orbitSkillNames(skills.map((skill) => skill.name))
+  const sections = homeSections.filter((section) => section.id !== 'home-skills' || orbitSkills.length > 0)
 
   const heroActions = (
     <>
@@ -166,7 +174,7 @@ export default async function HomePage() {
   return (
     <>
       <StructuredData data={structuredData} />
-      <SectionNav sections={homeSections} />
+      <SectionNav sections={sections} />
       <main id="main">
         {/*
           IDENTITY
@@ -294,13 +302,16 @@ export default async function HomePage() {
           <div aria-hidden className="ruler mt-(--space-section-compact)" />
         </Section>
 
-        <StatsBand stats={stats} />
-        <SelectedWork items={items} />
-        <Testimonials items={testimonialItems} />
-        <HomeTalks talks={talks} thumbs={talkThumbs} />
-        <HomeWriting items={writing} thumbs={writingThumbs} />
-        <HomeJourney identity={identity} entries={journey} />
-        <HomeConnection identity={identity} canSendMessages={canAcceptMessages(identity.email)} />
+        <div className="home-chapters">
+          <StatsBand stats={stats} />
+          <SelectedWork items={items} />
+          <SkillsOrbit icons={skillIcons(orbitSkills)} />
+          <Testimonials items={testimonialItems} />
+          <HomeTalks talks={talks} thumbs={talkThumbs} />
+          <HomeWriting items={writing} thumbs={writingThumbs} />
+          <HomeJourney identity={identity} entries={journey} />
+          <HomeConnection identity={identity} canSendMessages={canAcceptMessages(identity.email)} />
+        </div>
       </main>
 
       {usingFixtures ? (
